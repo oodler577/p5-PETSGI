@@ -87,7 +87,10 @@ sub cursor_menu {
         die "duplicate Back item\n" if $item->{back} && $back++;
     }
     die "B is reserved for Back\n" if $back && $keys{B};
-    $current_page->{cursor_menu} = { selected => $selected, items => \@items };
+    $current_page->{cursor_menu} = {
+        selected => $selected, items => \@items,
+        map { defined $options->{$_} ? ($_ => go(page => $options->{$_})) : () } qw(previous next),
+    };
 }
 
 sub text_template {

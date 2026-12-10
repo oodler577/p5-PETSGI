@@ -3,21 +3,12 @@ package PETSGI::Target::X16;
 use strict;
 use warnings;
 use PETSGI::BASIC::Program;
-use PETSGI::BASIC::CursorMenu ();
+use PETSGI::Target::X16::CursorMenu ();
 
 sub render {
     my ($description) = @_;
     if ($description->{cursor_menu}) {
-        my $bytes = PETSGI::BASIC::CursorMenu::render(
-            $description, start => 0x0801, columns => 40, rows => 25,
-            action => sub { return (qq{D\$="$_[0]"}, 'GOTO 3000') },
-            shared => [
-                [3000, 'FOR I=1 TO LEN(D$):POKE 7679+I,ASC(MID$(D$,I,1)):NEXT I'],
-                [3010, 'POKE 7680+LEN(D$),0:SYS 8192'],
-                [3020, 'IF PEEK(7679)>0 THEN LOAD "PETSGI-TMP.PRG",8'],
-                [3030, 'GOTO 20'],
-            ],
-        );
+        my $bytes = PETSGI::Target::X16::CursorMenu::render($description);
         die "X16 PRG exceeds 4096 bytes\n" if length($bytes) > 4096;
         return $bytes;
     }

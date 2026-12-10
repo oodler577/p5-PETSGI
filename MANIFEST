@@ -69,3 +69,4 @@ server/x16/apps/x16files/prepare-x16files.pl
 t/96-cursor-menu.t
 server/x16/apps/x16files/app.pl
 client/x16/Makefile
+lib/PETSGI/Target/X16/CursorMenu.pm
