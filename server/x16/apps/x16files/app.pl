@@ -1,7 +1,6 @@
 use strict;
 use warnings;
 use Digest::SHA qw(sha256_hex);
-use Encode qw(encode_utf8);
 use JSON::PP qw(decode_json);
 use PETSGI;
 use PETSGI::Page qw(page text go back item cursor_menu text_template);
@@ -9,7 +8,8 @@ use PETSGI::Target::X16 ();
 
 my $root = $ENV{PETSGI_X16FILES_ROOT};
 open my $file, '<:raw', "$root/index.json" or die "open catalog index: $!\n";
-my $titles = decode_json(do { local $/; <$file> });
+my $index = do { local $/; <$file> };
+my $titles = decode_json($index);
 close $file or die "close catalog index: $!\n";
 
 sub display {
@@ -49,94 +49,130 @@ sub title_details {
     }
 }
 
+my $snapshot = 'x' . substr(sha256_hex($index), 0, 12);
+my $page_size = 15;
+my @titles = sort { lc($a->{name}) cmp lc($b->{name}) || $a->{appid} cmp $b->{appid} }
+    grep { grep { ($_->{format} // '') eq 'prg' } @{$_->{packages}} } @$titles;
 my %categories;
-push @{$categories{$_->{category}}}, $_ for @$titles;
-my @categories = sort keys %categories;
-my %pages = ( minimum_loader => 3,
+push @{$categories{$_->{category}}}, $_ for @titles;
+my @categories = sort { lc($a) cmp lc($b) || $a cmp $b } keys %categories;
+
+my %pages = (minimum_loader => 3,
     hello => sub { page { text 'X16 FILES NEEDS X16 LOADER 3'; } },
 );
-{
-    my $mode = 'run';
-    my $page_size = 15;
-    my @category_rows;
-    for my $category (@categories) {
-        my @entries = sort { lc($a->{name}) cmp lc($b->{name}) || $a->{appid} cmp $b->{appid} }
-            grep { grep { $_->{sha256} } @{$_->{packages}} }
-            @{$categories{$category}};
-        next unless @entries;
-        my $category_id = substr(sha256_hex(encode_utf8($category)), 0, 10);
-        my $prefix = "$mode-$category_id";
-        my $category_row = 1 + @category_rows;
-        push @category_rows, item(label => display("$category (" . scalar(@entries) . ')', 37),
-                                  to => go(page => "$prefix-1"));
-        my $page_number = 0;
-        do {
-            ++$page_number;
-            my $list_id = "$prefix-$page_number";
-            my @list = splice @entries, 0, $page_size;
-            my %scroll;
-            $scroll{previous} = "$prefix-" . ($page_number - 1) . "-$page_size" if $page_number > 1;
-            $scroll{next} = "$prefix-" . ($page_number + 1) if @entries;
-            my $back = item(label => 'B/LEFT  Categories', to => back(page => "$mode-$category_row"));
-            my @rows;
-            for my $title (@list) {
-                my $short_id = substr(sha256_hex(encode_utf8($title->{appid})), 0, 14);
-                my $detail = "$mode-t-$short_id";
-                my $row = 1 + @rows;
-                my $return = "$list_id-$row";
-                my @packages;
-                for my $package (@{$title->{packages}}) {
-                    next unless $package->{sha256};
-                    {
-                        my $launch = "$mode-p-$short_id-" . (1 + @packages);
-                        push @packages, item(label => display('Run ' . $package->{label}, 37),
-                                             to => go(page => $launch));
-                        $pages{$launch} = sub {
-                            my $bytes = eval { PETSGI::Target::X16::prg_file("$root/$package->{sha256}.prg") };
-                            if ($bytes && sha256_hex($$bytes) eq $package->{sha256}) {
-                                return $package->{launch} eq 'basic-stub' ? { basic_stub => $bytes } : $bytes;
-                            }
-                            return page {
-                                text 'VERIFIED PRG IS UNAVAILABLE';
-                                cursor_menu({}, item(label => 'Back to title', to => back(page => $detail)));
-                            };
-                        };
+
+sub paginated_menu {
+    my ($pages, $prefix, $heading, $rows, $back) = @_;
+    my @remaining = @$rows;
+    my $number = 0;
+    do {
+        my $current = ++$number;
+        my @window = splice @remaining, 0, $page_size;
+        my $id = "$prefix-$current";
+        my %scroll;
+        $scroll{previous} = "$prefix-" . ($current - 1) . "-$page_size" if $current > 1;
+        $scroll{next} = "$prefix-" . ($current + 1) if @remaining;
+        for my $row (1 .. (@window || 1)) {
+            $pages->{"$id-$row"} = sub {
+                page {
+                    text display($heading, 39);
+                    text "PAGE $current";
+                    text 'NO TITLES IN THIS VIEW' unless @window;
+                    cursor_menu({%scroll, selected => $row}, @window, $back);
+                };
+            };
+        }
+        $pages->{$id} = $pages->{"$id-1"};
+    } while (@remaining);
+}
+
+sub title_list {
+    my ($prefix, $heading, $entries, $back) = @_;
+    my @rows;
+    for my $title (@$entries) {
+        my $page_number = 1 + int(@rows / $page_size);
+        my $row = 1 + @rows % $page_size;
+        my $detail = "$prefix-$page_number-$row-t";
+        my $return = "$prefix-$page_number-$row";
+        my @packages = grep { ($_->{format} // '') eq 'prg' } @{$title->{packages}};
+        my @package_rows;
+        for my $package (@packages) {
+            my $select = "$detail-p" . (1 + @package_rows);
+            my $label = $package->{sha256} ? "Run $package->{label}" : $package->{label} . " - status";
+            push @package_rows, item(label => display($label, 37), to => go(page => $select));
+            $pages{$select} = sub {
+                if ($package->{sha256}) {
+                    my $bytes = eval { PETSGI::Target::X16::prg_file("$root/$package->{sha256}.prg") };
+                    if ($bytes && sha256_hex($$bytes) eq $package->{sha256}) {
+                        return $package->{launch} eq 'basic-stub' ? {basic_stub => $bytes} : $bytes;
                     }
                 }
-                push @rows, item(label => display($title->{name}, 37), to => go(page => $detail));
-                $pages{$detail} = sub {
-                    page {
-                        title_details($title);
-                        cursor_menu({}, @packages, item(label => 'Back to titles', to => back(page => $return)));
-                    };
+                my $status = $package->{sha256} ? 'VERIFIED PRG IS UNAVAILABLE' : $package->{status};
+                return page {
+                    text display($title->{name}, 39);
+                    text display($status, 39);
+                    cursor_menu({}, item(label => 'B/LEFT  Back to title', to => back(page => $detail)));
                 };
-
-            }
-            my $number = $page_number;
-            $pages{$list_id} = sub {
-                page { text display($category, 39); text "PAGE $number";
-                       text 'NO TITLES IN THIS VIEW' unless @list;
-                       cursor_menu(\%scroll, @rows, $back); };
             };
-            # Each return page displays the same list and uses the row in its page name.
-            for my $row (1 .. @list) {
-                $pages{"$list_id-$row"} = sub {
-                    page { text display($category, 39); text "PAGE $number";
-                           cursor_menu({%scroll, selected => $row}, @rows, $back); };
-                };
-            }
-        } while (@entries);
-    }
-    my $has_titles = @category_rows;
-    push @category_rows, item(label => 'Quit', key => 'Q');
-    for my $row (1 .. @category_rows) {
-        $pages{"$mode-$row"} = sub {
-            page { text 'X16 FILES'; text $has_titles ? 'VERIFIED PROGRAMS' : 'NO VERIFIED PROGRAMS';
-                   cursor_menu({selected => $row}, @category_rows); };
+        }
+        my $to_list = item(label => 'B/LEFT  Back to titles', to => back(page => $return));
+        if (@package_rows > 12) {
+            my $packages_page = "$detail-m";
+            paginated_menu(\%pages, $packages_page, $title->{name}, \@package_rows,
+                item(label => 'B/LEFT  Back to title', to => back(page => $detail)));
+            @package_rows = (item(label => 'Choose a PRG', to => go(page => "$packages_page-1")));
+        }
+        push @rows, item(label => display($title->{name}, 37), to => go(page => $detail));
+        $pages{$detail} = sub {
+            page {
+                title_details($title);
+                cursor_menu({}, @package_rows, $to_list);
+            };
         };
     }
+    paginated_menu(\%pages, $prefix, $heading, \@rows, $back);
 }
-$pages{menu} = $pages{'run-1'};
+
+my $all = "$snapshot-all";
+my $by_category = "$snapshot-cat";
+title_list($all, 'ALL DIRECT PRGS', \@titles,
+    item(label => 'B/LEFT  Main menu', to => back(page => "$snapshot-menu-1")));
+my @category_rows;
+for my $category (@categories) {
+    my $page_number = 1 + int(@category_rows / $page_size);
+    my $row = 1 + @category_rows % $page_size;
+    my $prefix = "$snapshot-c" . (1 + @category_rows);
+    my $entries = $categories{$category};
+    push @category_rows, item(label => display("$category (" . @$entries . ')', 37), to => go(page => "$prefix-1"));
+    title_list($prefix, $category, $entries,
+        item(label => 'B/LEFT  Categories', to => back(page => "$by_category-$page_number-$row")));
+}
+paginated_menu(\%pages, $by_category, 'BY CATEGORY', \@category_rows,
+    item(label => 'B/LEFT  Main menu', to => back(page => "$snapshot-menu-2")));
+
+for my $row (1, 2) {
+    $pages{"$snapshot-menu-$row"} = sub {
+        page {
+            text 'X16 FILES';
+            text scalar(@titles) . ' DIRECT PRGS';
+            cursor_menu({selected => $row},
+                item(label => 'All direct PRGs', to => go(page => "$all-1")),
+                item(label => 'By category', to => go(page => "$by_category-1")),
+                item(label => 'Quit', key => 'Q'));
+        };
+    };
+}
+$pages{menu} = $pages{"$snapshot-menu-1"};
+# Loader 3 writes a single literal page token. After a feed refresh, recover
+# to the menu instead of interpreting old row numbers in the new snapshot.
+if (($ENV{QUERY_STRING} // '') =~ /\Apage=(x[0-9a-f]{12}-[a-z0-9-]{1,18})\z/ && !exists $pages{$1}) {
+    $pages{$1} = sub {
+        page {
+            text 'CATALOG UPDATED';
+            cursor_menu({}, item(label => 'Open current catalog', to => go(page => "$snapshot-menu-1")));
+        };
+    };
+}
 PETSGI->run_x16_pages(%pages);
 
 1;

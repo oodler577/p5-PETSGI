@@ -4,10 +4,11 @@ use warnings;
 use Digest::SHA qw(sha256_hex);
 use File::Temp qw(tempfile);
 use JSON::PP;
+use URI;
 
-my ($feed_path, $approval_path, $output) = @ARGV;
-die "usage: $0 FEED.json REVIEWED.json OUTPUT_DIRECTORY\n"
-    unless @ARGV == 3 && -d $output;
+my ($feed_path, $approval_path, $output, $audit_path) = @ARGV;
+die "usage: $0 FEED.json REVIEWED.json OUTPUT_DIRECTORY [AUDIT.json]\n"
+    unless (@ARGV == 3 || @ARGV == 4) && -d $output;
 
 sub read_bytes {
     my ($path, $limit) = @_;
@@ -52,27 +53,38 @@ sub extract_prg {
 my $json = JSON::PP->new->utf8->canonical->pretty;
 my $feed = $json->decode(read_bytes($feed_path, 4 * 1024 * 1024));
 my $reviews = $json->decode(read_bytes($approval_path, 1024 * 1024));
+my $audit = defined $audit_path ? $json->decode(read_bytes($audit_path, 1024 * 1024)) : {};
 die "unsupported feed schema\n"
     unless $feed->{schema_version} == 1 && ref $feed->{programs} eq 'ARRAY';
 my %seen;
 my @index;
 for my $entry (@{$feed->{programs}}) {
     my $id = $entry->{appid};
-    die "invalid or duplicate appid\n" unless defined $id && length($id) && !$seen{$id}++;
+    die "invalid or duplicate appid\n" unless defined $id && !ref($id) && $id =~ /\S/ && !$seen{$id}++;
+    die "invalid package array for $id\n"
+        if defined $entry->{packages} && ref $entry->{packages} ne 'ARRAY';
     my @packages = defined $entry->{packages} ? @{$entry->{packages}} :
         ($entry->{package} ? $entry->{package} : ());
-    die "too many package options for $id\n" if @packages > 12;
     my @items;
-    for my $package (@packages) {
-        my $number = 1 + @items;
-        my $review = $reviews->{$id}{$number} // {};
+    for my $i (0 .. $#packages) {
+        my $package = $packages[$i];
+        next unless ref $package eq 'HASH' && ($package->{format} // '') =~ /\A(?:prg|zip)\z/;
+        my $url = $package->{url} // '';
+        next unless $url =~ m{\Ahttps?://}i && $url !~ /[\s\x00-\x1f\x7f]/;
+        my $uri = URI->new($url);
+        next unless length($uri->host // '') && !defined $uri->userinfo;
+        my $number = 1 + $i;
+        my $review = $reviews->{$id}{$number};
+        # A reordered or replaced feed record must never pick up another package's review.
+        $review = {} unless $review && ($review->{url} // '') eq $url;
         my $record = {
+            format => $package->{format},
+            url => $url,
             label => $review->{label} // uc($package->{format}) . " $number",
-            status => $review->{status} // 'Download listed',
+            status => $review->{status} // $audit->{$url} // 'Launch not yet verified',
         };
+        $record->{prg} = $package->{prg} if defined $package->{prg};
         if (defined $review->{sha256}) {
-            die "review applies to another URL: $id/$number\n"
-                unless ($review->{url} // '') eq $package->{url};
             my $bytes = extract_prg($package, $review);
             my $digest = sha256_hex($bytes);
             die "invalid PRG or digest mismatch: $id/$number\n"
@@ -85,9 +97,9 @@ for my $entry (@{$feed->{programs}}) {
         }
         push @items, $record;
     }
-    my %title = map { $_ => $entry->{$_} } qw(appid name category version description);
+    my %title = map { $_ => $entry->{$_} } qw(appid name category version description page_url source_url);
     $title{category} ||= 'Other';
-    $title{name} ||= $id;
+    $title{name} = $id unless ($title{name} // '') =~ /\S/;
     $title{author} = $entry->{author}{name} // 'Unknown';
     $title{packages} = \@items;
     push @index, \%title;

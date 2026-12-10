@@ -157,18 +157,54 @@ my (undef, $sd_prg) = split_cgi(run_cgi(
 ));
 is $sd_prg, $inline_prg, 'catalog delivers the prebuilt directory PRG unchanged';
 my $feed_index = File::Spec->catfile($root, 'index.json');
-open my $feed, '>:raw', $feed_index or die $!;
-print {$feed} encode_json([ map { +{
-    appid => "entry-$_", name => "TITLE $_", category => 'Games', packages => [{sha256 => 'test', label => 'Fixture'}],
-} } '01' .. '18' ]);
+my $feed_source = File::Spec->catfile($root, 'launcher.json');
+my $reviews = File::Spec->catfile($root, 'reviews.json');
+open my $review_file, '>:raw', $reviews or die $!;
+print {$review_file} '{}';
+close $review_file or die $!;
+open my $feed, '>:raw', $feed_source or die $!;
+my $direct = { format => 'prg', url => 'https://example.test/download' };
+my @entries = map { +{
+    appid => "entry-$_", name => "TITLE $_", category => $_ eq '16' ? 'Tools' : 'Games',
+    packages => $_ eq '01' ? undef : [$direct],
+    package => $direct,
+} } '01' .. '16';
+push @entries, map { +{ appid => $_->[0], name => $_->[0], category => 'Hidden',
+    package => $direct, packages => $_->[1] } } (
+    ['EMPTY ARRAY', []], ['ZIP ONLY', [{ %$direct, format => 'zip' }]],
+    ['CREDENTIALS', [{ %$direct, url => 'https://user@example.test/game.prg' }]],
+    ['NO HOST', [{ %$direct, url => 'https:///game.prg' }]],
+    ['WRONG FORMAT CASE', [{ %$direct, format => 'PRG' }]],
+);
+print {$feed} encode_json({schema_version => 1, programs => \@entries});
 close $feed or die $!;
-my $category_id = substr(sha256_hex('Games'), 0, 10);
-my (undef, $second_page) = split_cgi(run_cgi(
-    script => 'cgi-bin/x16/serialcard/x16files.cgi',
-    env => { HTTP_X_PETSGI_LOADER => 3, PETSGI_X16FILES_ROOT => $root,
-             QUERY_STRING => "page=run-$category_id-2" },
-));
-like $second_page, qr/TITLE 16.*TITLE 18/s, 'catalog serves the remaining titles on page two';
+is system($^X, 'server/x16/apps/x16files/prepare-x16files.pl', $feed_source, $reviews, $root),
+    0, 'prepares a schema-one launcher feed';
+open my $index, '<:raw', $feed_index or die $!;
+my $snapshot = 'x' . substr(sha256_hex(do { local $/; <$index> }), 0, 12);
+close $index or die $!;
+sub catalog_page {
+    my ($name) = @_;
+    my (undef, $body) = split_cgi(run_cgi(
+        script => 'cgi-bin/x16/serialcard/x16files.cgi',
+        env => { HTTP_X_PETSGI_LOADER => 3, PETSGI_X16FILES_ROOT => $root,
+                 QUERY_STRING => defined $name ? "page=$name" : '' },
+    ));
+    return $body;
+}
+like catalog_page(), qr/16 DIRECT PRGS/, 'counts extensionless PRGs and excludes ineligible packages';
+my $first_page = catalog_page("$snapshot-all-1");
+like $first_page, qr/TITLE 01.*TITLE 15/s, 'first page includes null packages fallback and 15 rows';
+unlike $first_page, qr/TITLE 16|EMPTY ARRAY|ZIP ONLY/, 'filters before paginating';
+like $first_page, qr/\Q$snapshot-all-2\E/, 'Down can cross to the following window';
+my $second_page = catalog_page("$snapshot-all-2");
+like $second_page, qr/TITLE 16/, 'all titles view serves the remaining PRG on page two';
 unlike $second_page, qr/TITLE 15/, 'pagination does not repeat titles';
-like $second_page, qr/run-$category_id-1-15/, 'Up at the start restores the previous page last title';
+like $second_page, qr/\Q$snapshot-all-1-15\E/, 'Up at the start restores the previous page last title';
+like catalog_page("$snapshot-all-2-1-t"), qr/\Q$snapshot-all-2-1\E/, 'detail Back returns to the originating row';
+like catalog_page("$snapshot-all-2-1-t-p1"), qr/LAUNCH NOT YET VERIFIED/i, 'unreviewed PRG has a status instead of launching';
+my $categories = catalog_page("$snapshot-cat-1");
+like $categories, qr/GAMES \(15\).*TOOLS \(1\)/s, 'category counts use only eligible programs';
+unlike $categories, qr/HIDDEN/, 'category filter omits groups with no direct PRG';
+like catalog_page('x000000000000-all-2-1-t'), qr/CATALOG UPDATED/, 'stale links guide users back to the current catalog';
 done_testing;

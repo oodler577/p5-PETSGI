@@ -15,6 +15,7 @@ WriteMakefile(
         'Util::H2O::More' => '0.4.6',
         'Digest::SHA'     => 0,
         'JSON::PP'        => 0,
+        'URI'             => 0,
         'MIME::Base64'    => 0,
     },
     TEST_REQUIRES => {

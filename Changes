@@ -1,5 +1,10 @@
 Revision history for PETSGI
 
+Unreleased
+    - Browse all direct PRGs from the X16 Files launcher feed by name or category.
+    - Refresh the catalog index conditionally and retain the previous index on failure.
+    - Show audited download status and keep verified PRGs runnable from the menu.
+
 0.02_001  2026-11-12
     - Redux around CGI::Tiny, Dispatch::Fu, and shared-hosting deployment.
     - Separate PETdisk MAX and Meatloaf bindings over one normalized core.
