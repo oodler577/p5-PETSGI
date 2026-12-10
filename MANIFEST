@@ -57,3 +57,5 @@ client/x16/loader.p8
 lib/PETSGI/Target/X16.pm
 examples/readings/rerum-novarum.txt
 examples/readings/magnifica-humanitas.txt
+examples/catalog.cgi
+examples/build-catalog-hello.pl

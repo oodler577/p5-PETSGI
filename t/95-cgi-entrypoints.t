@@ -124,4 +124,26 @@ for my $reading (['rerum-novarum', 'POPE LEO XIII, SECTION 20'],
     like $headers, qr/Status: 200 OK/, "$name returns a page";
     like $body, qr/\Q$credit\E/, "$name includes the source attribution";
 }
+
+my %catalog = (script => 'examples/catalog.cgi');
+my (undef, $catalog_old) = split_cgi(run_cgi(
+    %catalog, env => { HTTP_X_PETSGI_LOADER => 2 },
+));
+like $catalog_old, qr/NEEDS X16 LOADER 3/, 'original loader receives an upgrade message';
+
+my (undef, $catalog_menu) = split_cgi(run_cgi(
+    %catalog, env => { HTTP_X_PETSGI_LOADER => 3 },
+));
+like $catalog_menu, qr/PETSGI PROGRAM CATALOG/, 'loader 3 receives the catalog menu';
+
+my $directory = File::Spec->catdir($root, 'DEMOS');
+mkdir $directory or die $!;
+open my $local_prg, '>:raw', File::Spec->catfile($directory, 'HELLO.PRG') or die $!;
+print {$local_prg} $inline_prg;
+close $local_prg or die $!;
+my (undef, $sd_prg) = split_cgi(run_cgi(
+    %catalog, env => { HTTP_X_PETSGI_LOADER => 3, QUERY_STRING => 'page=sd-hello',
+                       PETSGI_CATALOG_ROOT => $root },
+));
+is $sd_prg, $inline_prg, 'catalog delivers the prebuilt directory PRG unchanged';
 done_testing;

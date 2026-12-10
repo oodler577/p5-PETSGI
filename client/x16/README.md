@@ -36,3 +36,12 @@ The CGI source is examples/hello-world.cgi in the PETSGI source tree. Install
 the CGI in cgi-bin, its readings directory beside it, and the Perl modules
 in the sibling lib directory. Perl
 dependencies are CGI::Tiny, Dispatch::Fu, and Util::H2O::More.
+
+## Catalog pilot
+
+With loader protocol 3, enter http://89.40.31.51/cgi-bin/catalog.cgi at the
+URL prompt. Choose the Systems category for Matrix Digital Rain or the SD card
+example directory for the prebuilt BASIC greeting. Selecting a program launches
+it. Relaunch PETSGI to browse again.
+
+[Catalog scope and compatible programs](https://github.com/oodler577/p5-PETSGI/wiki/Catalog-Pilot)

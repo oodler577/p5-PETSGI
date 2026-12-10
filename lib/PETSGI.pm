@@ -32,8 +32,9 @@ sub run {
 
 sub run_x16_pages {
     my ($class, %pages) = @_;
+    my $minimum = delete $pages{minimum_loader} // 2;
     require PETSGI::Adapter::X16CGI;
-    return PETSGI::Adapter::X16CGI::run(\%pages);
+    return PETSGI::Adapter::X16CGI::run(\%pages, $minimum);
 }
 
 1;

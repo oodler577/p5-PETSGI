@@ -24,6 +24,7 @@ main {
     uword size
     ubyte net_status
     bool net_failed
+    bool launch_stub
 
     sub start() {
         @(ready) = 0
@@ -49,7 +50,7 @@ main {
                 txt.print("Enter http://host[:port]/path (Esc exits).\n")
             } else {
                 stage_page()
-                if @(ready) == 1 {
+                if @(ready) != 0 {
                     copy_url(&url, saved_url)
                     return
                 }
@@ -60,7 +61,8 @@ main {
     sub stage_page() {
         if not fetch() { return }
         if diskio.save_raw("@:PETSGI-TMP.PRG", body, size) {
-            @(ready) = 1
+            if launch_stub { @(ready) = 2 }
+            else { @(ready) = 1 }
         } else {
             txt.print("Cannot save PETSGI-TMP.PRG on device 8.\n")
         }
@@ -177,7 +179,7 @@ main {
             }
             sent = sent and send(" HTTP/1.0") and send(&crlf)
             sent = sent and send("Host: ") and send(&authority) and send(&crlf)
-            sent = sent and send("X-PETSGI-Loader: 2") and send(&crlf)
+            sent = sent and send("X-PETSGI-Loader: 3") and send(&crlf)
             sent = sent and send("Connection: close") and send(&crlf) and send(&crlf)
         }
         bool received = false
@@ -258,6 +260,7 @@ main {
             return false
         }
         size = 0
+        launch_stub = false
         bool binary = false
         repeat 32 {
             if not read_header_line() { break }
@@ -277,6 +280,17 @@ main {
                     j++
                 }
                 binary = @(&type+j) == 0 and header[i] == 0
+            } else if starts_with("x-petsgi-launch:") {
+                ubyte launch_pos = 16
+                while header[launch_pos] == ' ' { launch_pos++ }
+                str kind = "basic-stub"
+                ubyte kind_pos = 0
+                while @(&kind+kind_pos) != 0 and header[launch_pos] == @(&kind+kind_pos) {
+                    launch_pos++
+                    kind_pos++
+                }
+                if @(&kind+kind_pos) != 0 or header[launch_pos] != 0 or launch_stub { break }
+                launch_stub = true
             } else if starts_with("transfer-encoding:") or starts_with("content-encoding:") {
                 break
             }
@@ -317,7 +331,10 @@ main {
         uword previous = 0
         while offset+2 <= size {
             uword link = mkword(@(body+offset+1), @(body+offset))
-            if link == 0 { return offset > 2 and offset+2 == size }
+            if link == 0 {
+                if launch_stub { return offset > 2 and valid_stub(offset) }
+                return offset > 2 and offset+2 == size
+            }
             if link < $0801 { return false }
             uword next_line = link-$0801+2
             if next_line < offset+6 or next_line+2 > size { return false }
@@ -332,5 +349,27 @@ main {
             previous = number
         }
         return false
+    }
+
+    sub valid_stub(uword end_of_basic) -> bool {
+        uword first_link = mkword(@(body+3), @(body+2))
+        if first_link-$0801+2 != end_of_basic or end_of_basic+2 >= size { return false }
+        if @(body+6) != $9e { return false }
+        uword i = 7
+        while i < end_of_basic-1 and @(body+i) == ' ' { i++ }
+        uword entry = 0
+        while i < end_of_basic-1 and @(body+i) >= '0' and @(body+i) <= '9' {
+            if entry > 819 { return false }
+            entry = entry*10 + (@(body+i)-'0')
+            i++
+        }
+        while i < end_of_basic-1 and @(body+i) == ' ' { i++ }
+        if i < end_of_basic-1 {
+            if @(body+i) != ':' { return false }
+            i++
+            while i < end_of_basic-1 and @(body+i) == ' ' { i++ }
+            if @(body+i) != $8f { return false }
+        }
+        return entry >= $0801+end_of_basic and entry < $07ff+size
     }
 }

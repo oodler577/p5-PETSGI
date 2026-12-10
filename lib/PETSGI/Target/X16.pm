@@ -35,7 +35,7 @@ sub render {
             for my $offset (0 .. $#bytes) {
                 push @actions, 'POKE ' . (0x1e00 + $offset) . ',' . $bytes[$offset];
             }
-            push @actions, 'SYS 8192', 'IF PEEK(7679)=1 THEN LOAD "PETSGI-TMP.PRG",8', "GOTO $wait";
+            push @actions, 'SYS 8192', 'IF PEEK(7679)>0 THEN LOAD "PETSGI-TMP.PRG",8', "GOTO $wait";
             $action_line = $wait + 10 * (2 + @$choices + @actions);
         }
         $emit->("GOTO $wait");
