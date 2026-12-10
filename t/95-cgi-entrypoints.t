@@ -207,4 +207,26 @@ my $categories = catalog_page("$snapshot-cat-1");
 like $categories, qr/GAMES \(15\).*TOOLS \(1\)/s, 'category counts use only eligible programs';
 unlike $categories, qr/HIDDEN/, 'category filter omits groups with no direct PRG';
 like catalog_page('x000000000000-all-2-1-t'), qr/CATALOG UPDATED/, 'stale links guide users back to the current catalog';
+my $fixture = File::Spec->catfile($root, 'asset.cgi');
+open my $asset_script, '>', $fixture or die $!;
+print {$asset_script} <<'CGI';
+use PETSGI;
+my $data = 'X' x (524288 + ($ENV{QUERY_STRING} eq 'page=over'));
+my $response = sub { {asset => \$data} };
+PETSGI->run_x16_pages(hello => $response, exact => $response, over => $response);
+CGI
+close $asset_script or die $!;
+for my $test (
+    [4, 'exact', 200, 524288], [4, 'over', 413, undef], [3, 'exact', 400, undef],
+) {
+    my ($loader, $name, $status, $size) = @$test;
+    my ($headers, $body) = split_cgi(run_cgi(
+        script => $fixture, env => {HTTP_X_PETSGI_LOADER => $loader, QUERY_STRING => "page=$name"},
+    ));
+    like $headers, qr/Status: $status\b/, "loader $loader asset $name returns $status";
+    if (defined $size) {
+        like $headers, qr/X-PETSGI-Launch: asset/i, 'asset header keeps the payload from executing';
+        is length($body), $size, 'asset body is not capped at 4 KiB';
+    }
+}
 done_testing;

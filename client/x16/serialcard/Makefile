@@ -33,5 +33,20 @@ x16files: .x16files/PETSGI-X16FILES.PRG x16net.bin
 	cd .x16files && $(TASS) -o PETSGI-X16FILES.PRG bootstrap.asm
 
 clean:
-	rm -rf .catalog .x16files
+	rm -rf .catalog .x16files .readers
 	rm -f loader.prg loader.asm loader.vice-mon-list PETSGI-X16.PRG x16net.bin
+
+.PHONY: readers
+readers: .readers/wikipedia/PETSGI-WIKIPEDIA.PRG .readers/pod/PETSGI-POD.PRG .readers/readings/PETSGI-READINGS.PRG x16net.bin
+
+define reader_build
+.readers/$(1)/PETSGI-$(2).PRG: bootstrap.asm loader.p8 $$(X16NET)/prog8/x16net.p8
+	mkdir -p $$(@D)
+	sed '/str default_url =/s/hello-world\.cgi/$(1).cgi/' loader.p8 > $$(@D)/loader.p8
+	cp bootstrap.asm $$(@D)/
+	cd $$(@D) && $$(PROG8C) -target cx16 -srcdirs "$$(abspath $$(X16NET))/prog8" loader.p8
+	cd $$(@D) && $$(TASS) -o $$(@F) bootstrap.asm
+endef
+$(eval $(call reader_build,wikipedia,WIKIPEDIA))
+$(eval $(call reader_build,pod,POD))
+$(eval $(call reader_build,readings,READINGS))

@@ -13,7 +13,13 @@ main {
     const uword page_name = $1e00
     const uword saved_url = $1e20
     str default_url = "http://89.40.31.51/cgi-bin/x16/serialcard/hello-world.cgi"
-    const uword maximum_body = 4096
+    const uword buffer_size = 4096
+    const long maximum_transfer = 524288
+    ; A $0801 PRG must end before I/O at $9F00. Its file includes the load address.
+    const uword maximum_stub = $9701
+    const uword asset_saved = $1dfb
+    long content_length
+    bool asset
     uword body = memory("response_body", 4096, 0)
     ubyte[192] url
     ubyte[96] endpoint
@@ -28,6 +34,7 @@ main {
 
     sub start() {
         @(ready) = 0
+        @(asset_saved) = 0
         txt.iso()
         defer { txt.iso_off() }
         if @(page_name) != 0 {
@@ -60,11 +67,13 @@ main {
 
     sub stage_page() {
         if not fetch() { return }
-        if diskio.save_raw("@:PETSGI-TMP.PRG", body, size) {
-            if launch_stub { @(ready) = 2 }
-            else { @(ready) = 1 }
+        if asset {
+            @(asset_saved) = 1
+            txt.print("Saved PETSGI-DATA.BIN on device 8.\n")
+        } else if launch_stub {
+            @(ready) = 2
         } else {
-            txt.print("Cannot save PETSGI-TMP.PRG on device 8.\n")
+            @(ready) = 1
         }
     }
 
@@ -179,7 +188,7 @@ main {
             }
             sent = sent and send(" HTTP/1.0") and send(&crlf)
             sent = sent and send("Host: ") and send(&authority) and send(&crlf)
-            sent = sent and send("X-PETSGI-Loader: 3") and send(&crlf)
+            sent = sent and send("X-PETSGI-Loader: 4") and send(&crlf)
             sent = sent and send("Connection: close") and send(&crlf) and send(&crlf)
         }
         bool received = false
@@ -259,17 +268,26 @@ main {
             txt.chrout(13)
             return false
         }
-        size = 0
+        content_length = 0
         launch_stub = false
+        asset = false
         bool binary = false
         repeat 32 {
             if not read_header_line() { break }
             if header[0] == 0 {
-                if binary and size >= 4 { return receive_program() }
+                if binary and content_length > 0 {
+                    if asset { return receive_file("PETSGI-DATA.BIN") }
+                    if content_length < 4 or content_length > maximum_stub or not launch_stub and content_length > buffer_size {
+                        txt.print("PRG exceeds executable memory limits.\n")
+                        return false
+                    }
+                    size = content_length as uword
+                    return receive_file("PETSGI-TMP.PRG")
+                }
                 break
             }
             if starts_with("content-length:") {
-                if size != 0 or not parse_size() { break }
+                if content_length != 0 or not parse_size() { break }
             } else if starts_with("content-type:") {
                 ubyte i = 13
                 while header[i] == ' ' { i++ }
@@ -283,14 +301,10 @@ main {
             } else if starts_with("x-petsgi-launch:") {
                 ubyte launch_pos = 16
                 while header[launch_pos] == ' ' { launch_pos++ }
-                str kind = "basic-stub"
-                ubyte kind_pos = 0
-                while @(&kind+kind_pos) != 0 and header[launch_pos] == @(&kind+kind_pos) {
-                    launch_pos++
-                    kind_pos++
-                }
-                if @(&kind+kind_pos) != 0 or header[launch_pos] != 0 or launch_stub { break }
-                launch_stub = true
+                if launch_stub or asset { break }
+                if matches_value(launch_pos, "basic-stub") { launch_stub = true }
+                else if matches_value(launch_pos, "asset") { asset = true }
+                else { break }
             } else if starts_with("transfer-encoding:") or starts_with("content-encoding:") {
                 break
             }
@@ -299,45 +313,104 @@ main {
         return false
     }
 
+    sub matches_value(ubyte pos, str value) -> bool {
+        ubyte i = 0
+        while @(value+i) != 0 and header[pos] == @(value+i) {
+            pos++
+            i++
+        }
+        return @(value+i) == 0 and header[pos] == 0
+    }
+
     sub parse_size() -> bool {
         ubyte i = 15
         while header[i] == ' ' { i++ }
         while header[i] >= '0' and header[i] <= '9' {
-            if size > 409 { return false }
-            size = size*10 + (header[i]-'0')
+            if content_length > maximum_transfer / 10 { return false }
+            content_length = content_length*10 + (header[i]-'0')
             i++
         }
-        return header[i] == 0 and size >= 4 and size <= maximum_body
+        return header[i] == 0 and content_length > 0 and content_length <= maximum_transfer
     }
 
-    sub receive_program() -> bool {
-        uword offset
-        for offset in 0 to size-1 {
-            uword value = receive()
-            if value > 255 {
-                txt.print("Incomplete PRG response.\n")
-                return false
+    sub receive_file(str destination) -> bool {
+        str workfile = "PETSGI-PART.TMP"
+        uword backup
+        ; Recover an interrupted rename before using the work name again.
+        ; Each destination has its own backup so a canceled asset cannot restore a PRG.
+        if asset { backup = "PETSGI-DATA.OLD" }
+        else { backup = "PETSGI-PROG.OLD" }
+        if diskio.exists(backup) {
+            if not diskio.exists(destination) {
+                diskio.rename(backup, destination)
+                if diskio.status_code() != 0 { return disk_error() }
+            } else {
+                diskio.delete(backup)
+                void diskio.status_code()
             }
-            @(body+offset) = value as ubyte
         }
-        if valid_program() { return true }
-        txt.print("Invalid X16 BASIC PRG.\n")
+        ; Save every response to a separate work file until all bytes have arrived.
+        if not diskio.f_open_w("@:PETSGI-PART.TMP") { return disk_error() }
+        long remaining = content_length
+        bool okay = true
+        while remaining > 0 and okay {
+            uword count = buffer_size
+            if remaining < buffer_size { count = remaining as uword }
+            uword offset
+            for offset in 0 to count-1 {
+                uword value = receive()
+                if value > 255 {
+                    txt.print("Incomplete HTTP response.\n")
+                    okay = false
+                    break
+                }
+                @(body+offset) = value as ubyte
+            }
+            if okay and remaining == content_length and not asset {
+                okay = valid_program(count)
+                if not okay { txt.print("Invalid X16 BASIC PRG.\n") }
+            }
+            if okay and not diskio.f_write(body, count) { okay = disk_error() }
+            remaining -= count
+        }
+        diskio.f_close_w()
+        if diskio.status_code() != 0 { okay = disk_error() }
+        if not okay {
+            diskio.delete(workfile)
+            return false
+        }
+        bool have_old = diskio.exists(destination)
+        if have_old {
+            diskio.rename(destination, backup)
+            if diskio.status_code() != 0 { return disk_error() }
+        }
+        diskio.rename(workfile, destination)
+        if diskio.status_code() != 0 {
+            if have_old { diskio.rename(backup, destination) }
+            return disk_error()
+        }
+        if have_old { diskio.delete(backup) }
+        return true
+    }
+
+    sub disk_error() -> bool {
+        txt.print("Device 8 could not stage the response.\n")
         return false
     }
 
-    sub valid_program() -> bool {
+    sub valid_program(uword available) -> bool {
         if @(body) != 1 or @(body+1) != 8 { return false }
         uword offset = 2
         uword previous = 0
-        while offset+2 <= size {
+        while offset+2 <= available {
             uword link = mkword(@(body+offset+1), @(body+offset))
             if link == 0 {
                 if launch_stub { return offset > 2 and valid_stub(offset) }
                 return offset > 2 and offset+2 == size
             }
-            if link < $0801 { return false }
+            if link < $0801 or link >= $9f00 { return false }
             uword next_line = link-$0801+2
-            if next_line < offset+6 or next_line+2 > size { return false }
+            if next_line < offset+6 or next_line+2 > available { return false }
             uword number = mkword(@(body+offset+3), @(body+offset+2))
             if number > 63999 or offset > 2 and number <= previous { return false }
             uword i

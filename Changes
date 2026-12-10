@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add X16 Wikipedia, POD, and Readings CGIs and a shared reader DSL.
+    - Stream 512 KiB data assets with the version 4 X16 loader.
     - Browse all direct PRGs from the X16 Files launcher feed by name or category.
     - Refresh the catalog index conditionally and retain the previous index on failure.
     - Show audited download status and keep verified PRGs runnable from the menu.

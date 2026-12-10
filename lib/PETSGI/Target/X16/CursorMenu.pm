@@ -35,6 +35,7 @@ sub render {
     }
     $line->(20, 'GOTO 1000');
     $line->(30, 'GET K$');
+    $line->(35, 'IF K$>="a" AND K$<="z" THEN K$=CHR$(ASC(K$)-32)') if $page->{preserve_case};
     $line->(40, 'IF K$=CHR$(145) AND M>1 THEN R=M:M=M-1:GOSUB 1500:R=M:GOSUB 1500:GOTO 30');
     $line->(50, "IF K\$=CHR\$(17) AND M<$count THEN R=M:M=M+1:GOSUB 1500:R=M:GOSUB 1500:GOTO 30");
     for my $edge ( [55, 145, $menu->{previous}], [45, 17, $menu->{next}] ) {
@@ -48,12 +49,14 @@ sub render {
 
     # Fill the labels once, before the first draw.
     $line->(1000, 'IF F=0 THEN F=1:GOTO 101');
-    $line->(1001, 'PRINT CHR$(147);');
+    $line->(1001, $page->{preserve_case} ? 'PRINT CHR$(15);CHR$(147);' : 'PRINT CHR$(143);CHR$(147);' );
     my $number = 1002;
     $line->(100 + $count + 1, 'GOTO 1001');
     for my $text (@{$page->{lines}}) {
         die "cursor page line exceeds target width\n" if length($text) >= 40;
-        $line->($number++, 'PRINT ' . ($quote->($text) || '""'));
+        $line->($number++, 'PRINT ' . ($page->{preserve_case}
+            ? join(';', map { $_ eq '"' ? 'CHR$(34)' : qq{"$_"} } split /(")/, $text, -1) || '""'
+            : $quote->($text) || '""'));
     }
     $line->($number++, $count ? "FOR R=1 TO $count:GOSUB 1510:PRINT:NEXT R" : 'PRINT "NO CHOICES"');
     $line->($number, 'GOTO 30');

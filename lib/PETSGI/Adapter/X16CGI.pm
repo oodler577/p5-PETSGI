@@ -8,27 +8,37 @@ use PETSGI::Target::X16 ();
 
 sub run {
     my ($pages, $minimum) = @_;
+    my $resolve = delete $pages->{resolve};
     cgi {
         my $cgi = $_;
         my $method = $cgi->method;
         my @page = @{$cgi->query_param_array('page')};
         my $loader = $cgi->header('X-PETSGI-Loader') // '';
-        my $default = exists $pages->{menu} && $loader =~ /\A[23]\z/ && $loader >= $minimum
+        my $default = exists $pages->{menu} && $loader =~ /\A[234]\z/ && $loader >= $minimum
             ? 'menu' : 'hello';
         my $name = @page ? $page[0] : $default;
         my $response = dispatch {
             return 'method' unless $method eq 'GET' || $method eq 'HEAD';
-            return 'upgrade' if $name ne 'hello' && $minimum == 3 && $loader ne '3';
-            return 'missing' if @page > 1 || !exists $pages->{$name};
+            return 'upgrade' if $name ne 'hello' && $minimum >= 3 && ($loader !~ /\A[234]\z/ || $loader < $minimum);
+            return 'missing' if @page > 1 || (!exists $pages->{$name} && (!$resolve || $name !~ /\A[a-z0-9_-]{1,31}\z/));
             return 'page';
         } $cgi,
             on method => sub { return [405, "METHOD NOT ALLOWED\n"] },
             on upgrade => sub { return [400, "CATALOG NEEDS LOADER 3\n"] },
             on missing => sub { return [404, "PAGE NOT FOUND\n"] },
             on page => sub {
-                my $page = $pages->{$name}->();
+                my $page = exists $pages->{$name} ? $pages->{$name}->() : $resolve->($name);
+                return [404, "PAGE NOT FOUND\n"] unless defined $page;
+                if (ref $page eq 'HASH' && exists $page->{asset}) {
+                    return [400, "ASSETS NEED LOADER 4\n"] unless $loader eq '4';
+                    my $bytes = ${$page->{asset}};
+                    return [413, "ASSET SIZE OUT OF RANGE\n"] unless length($bytes) && length($bytes) <= 524288;
+                    return [200, $bytes, 'asset'];
+                }
                 if (ref $page eq 'HASH' && exists $page->{basic_stub}) {
-                    return [400, "CATALOG LAUNCH NEEDS LOADER 3\n"] unless $loader eq '3';
+                    return [400, "CATALOG LAUNCH NEEDS LOADER 3\n"] unless $loader eq '3' || $loader eq '4';
+                    my $limit = $loader eq '4' ? 38657 : 4096;
+                    return [413, "PRG SIZE OUT OF RANGE\n"] if length(${$page->{basic_stub}}) > $limit;
                     return [200, ${$page->{basic_stub}}, 'basic-stub'];
                 }
                 my $bytes = ref $page eq 'SCALAR' ? $$page : PETSGI::Target::X16::render($page);

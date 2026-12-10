@@ -73,3 +73,10 @@ lib/PETSGI/Target/X16/CursorMenu.pm
 server/x16/apps/x16files/reviewed-direct.json
 server/x16/apps/x16files/refresh-x16files.pl
 server/x16/apps/x16files/audited-direct.json
+lib/PETSGI/Reader.pm
+cgi-bin/x16/serialcard/wikipedia.cgi
+cgi-bin/x16/serialcard/pod.cgi
+cgi-bin/x16/serialcard/readings.cgi
+server/x16/apps/wikipedia/app.pl
+t/97-reader.t
+docs/READERS.md
