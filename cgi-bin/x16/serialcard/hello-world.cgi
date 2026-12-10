@@ -2,7 +2,7 @@
 use strict;
 use warnings;
 use FindBin ();
-use lib "$FindBin::RealBin/../lib";
+use lib "$FindBin::RealBin/../../../lib";
 use POSIX qw(strftime);
 use PETSGI;
 use PETSGI::Page qw(page text menu go back text_file);
@@ -14,7 +14,7 @@ sub timestamp {
 sub reading {
     my ($name, $author) = @_;
     return page {
-        text_file("$FindBin::RealBin/readings/$name.txt", author => $author);
+        text_file("$FindBin::RealBin/../../../server/x16/apps/hello-world/readings/$name.txt", author => $author);
         menu('B' => ['BACK TO ABOUT', back(page => 'about')]);
     };
 }

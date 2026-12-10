@@ -85,7 +85,7 @@ my (undef, $demo_body) = split_cgi($demo_response);
 like $demo_body, qr/\A\d+\r\n\z/, 'dynamic PET CGI supports stat-before-read';
 
 
-my %x16 = (script => 'examples/hello-world.cgi');
+my %x16 = (script => 'cgi-bin/x16/serialcard/hello-world.cgi');
 my ($hello_headers, $hello_body) = split_cgi(run_cgi(%x16));
 like $hello_headers, qr/Content-Type: application\/octet-stream/i, 'X16 CGI returns a PRG';
 like $hello_body, qr/UTC: \d{4}-\d\d-\d\d/, 'original loader still receives the greeting and time';
@@ -127,7 +127,7 @@ for my $reading (['rerum-novarum', 'POPE LEO XIII, SECTION 20'],
     like $body, qr/\Q$credit\E/, "$name includes the source attribution";
 }
 
-my %catalog = (script => 'examples/catalog.cgi');
+my %catalog = (script => 'cgi-bin/x16/serialcard/catalog.cgi');
 my (undef, $catalog_old) = split_cgi(run_cgi(
     %catalog, env => { HTTP_X_PETSGI_LOADER => 2 },
 ));
@@ -164,7 +164,7 @@ print {$feed} encode_json([ map { +{
 close $feed or die $!;
 my $category_id = substr(sha256_hex('Games'), 0, 10);
 my (undef, $second_page) = split_cgi(run_cgi(
-    script => 'examples/x16files.cgi',
+    script => 'cgi-bin/x16/serialcard/x16files.cgi',
     env => { HTTP_X_PETSGI_LOADER => 3, PETSGI_X16FILES_ROOT => $root,
              QUERY_STRING => "page=all-$category_id-2" },
 ));

@@ -2,7 +2,7 @@
 use strict;
 use warnings;
 use FindBin ();
-use lib "$FindBin::RealBin/../lib";
+use lib "$FindBin::RealBin/../../../../lib";
 use PETSGI::Page qw(page text);
 use PETSGI::Target::X16 ();
 

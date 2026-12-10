@@ -1,8 +1,5 @@
-#!/usr/bin/perl
 use strict;
 use warnings;
-use FindBin ();
-use lib "$FindBin::RealBin/../lib";
 use Digest::SHA qw(sha256_hex);
 use Encode qw(encode_utf8);
 use JSON::PP qw(decode_json);
@@ -10,7 +7,7 @@ use PETSGI;
 use PETSGI::Page qw(page text go back item cursor_menu text_template);
 use PETSGI::Target::X16 ();
 
-my $root = $ENV{PETSGI_X16FILES_ROOT} // "$FindBin::RealBin/../x16files";
+my $root = $ENV{PETSGI_X16FILES_ROOT};
 open my $file, '<:raw', "$root/index.json" or die "open catalog index: $!\n";
 my $titles = decode_json(do { local $/; <$file> });
 close $file or die "close catalog index: $!\n";
@@ -43,7 +40,7 @@ sub title_details {
     }
     $lines{description} //= [];
     if ($ENV{PETSGI_X16FILES_TT}) {
-        text_template("$FindBin::RealBin/x16files-details.tt", %lines);
+        text_template("$ENV{PETSGI_X16FILES_APP}/x16files-details.tt", %lines);
     } else {
         text $lines{name};
         text "BY $lines{author}";
@@ -147,3 +144,5 @@ for my $runnable_only (0, 1) {
 }
 $pages{menu} = $pages{'all-1'};
 PETSGI->run_x16_pages(%pages);
+
+1;

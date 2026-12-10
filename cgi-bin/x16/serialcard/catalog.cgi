@@ -2,15 +2,15 @@
 use strict;
 use warnings;
 use FindBin ();
-use lib "$FindBin::RealBin/../lib";
+use lib "$FindBin::RealBin/../../../lib";
 use Digest::SHA qw(sha256_hex);
 use JSON::PP qw(decode_json);
 use PETSGI;
 use PETSGI::Page qw(page text menu go back);
 use PETSGI::Target::X16 ();
 
-my $program_root = $ENV{PETSGI_CATALOG_ROOT} // "$FindBin::RealBin/../catalog-programs";
-my $manifest = $ENV{PETSGI_CATALOG_MANIFEST} // "$FindBin::RealBin/catalog.json";
+my $program_root = $ENV{PETSGI_CATALOG_ROOT} // "$FindBin::RealBin/../../../catalog-programs";
+my $manifest = $ENV{PETSGI_CATALOG_MANIFEST} // "$FindBin::RealBin/../../../server/x16/apps/catalog/catalog.json";
 open my $file, '<:raw', $manifest or die "open $manifest: $!\n";
 my $sections = decode_json(do { local $/; <$file> });
 close $file or die "close $manifest: $!\n";

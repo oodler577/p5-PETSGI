@@ -2,7 +2,7 @@
 use strict;
 use warnings;
 use FindBin ();
-use lib "$FindBin::RealBin/../lib";
+use lib "$FindBin::RealBin/../../../../lib";
 use PETSGI::BASIC::Program;
 
 my $program = PETSGI::BASIC::Program->new(start => 0x0801);
