@@ -32,7 +32,7 @@ Build with Prog8 14.0-BETA3, 64tass, and an x16net checkout:
 
     make PROG8C=/path/to/prog8c X16NET=/path/to/x16net
 
-The CGI source is examples/hello-world.cgi in the PETSGI source tree. Install
+The CGI source is cgi-bin/x16/serialcard/hello-world.cgi in the PETSGI source tree. Install
 the CGI in cgi-bin, its readings directory beside it, and the Perl modules
 in the sibling lib directory. Perl
 dependencies are CGI::Tiny, Dispatch::Fu, and Util::H2O::More.

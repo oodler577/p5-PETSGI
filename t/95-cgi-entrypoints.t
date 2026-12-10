@@ -159,16 +159,16 @@ is $sd_prg, $inline_prg, 'catalog delivers the prebuilt directory PRG unchanged'
 my $feed_index = File::Spec->catfile($root, 'index.json');
 open my $feed, '>:raw', $feed_index or die $!;
 print {$feed} encode_json([ map { +{
-    appid => "entry-$_", name => "TITLE $_", category => 'Games', packages => [],
-} } '01' .. '10' ]);
+    appid => "entry-$_", name => "TITLE $_", category => 'Games', packages => [{sha256 => 'test', label => 'Fixture'}],
+} } '01' .. '18' ]);
 close $feed or die $!;
 my $category_id = substr(sha256_hex('Games'), 0, 10);
 my (undef, $second_page) = split_cgi(run_cgi(
     script => 'cgi-bin/x16/serialcard/x16files.cgi',
     env => { HTTP_X_PETSGI_LOADER => 3, PETSGI_X16FILES_ROOT => $root,
-             QUERY_STRING => "page=all-$category_id-2" },
+             QUERY_STRING => "page=run-$category_id-2" },
 ));
-like $second_page, qr/TITLE 09.*TITLE 10/s, 'catalog serves the remaining titles on page two';
-unlike $second_page, qr/TITLE 08/, 'pagination does not repeat titles';
-like $second_page, qr/PREVIOUS PAGE/i, 'page two links back to page one';
+like $second_page, qr/TITLE 16.*TITLE 18/s, 'catalog serves the remaining titles on page two';
+unlike $second_page, qr/TITLE 15/, 'pagination does not repeat titles';
+like $second_page, qr/run-$category_id-1-15/, 'Up at the start restores the previous page last title';
 done_testing;

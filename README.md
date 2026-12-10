@@ -6,8 +6,8 @@ the x16net driver. Press Enter in the loader to open the demo. The server suppli
 the menu, clock, and two short readings.
 
 - [Quick start and project wiki](https://github.com/oodler577/p5-PETSGI/wiki)
-- [X16 loader and build](client/x16/README.md)
-- [CGI and example pages](examples/hello-world.cgi)
+- [X16 loader and build](client/x16/serialcard/README.md)
+- [CGI and example pages](cgi-bin/x16/serialcard/hello-world.cgi)
 
 Install the prerequisites in cpanfile, then run:
 
@@ -37,5 +37,5 @@ clear responsibility for the people who design and use AI.
 
 In PETSGI we apply those teachings by keeping the program legible to the people
 who maintain and host it, and by giving the person at the X16 a choice of server,
-page, and when to quit. The CGI's [reading files](examples/readings) contain
+page, and when to quit. The CGI's [reading files](server/x16/apps/hello-world/readings) contain
 short attributed paraphrases and examples of how the project applies them.

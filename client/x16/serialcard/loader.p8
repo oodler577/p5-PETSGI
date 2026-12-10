@@ -12,7 +12,7 @@ main {
     const uword ready = $1dff
     const uword page_name = $1e00
     const uword saved_url = $1e20
-    str default_url = "http://89.40.31.51/cgi-bin/hello-world.cgi"
+    str default_url = "http://89.40.31.51/cgi-bin/x16/serialcard/hello-world.cgi"
     const uword maximum_body = 4096
     uword body = memory("response_body", 4096, 0)
     ubyte[192] url

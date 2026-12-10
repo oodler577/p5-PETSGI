@@ -24,14 +24,14 @@
         "title": "HELLO PRG",
         "file": "DEMOS/HELLO.PRG",
         "launch": "basic",
-        "source": "examples/build-catalog-hello.pl"
+        "source": "server/x16/apps/catalog/build-catalog-hello.pl"
       },
       {
         "id": "sd-countdown",
         "title": "COUNTDOWN PRG",
         "file": "DEMOS/COUNTDOWN.PRG",
         "launch": "basic",
-        "source": "examples/build-catalog-countdown.pl"
+        "source": "server/x16/apps/catalog/build-catalog-countdown.pl"
       }
     ]
   }
