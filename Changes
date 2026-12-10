@@ -1,0 +1,14 @@
+Revision history for PETSGI
+
+0.02_001  2026-11-12
+    - Redux around CGI::Tiny, Dispatch::Fu, and shared-hosting deployment.
+    - Separate PETdisk MAX and Meatloaf bindings over one normalized core.
+    - PETdisk PHP work-alike with directory/stat/range/PUT support.
+    - Meatloaf PHP work-alike with loadable directory PRGs and nested paths.
+    - PET40 and C64 tokenized BASIC targets.
+    - Shared dynamic PCC demo application.
+    - File materialization and core-only file-backed identity sessions.
+    - Device mocks, unit tests, and GitHub Actions CI.
+
+0.01  2026-08-30
+    - Initial PETSGI prototype.

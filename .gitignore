@@ -1,0 +1,11 @@
+/Makefile
+/Makefile.old
+/META.json
+/META.yml
+/MYMETA.json
+/MYMETA.yml
+/PETSGI-*
+/blib/
+/cover_db/
+/pm_to_blib
+/.build/
