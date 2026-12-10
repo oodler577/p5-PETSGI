@@ -5,7 +5,7 @@ use FindBin ();
 use lib "$FindBin::RealBin/../lib";
 use POSIX qw(strftime);
 use PETSGI;
-use PETSGI::Page qw(page text menu go text_file);
+use PETSGI::Page qw(page text menu go back text_file);
 
 sub timestamp {
     return 'UTC: ' . strftime('%Y-%m-%d %H:%M:%S', gmtime);
@@ -15,7 +15,7 @@ sub reading {
     my ($name, $author) = @_;
     return page {
         text_file("$FindBin::RealBin/readings/$name.txt", author => $author);
-        menu('B' => ['BACK TO ABOUT', go(page => 'about')]);
+        menu('B' => ['BACK TO ABOUT', back(page => 'about')]);
     };
 }
 
@@ -38,7 +38,7 @@ PETSGI->run_x16_pages(
             menu(
                 '1' => ['RERUM NOVARUM', go(page => 'rerum-novarum')],
                 '2' => ['MAGNIFICA HUMANITAS', go(page => 'magnifica-humanitas')],
-                'B' => ['BACK TO MAIN MENU', go(page => 'menu')],
+                'B' => ['BACK TO MAIN MENU', back(page => 'menu')],
             );
         };
     },

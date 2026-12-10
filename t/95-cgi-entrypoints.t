@@ -136,6 +136,14 @@ my (undef, $catalog_menu) = split_cgi(run_cgi(
 ));
 like $catalog_menu, qr/PETSGI PROGRAM CATALOG/, 'loader 3 receives the catalog menu';
 
+my (undef, $sd_menu) = split_cgi(run_cgi(
+    %catalog, env => { HTTP_X_PETSGI_LOADER => 3, QUERY_STRING => 'page=sd' },
+));
+like $sd_menu, qr/2  COUNTDOWN PRG/, 'second program is read from the manifest';
+like $sd_menu, qr/B\/LEFT  BACK/, 'Back advertises both key bindings';
+like $sd_menu, qr/K\$\xb2"B" \xb0 K\$\xb2\xc7\(157\) \xa7/, 'both keys use the same BASIC branch';
+unlike $catalog_menu, qr/\xc7\(157\)/, 'root menu has no Back key';
+
 my $directory = File::Spec->catdir($root, 'DEMOS');
 mkdir $directory or die $!;
 open my $local_prg, '>:raw', File::Spec->catfile($directory, 'HELLO.PRG') or die $!;

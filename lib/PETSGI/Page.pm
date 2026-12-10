@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 
-our @EXPORT_OK = qw(page text menu go text_file);
+our @EXPORT_OK = qw(page text menu go back text_file);
 our $current_page;
 
 sub page (&) {
@@ -31,6 +31,10 @@ sub go {
     return $name;
 }
 
+sub back {
+    return { back => go(@_) };
+}
+
 sub menu {
     my (@items) = @_;
     die "menu must be called once inside page\n"
@@ -44,8 +48,11 @@ sub menu {
             unless $key =~ /\A[A-Z0-9]\z/ && !$used{$key}++;
         die "invalid menu item\n" unless ref $item eq 'ARRAY' && @$item >= 1 && @$item <= 2;
         my ($label, $destination) = @$item;
-        text("$key  $label");
-        push @choices, [$key, defined $destination ? go(page => $destination) : undef];
+        my $is_back = ref $destination eq 'HASH' && exists $destination->{back};
+        die "back requires the B menu key\n" if $is_back && $key ne 'B';
+        $destination = $destination->{back} if $is_back;
+        text(($is_back ? 'B/LEFT' : $key) . "  $label");
+        push @choices, [$key, defined $destination ? go(page => $destination) : undef, $is_back];
     }
     $current_page->{menu} = \@choices;
 }

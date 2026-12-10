@@ -25,12 +25,14 @@ sub render {
         my @actions;
         $emit->('GET K$');
         for my $choice (@$choices) {
-            my ($key, $destination) = @$choice;
+            my ($key, $destination, $is_back) = @$choice;
+            my $condition = qq{K\$="$key"};
+            $condition .= ' OR K$=CHR$(157)' if $is_back;
             unless (defined $destination) {
-                $emit->(qq{IF K\$="$key" THEN END});
+                $emit->(qq{IF $condition THEN END});
                 next;
             }
-            $emit->(qq{IF K\$="$key" THEN $action_line});
+            $emit->(qq{IF $condition THEN $action_line});
             my @bytes = unpack 'C*', "$destination\0";
             for my $offset (0 .. $#bytes) {
                 push @actions, 'POKE ' . (0x1e00 + $offset) . ',' . $bytes[$offset];
