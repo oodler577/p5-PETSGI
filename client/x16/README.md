@@ -39,8 +39,10 @@ dependencies are CGI::Tiny, Dispatch::Fu, and Util::H2O::More.
 
 ## Catalog pilot
 
-With loader protocol 3, enter http://89.40.31.51/cgi-bin/catalog.cgi at the
-URL prompt. Choose the Systems category for Matrix Digital Rain or the SD card
+Press Enter in the catalog build to open http://89.40.31.51/cgi-bin/catalog.cgi.
+With the standard build, type that URL at the prompt. Build the catalog variant
+with the same prerequisites by running `make catalog`. Its PRG is in
+`.catalog/PETSGI-X16.PRG`. Choose the Systems category for Matrix Digital Rain or the SD card
 example directory for the prebuilt BASIC greeting. Selecting a program launches
 it. Relaunch PETSGI to browse again.
 
