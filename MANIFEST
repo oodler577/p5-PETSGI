@@ -22,6 +22,7 @@ lib/PETSGI/App/Demo.pm
 lib/PETSGI/App/Files.pm
 lib/PETSGI/Application.pm
 lib/PETSGI/BASIC/Program.pm
+lib/PETSGI/BASIC/CursorMenu.pm
 lib/PETSGI/Binding/Meatloaf.pm
 lib/PETSGI/Binding/PETdiskMax.pm
 lib/PETSGI/Context.pm
@@ -62,3 +63,7 @@ examples/build-catalog-hello.pl
 examples/build-catalog-countdown.pl
 examples/catalog.json
 examples/inventory-sd-demos.pl
+examples/x16files.cgi
+examples/x16files-details.tt
+examples/prepare-x16files.pl
+t/96-cursor-menu.t

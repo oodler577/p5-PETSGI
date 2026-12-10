@@ -5,6 +5,8 @@ use PETSGI::Page qw(page text text_file);
 use PETSGI::Target::X16 ();
 use File::Spec;
 use File::Temp qw(tempdir);
+use Digest::SHA qw(sha256_hex);
+use JSON::PP qw(encode_json);
 
 my $root = tempdir(CLEANUP => 1);
 open my $fh, '>:raw', File::Spec->catfile($root, 'HELLO.PRG') or die $!;
@@ -154,4 +156,19 @@ my (undef, $sd_prg) = split_cgi(run_cgi(
                        PETSGI_CATALOG_ROOT => $root },
 ));
 is $sd_prg, $inline_prg, 'catalog delivers the prebuilt directory PRG unchanged';
+my $feed_index = File::Spec->catfile($root, 'index.json');
+open my $feed, '>:raw', $feed_index or die $!;
+print {$feed} encode_json([ map { +{
+    appid => "entry-$_", name => "TITLE $_", category => 'Games', packages => [],
+} } '01' .. '10' ]);
+close $feed or die $!;
+my $category_id = substr(sha256_hex('Games'), 0, 10);
+my (undef, $second_page) = split_cgi(run_cgi(
+    script => 'examples/x16files.cgi',
+    env => { HTTP_X_PETSGI_LOADER => 3, PETSGI_X16FILES_ROOT => $root,
+             QUERY_STRING => "page=all-$category_id-2" },
+));
+like $second_page, qr/TITLE 09.*TITLE 10/s, 'catalog serves the remaining titles on page two';
+unlike $second_page, qr/TITLE 08/, 'pagination does not repeat titles';
+like $second_page, qr/PREVIOUS PAGE/i, 'page two links back to page one';
 done_testing;

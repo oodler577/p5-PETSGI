@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 
-our @EXPORT_OK = qw(page text menu go back text_file);
+our @EXPORT_OK = qw(page text menu go back item cursor_menu text_file text_template);
 our $current_page;
 
 sub page (&) {
@@ -38,7 +38,7 @@ sub back {
 sub menu {
     my (@items) = @_;
     die "menu must be called once inside page\n"
-        unless $current_page && !$current_page->{menu};
+        unless $current_page && !$current_page->{menu} && !$current_page->{cursor_menu};
     die "menu requires key and item pairs\n" if !@items || @items % 2;
     my @choices;
     my %used;
@@ -55,6 +55,48 @@ sub menu {
         push @choices, [$key, defined $destination ? go(page => $destination) : undef, $is_back];
     }
     $current_page->{menu} = \@choices;
+}
+
+sub item {
+    my (%args) = @_;
+    my ($label, $destination, $key) = @args{qw(label to key)};
+    die "expected printable menu label\n"
+        unless defined $label && $label =~ /\A[\x20-\x7e]{1,37}\z/;
+    die "invalid shortcut\n" if defined $key && $key !~ /\A[A-Z0-9]\z/;
+    my $back = ref $destination eq 'HASH' && exists $destination->{back};
+    $destination = $destination->{back} if $back;
+    return { label => $label, to => defined $destination ? go(page => $destination) : undef,
+             key => $key, back => $back };
+}
+
+sub cursor_menu {
+    my ($options, @items) = @_;
+    die "cursor_menu must be called once inside page\n"
+        unless $current_page && !$current_page->{menu} && !$current_page->{cursor_menu};
+    die "cursor_menu expects options and up to 16 items\n"
+        unless ref $options eq 'HASH' && @items <= 16;
+    my $selected = $options->{selected} // 1;
+    die "invalid selected row\n" unless $selected =~ /\A[1-9][0-9]*\z/
+        && $selected <= (@items || 1);
+    my %keys;
+    my $back = 0;
+    for my $item (@items) {
+        die "expected an item\n" unless ref $item eq 'HASH' && exists $item->{label};
+        my $key = $item->{key};
+        die "duplicate shortcut\n" if defined $key && $keys{$key}++;
+        die "duplicate Back item\n" if $item->{back} && $back++;
+    }
+    die "B is reserved for Back\n" if $back && $keys{B};
+    $current_page->{cursor_menu} = { selected => $selected, items => \@items };
+}
+
+sub text_template {
+    my ($path, %values) = @_;
+    require Template;
+    my $engine = Template->new({ ABSOLUTE => 1, RELATIVE => 1 });
+    my $output = '';
+    $engine->process($path, \%values, \$output) or die $engine->error . "\n";
+    text($_) for split /\r?\n/, $output;
 }
 
 # A text file emits into the same page as inline text(). Paths and values

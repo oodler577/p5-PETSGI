@@ -3,6 +3,7 @@ package PETSGI::Target::PET40;
 use strict;
 use warnings;
 
+use PETSGI::BASIC::CursorMenu ();
 use Util::H2O::More qw(baptise);
 
 sub new {
@@ -19,6 +20,15 @@ sub new {
     );
     return baptise \%self, $class,
         qw(id name columns rows basic_start basic_version cpu default_device);
+}
+
+sub render {
+    my ($self, $description, %args) = @_;
+    die "render requires a BASIC action callback\n" unless ref $args{action} eq 'CODE';
+    return PETSGI::BASIC::CursorMenu::render(
+        $description, start => $self->basic_start, columns => $self->columns,
+        rows => $self->rows, action => $args{action},
+    );
 }
 
 1;
