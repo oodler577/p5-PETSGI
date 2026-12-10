@@ -24,14 +24,14 @@ WriteMakefile(
     META_MERGE => {
         'meta-spec' => { version => 2 },
         resources => {
-            homepage   => 'https://github.com/retrodores/PETSGI',
+            homepage   => 'https://github.com/oodler577/p5-PETSGI',
             repository => {
                 type => 'git',
-                url  => 'https://github.com/retrodores/PETSGI.git',
-                web  => 'https://github.com/retrodores/PETSGI',
+                url  => 'https://github.com/oodler577/p5-PETSGI.git',
+                web  => 'https://github.com/oodler577/p5-PETSGI',
             },
             bugtracker => {
-                web => 'https://github.com/retrodores/PETSGI/issues',
+                web => 'https://github.com/oodler577/p5-PETSGI/issues',
             },
         },
     },

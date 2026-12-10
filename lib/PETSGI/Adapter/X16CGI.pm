@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use CGI::Tiny;
 use Dispatch::Fu;
-use PETSGI::Page ();
+use PETSGI::Target::X16 ();
 
 sub run {
     my ($pages) = @_;
@@ -22,7 +22,11 @@ sub run {
         } $cgi,
             on method => sub { return [405, "METHOD NOT ALLOWED\n"] },
             on missing => sub { return [404, "PAGE NOT FOUND\n"] },
-            on page => sub { return [200, PETSGI::Page::x16_prg($pages->{$name}->())] };
+            on page => sub {
+                my $page = $pages->{$name}->();
+                my $bytes = ref $page eq 'SCALAR' ? $$page : PETSGI::Target::X16::render($page);
+                return [200, $bytes];
+            };
         # Dispatch::Fu returns the selected handler's value.
         my ($status, $body) = @$response;
         $cgi->set_response_status($status);

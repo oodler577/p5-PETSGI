@@ -1,6 +1,8 @@
 use strict;
 use warnings;
 use Test::More;
+use PETSGI::Page qw(page text text_file);
+use PETSGI::Target::X16 ();
 use File::Spec;
 use File::Temp qw(tempdir);
 
@@ -99,4 +101,27 @@ my (undef, $time_body) = split_cgi(run_cgi(
 like $time_body, qr/UTC: \d{4}-\d\d-\d\d/, 'page query selects the server clock';
 unlike $time_body, qr/SHOW SERVER TIME/, 'time page has its own program';
 
+
+my $template = File::Spec->catfile($root, 'reading.txt');
+open my $source, '>:raw', $template or die $!;
+print {$source} "READING\n{{author}}\n\nOPEN A PAGE\n";
+close $source or die $!;
+my $inline = page { text 'READING'; text 'POPE LEO XIII'; text ''; text 'OPEN A PAGE'; };
+my $from_file = page { text_file($template, author => 'POPE LEO XIII'); };
+my $inline_prg = PETSGI::Target::X16::render($inline);
+is PETSGI::Target::X16::render($from_file), $inline_prg, 'inline and template produce the same bytes';
+my $prg = File::Spec->catfile($root, 'reading.prg');
+open my $binary, '>:raw', $prg or die $!;
+print {$binary} $inline_prg;
+close $binary or die $!;
+my $prebuilt = PETSGI::Target::X16::prg_file($prg);
+is $$prebuilt, $inline_prg, 'prebuilt PRG source preserves bytes';
+
+for my $reading (['rerum-novarum', 'POPE LEO XIII, SECTION 20'],
+                 ['magnifica-humanitas', 'POPE LEO XIV, SECTION 105']) {
+    my ($name, $credit) = @$reading;
+    my ($headers, $body) = split_cgi(run_cgi(%x16, env => { QUERY_STRING => "page=$name" }));
+    like $headers, qr/Status: 200 OK/, "$name returns a page";
+    like $body, qr/\Q$credit\E/, "$name includes the source attribution";
+}
 done_testing;

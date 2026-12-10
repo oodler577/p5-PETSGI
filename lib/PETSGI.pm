@@ -63,8 +63,9 @@ PETSGI - CGI-first gateway framework for native Commodore applications
 =head1 DESCRIPTION
 
 PETSGI separates a small application model from the wire behavior of network
-storage devices. The first supported combinations are a 40-column Commodore PET
-through PETdisk MAX and a Commodore 64 through Meatloaf.
+storage devices. The executable-page demo targets Commander X16 with an R49 ROM and the serial
+network emulator overlay. The distribution also retains experimental PETdisk
+MAX and Meatloaf bindings.
 
 The reference deployment is ordinary CGI through L<CGI::Tiny>. Routing and
 operation dispatch use L<Dispatch::Fu>. Small data objects use

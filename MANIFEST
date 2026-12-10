@@ -54,3 +54,6 @@ client/x16/Makefile
 client/x16/README.md
 client/x16/bootstrap.asm
 client/x16/loader.p8
+lib/PETSGI/Target/X16.pm
+examples/readings/rerum-novarum.txt
+examples/readings/magnifica-humanitas.txt
