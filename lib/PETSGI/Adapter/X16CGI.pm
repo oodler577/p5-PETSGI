@@ -5,6 +5,8 @@ use warnings;
 use CGI::Tiny;
 use Dispatch::Fu;
 use PETSGI::Target::X16 ();
+use PETSGI::Target::X16::Reader ();
+use PETSGI::Reader ();
 
 sub run {
     my ($pages, $minimum) = @_;
@@ -17,6 +19,7 @@ sub run {
         my $default = exists $pages->{menu} && $loader =~ /\A[234]\z/ && $loader >= $minimum
             ? 'menu' : 'hello';
         my $name = @page ? $page[0] : $default;
+        my $asset = $loader eq '4' && $name =~ s/\Aa_([a-z0-9_-]{1,29})\z/$1/;
         my $response = dispatch {
             return 'method' unless $method eq 'GET' || $method eq 'HEAD';
             return 'upgrade' if $name ne 'hello' && $minimum >= 3 && ($loader !~ /\A[234]\z/ || $loader < $minimum);
@@ -27,6 +30,7 @@ sub run {
             on upgrade => sub { return [400, "CATALOG NEEDS LOADER 3\n"] },
             on missing => sub { return [404, "PAGE NOT FOUND\n"] },
             on page => sub {
+                local $PETSGI::Reader::full_screen = $loader eq '4';
                 my $page = exists $pages->{$name} ? $pages->{$name}->() : $resolve->($name);
                 return [404, "PAGE NOT FOUND\n"] unless defined $page;
                 if (ref $page eq 'HASH' && exists $page->{asset}) {
@@ -41,6 +45,12 @@ sub run {
                     return [413, "PRG SIZE OUT OF RANGE\n"] if length(${$page->{basic_stub}}) > $limit;
                     return [200, ${$page->{basic_stub}}, 'basic-stub'];
                 }
+                if (ref $page eq 'HASH' && $page->{full_reader}) {
+                    my $data = PETSGI::Target::X16::Reader::asset($page);
+                    return $asset ? ($data ? [200, $data, 'asset'] : [404, "PAGE HAS NO ASSET\n"])
+                        : [200, PETSGI::Target::X16::Reader::render($page, $name, defined $data)];
+                }
+                return [404, "PAGE HAS NO ASSET\n"] if $asset;
                 my $bytes = ref $page eq 'SCALAR' ? $$page : PETSGI::Target::X16::render($page);
                 return [200, $bytes];
             };

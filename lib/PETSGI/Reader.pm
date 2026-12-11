@@ -6,6 +6,8 @@ use Exporter 'import';
 use Unicode::Normalize qw(NFKD);
 use PETSGI::Page qw(page text item go back cursor_menu);
 
+our $full_screen;
+
 our @EXPORT_OK = qw(reader section preformatted reader_screen reader_menu clean_text);
 
 sub reader {
@@ -76,12 +78,20 @@ sub reader_menu {
     my $start = $view->{i} // 0;
     return if $start < 0 || ($start && $start >= @$choices);
     my $count = @$choices - $start;
-    $count = 14 if $count > 14;
+    my $limit = $full_screen ? 54 : 14;
+    $count = $limit if $count > $limit;
     my @items;
     for my $n ($start .. $start + $count - 1) {
         my ($name, $to) = @{$choices->[$n]};
-        push @items, item(label => label($name, 37),
-            to => go(page => ref $to eq 'CODE' ? $to->($n - $start + 1) : $to));
+        $to = go(page => ref $to eq 'CODE' ? $to->($n - $start + 1) : $to);
+        push @items, $full_screen ? {label => label($name, 78), to => $to}
+            : item(label => label($name, 37), to => $to);
+    }
+    if ($full_screen) {
+        return {full_reader => 1, lines => [label($heading, 78)], choices => \@items,
+            selected => $view->{row} // 1, return => $return,
+            next => $start + $count < @$choices ? $route->({%$view, i => $start + $limit, row => 1}) : undef,
+            previous => $start ? $route->({%$view, i => $start - $limit, row => $limit}) : undef};
     }
     if (defined $return) {
         push @items, item(label => 'B/LEFT Back', to => back(page => $return));
@@ -117,8 +127,8 @@ sub reader_screen {
         } @{$section->{links}};
         return reader_menu('Links in this section', \@choices, $view, $route, $read);
     }
-    my @lines = screen_lines($section->{blocks}, 38);
-    my $height = 11;
+    my @lines = screen_lines($section->{blocks}, $full_screen ? 78 : 38);
+    my $height = $full_screen ? 54 : 11;
     return if $p && $p * $height >= @lines;
     my @visible = splice @lines, $p * $height, $height;
     my @items;
@@ -128,6 +138,10 @@ sub reader_screen {
     push @items, item(label => 'Links in this section', key => 'L',
         to => go(page => $route->({s => $s, p => $p, mode => 'links'}))) if $follow && @{$section->{links}};
     push @items, item(label => 'B/LEFT Back', to => back(page => $return));
+    if ($full_screen) {
+        return {full_reader => 1, lines => [label($doc->{title}, 78),
+            label($section->{title}, 65) . '  ' . ($p + 1), @visible], controls => \@items};
+    }
     my $screen = page {
         text label($doc->{title}, 38);
         text label($section->{title}, 28) . '  ' . ($p + 1);

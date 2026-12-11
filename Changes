@@ -1,6 +1,7 @@
 Revision history for PETSGI
 
 Unreleased
+    - Use the full 80×60 text screen in all three X16 readers.
     - Add X16 Wikipedia, POD, and Readings CGIs and a shared reader DSL.
     - Stream 512 KiB data assets with the version 4 X16 loader.
     - Browse all direct PRGs from the X16 Files launcher feed by name or category.

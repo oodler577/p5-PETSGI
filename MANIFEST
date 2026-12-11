@@ -80,3 +80,4 @@ cgi-bin/x16/serialcard/readings.cgi
 server/x16/apps/wikipedia/app.pl
 t/97-reader.t
 docs/READERS.md
+lib/PETSGI/Target/X16/Reader.pm

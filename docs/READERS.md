@@ -40,8 +40,13 @@ my $doc = reader('My manual',
     section('Example', preformatted("  print qq(Hello\\n);")));
 ```
 
-The X16 reader wraps at 38 columns, lays out navigation, and produces a
-PETSGI page for the existing BASIC target. Supply a route callback that
+The protocol 4 reader enters 80×60 text mode. It wraps prose at 78 columns,
+uses up to 54 body rows, and places the controls on row 59. Long menus show
+up to 54 choices on a page. Earlier loaders get the smaller layout.
+The executable PRG stays below 4 KiB. When text or menu labels and destinations
+exceed the inline budget, the page requests a separate asset through the
+resident loader and reads it from device 8 into X16 RAM beginning at $6000.
+The reader uses this area for display data during the session. Supply a route callback that
 turns page and section positions into valid page tokens, a Back destination,
 and an optional link callback. The POD and Readings examples encode their
 positions directly. Wikipedia stores revision and return location in the cache.
