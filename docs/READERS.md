@@ -5,11 +5,11 @@ application, copy its PRG from `client/x16/serialcard/.readers` and keep
 `x16net.bin` beside it. Use a writable device 8. Run with the R49
 serial-card emulator and press Enter at the URL prompt.
 
-| CGI | Initial content |
-| --- | --- |
-| wikipedia.cgi | Live English Wikipedia. Start at Commodore PET, MOS Technology 6502, or Perl. Open a section's links and use Left to return to the selected link. |
-| pod.cgi | Installed POD for PETSGI, Dispatch::Fu, and Util::H2O::More. |
-| readings.cgi | Attributed paraphrases and clearly labeled project commentary for Rerum Novarum and Magnifica Humanitas. |
+| CGI | PRG | Initial content |
+| --- | --- | --- |
+| wikipedia.cgi | PETSGI-WIKIPEDIA.PRG | Live English Wikipedia. Start at Commodore PET, MOS Technology 6502, or Perl. Open a section's links and use Left to return to the selected link. |
+| pod.cgi | PERLDOC.PRG | Installed POD for PETSGI, Dispatch::Fu, and Util::H2O::More. |
+| readings.cgi | PETSGI-READINGS.PRG | Attributed paraphrases and clearly labeled project commentary for Rerum Novarum and Magnifica Humanitas. |
 
 Up and Down move the highlight. Enter opens the selected item. Left or B
 goes back. On reading screens, N opens the next page, P the previous page,
