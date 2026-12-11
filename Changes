@@ -1,6 +1,7 @@
 Revision history for PETSGI
 
-Unreleased
+0.001
+    - Prepare the first CPAN release with keyword, cookbook, and deployment manuals.
     - Use the full 80×60 text screen in all three X16 readers.
     - Add X16 Wikipedia, POD, and Readings CGIs and a shared reader DSL.
     - Stream 512 KiB data assets with the version 4 X16 loader.

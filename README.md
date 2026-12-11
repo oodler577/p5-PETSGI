@@ -9,10 +9,14 @@ the menu, clock, and two short readings.
 - [X16 loader and build](client/x16/serialcard/README.md)
 - [CGI and example pages](cgi-bin/x16/serialcard/hello-world.cgi)
 
-Install the prerequisites in cpanfile, then run:
+In a Git checkout, install the prerequisites in `cpanfile` and run `make test`.
+In an unpacked CPAN distribution, use `perl Makefile.PL` and `make test`.
+The installed manuals are `PETSGI::Manual::Keywords`,
+`PETSGI::Manual::Cookbook`, and `PETSGI::Manual::Deployment`.
 
-    perl Makefile.PL
-    make test
+Release maintainers can run `make prepare` after installing Dist::Zilla and
+the author dependencies reported by `dzil authordeps --missing`. The target
+tests, builds and stages the archive under `releases/`.
 
 The X16 loader has its own Makefile. The Perl suite also exercises the inherited
 PETdisk MAX and Meatloaf bindings with protocol fixtures.
@@ -24,7 +28,7 @@ uses CGI::Tiny and Dispatch::Fu to select a page and send the bytes.
 The [original PETSGI prototype](https://github.com/retrodores/PETSGI) provided
 the BASIC writer, PETdisk MAX protocol work, and semantic page design. The redux
 snapshot supplied request and resource classes, CGI adapters, the Meatloaf
-binding, and tests. The legacy notes under docs describe that earlier work.
+binding, and tests. The project wiki describes the supported profiles.
 The X16 loader uses [x16net](https://github.com/retrodores/x16net).
 
 ## Catholic social teaching

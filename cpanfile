@@ -4,10 +4,11 @@ requires 'Dispatch::Fu', '1.07';
 requires 'Util::H2O::More', '0.4.6';
 requires 'Digest::SHA';
 requires 'JSON::PP';
-requires 'URI';
 requires 'MIME::Base64';
+requires 'Unicode::Normalize';
 
 on test => sub {
     requires 'File::Temp';
     requires 'Test::More';
+    requires 'URI';
 };

@@ -3,7 +3,7 @@ package PETSGI;
 use strict;
 use warnings;
 
-our $VERSION = '0.02_001';
+our $VERSION = '0.001';
 
 sub run {
     my ($class, %args) = @_;
@@ -45,31 +45,67 @@ __END__
 
 PETSGI - CGI-first gateway framework for native Commodore applications
 
+=head1 BETA STATUS
+
+PETSGI 0.001 is a beta release. Keywords may be added, renamed, or removed.
+Their meaning and the steps for setting up an application may change from
+release to release. Check F<Changes> and the documentation for the version
+you install.
+
+=head1 WHY PETSGI?
+
+PETSGI is a play on PSGI, PAGI, and PETSCII. PSGI and PAGI lend the
+name its Perl gateway reference. PETSCII supplies the Commodore
+connection. In the X16 example, a Perl CGI answers an HTTP request
+with tokenized BASIC that the client loads and runs.
+
 =head1 SYNOPSIS
 
+  #!/usr/bin/perl
+  use strict;
+  use warnings;
   use PETSGI;
-  use PETSGI::App::Files;
-  use PETSGI::Binding::PETdiskMax;
+  use PETSGI::Page qw(page text);
 
-  my $app = PETSGI::App::Files->new(
-      root    => '/home/me/pet-files',
-      profile => 'petdisk-max',
+  PETSGI->run_x16_pages(
+      hello => sub { page { text 'HELLO WORLD'; } },
   );
 
-  PETSGI->run(
-      app     => $app,
-      binding => PETSGI::Binding::PETdiskMax->new,
-  );
+Install this script in a Perl CGI directory and enter its HTTP URL
+in the X16 loader. See L<PETSGI::Manual::Deployment> for the interpreter,
+include path, web server and emulator setup.
 
 =head1 DESCRIPTION
 
-PETSGI separates a small application model from the wire behavior of network
-storage devices. The executable-page demo targets Commander X16 with an R49 ROM and the serial
-network emulator overlay. The distribution also retains experimental PETdisk
-MAX and Meatloaf bindings.
+PETSGI separates application and page descriptions from transport and
+target-specific rendering. The reference deployment uses L<CGI::Tiny>
+on Apache. Operation dispatch uses L<Dispatch::Fu> and small data
+objects use L<Util::H2O::More>.
 
-The reference deployment is ordinary CGI through L<CGI::Tiny>. Routing and
-operation dispatch use L<Dispatch::Fu>. Small data objects use
-L<Util::H2O::More>.
+The executable-page demo was tested in the Commander X16 emulator with
+the R49 ROM and serial-network overlay. The examples include a program
+catalog, a Wikipedia reader, a reader for installed Perl POD, and Readings.
+The Perl suite exercises the experimental PETdisk MAX and Meatloaf
+bindings and the PET40 and C64 BASIC renderers. Future work can add more
+platform and access-method combinations while reusing the shared page
+and reader descriptions where the targets support them.
+
+=head1 DOCUMENTATION
+
+=over 4
+
+=item L<PETSGI::Manual::Keywords>
+
+The page, navigation and reader keyword reference.
+
+=item L<PETSGI::Manual::Cookbook>
+
+Recipes for executable BASIC pages, menus and readers.
+
+=item L<PETSGI::Manual::Deployment>
+
+Module requirements and setup on shared hosting and Apache.
+
+=back
 
 =cut
