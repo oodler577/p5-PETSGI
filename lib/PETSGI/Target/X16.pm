@@ -3,6 +3,18 @@ package PETSGI::Target::X16;
 use strict;
 use warnings;
 use PETSGI::BASIC::Program;
+use Util::H2O::More qw(baptise);
+
+sub new {
+    my ($class, %args) = @_;
+    my %self = (
+        id => 'x16', name => 'Commander X16', columns => 80, rows => 60,
+        basic_start => 0x0801, basic_version => 'R49', cpu => '65C02',
+        default_device => 8,
+    );
+    return baptise \%self, $class,
+        qw(id name columns rows basic_start basic_version cpu default_device);
+}
 use PETSGI::Target::X16::CursorMenu ();
 
 sub render {

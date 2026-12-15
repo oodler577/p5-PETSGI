@@ -10,6 +10,7 @@ use Util::H2O::More qw(baptise);
 sub new {
     my ($class, %args) = @_;
     my %self = (
+        target                 => $args{target} || 'c64',
         header                 => substr($args{header} || 'PETSGI ARCHIVE', 0, 16),
         base_path              => defined $args{base_path} ? $args{base_path} : '',
         directory_load_address => defined $args{directory_load_address}
@@ -20,7 +21,7 @@ sub new {
             : 1,
     );
     return baptise \%self, $class,
-        qw(header base_path directory_load_address include_server_info);
+        qw(target header base_path directory_load_address include_server_info);
 }
 
 sub request_from_cgi {
@@ -113,7 +114,7 @@ sub normalize {
         headers     => $args{headers} || {},
         client_id   => $args{client_id} || '',
         binding     => 'meatloaf',
-        target      => 'c64',
+        target      => $self->target,
         fresh       => $fresh ? 1 : 0,
         environment => $args{environment} || {},
     );

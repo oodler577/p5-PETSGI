@@ -50,3 +50,7 @@ endef
 $(eval $(call reader_build,wikipedia,PETSGI-WIKIPEDIA))
 $(eval $(call reader_build,pod,PERLDOC))
 $(eval $(call reader_build,readings,PETSGI-READINGS))
+
+.PHONY: files
+files: .readers/conference/PETSGI-FILES.PRG x16net.bin
+$(eval $(call reader_build,conference,PETSGI-FILES))
