@@ -158,3 +158,13 @@ remaining non-ASCII characters with a question mark.
 L<PETSGI>, L<PETSGI::Manual::Cookbook>, L<PETSGI::Manual::Deployment>
 
 =cut
+
+=head1 TEXT-ONLY APPLICATION VIEWS
+
+Application::view accepts a Page description containing only text,
+including content from text_file and text_template. Context compiles
+these lines to BASIC using the target's load address and width.
+Interactive menu descriptions need a target-specific renderer;
+do not assume every X16 widget is available on PET.
+
+=cut

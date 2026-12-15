@@ -142,3 +142,27 @@ L<cPanel Perl Modules|https://docs.cpanel.net/cpanel/software/perl-modules/>,
 L<Apache CGI guide|https://httpd.apache.org/docs/2.4/howto/cgi.html>
 
 =cut
+
+=head1 SHARED HOSTING CONFERENCE APPLICATION
+
+Install PETSGI and its runtime dependencies (Perl 5.16 or newer,
+CGI::Tiny 1.003, Dispatch::Fu 1.07, Util::H2O::More 0.4.6 and core
+Digest::SHA, JSON::PP, MIME::Base64, Unicode::Normalize).
+Template Toolkit is optional for text_template. Check the host's
+actual interpreter and module installer. A user-local lib directory
+can be selected with use lib or PERL5LIB. Do not put private content
+or credentials under the document root.
+
+Copy the conference CGI scripts with executable permission (0755).
+Use the host's supported CGI directory. Set PETSGI_ROOT to an
+account-owned directory containing only approved target-specific
+programs. Set PETSGI_CACHE to a separate private writable directory
+for PETdisk MAX. Place server/conference/about.txt at the configured
+template path, adapting the CGI driver paths to your account layout.
+No root access should be necessary. The host must support binary CGI
+responses and plain HTTP if the client cannot use TLS.
+Check status, Content-Length, directory response and PRG bytes with
+curl. Consult the provider's CGI error log on failure. Apache settings
+to preserve lengths vary by provider.
+
+=cut

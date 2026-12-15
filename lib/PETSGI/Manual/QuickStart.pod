@@ -1,0 +1,37 @@
+=head1 NAME
+
+PETSGI::Manual::QuickStart - write a small virtual disk application
+
+=head1 APPLICATION
+
+The application is ordinary Perl. Begin with a target and register a
+resource by filename. A view may return a BASIC program object, raw
+bytes, or a text-only page description.
+
+  use PETSGI::Application;
+  use PETSGI::Target::PET40;
+  use PETSGI::Page qw(page text);
+  my $app = PETSGI::Application->new(
+      target => PETSGI::Target::PET40->new,
+  );
+  $app->view(name => 'HELLO.PRG', render => sub {
+      return page { text 'HELLO FROM PERL'; };
+  });
+
+A directory operation advertises the name. A READ returns a tokenized
+BASIC program. To expose it to PETdisk MAX, use
+C<PETSGI-E<gt>run(app =E<gt> $app, binding =E<gt> 'petdisk-max')>.
+For the X16 file browser, choose C<PETSGI::Target::X16-E<gt>new>
+and C<PETSGI::Adapter::X16Files-E<gt>run($app)>.
+
+For split reads, configure a dedicated C<PETSGI::Materializer::File>
+cache outside the document root. For an existing binary file, use
+C<PETSGI::App::Files> as a read-only fallback. See C<App::Conference> and
+the platform-specific conference CGI scripts for complete examples.
+
+=head1 SEE ALSO
+
+L<PETSGI::Manual::Keywords>, L<PETSGI::Manual::Deployment>,
+L<PETSGI::Manual::Extending>, L<PETSGI::Manual::AgenticDevelopment>.
+
+=cut

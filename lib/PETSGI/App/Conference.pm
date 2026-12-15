@@ -28,6 +28,14 @@ sub new {
         my ($ctx) = @_;
         return page { text_file $template, target => $ctx->target->id; };
     });
+    # Example extension using only the public view and Page APIs.
+    $self->view(name => 'BIRTHDAY.PRG', render => sub {
+        return page {
+            text 'HAPPY BIRTHDAY, PERL!';
+            text 'DECEMBER 18';
+            text 'PERL GENERATES THIS PROGRAM.';
+        };
+    });
     return $self;
 }
 1;

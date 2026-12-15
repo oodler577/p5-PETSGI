@@ -1,0 +1,54 @@
+=head1 NAME
+
+PETSGI::Manual::AgenticDevelopment - working with a programming agent
+
+=head1 WORKFLOW
+
+Ask an agent to inspect AGENTS.md, installed POD, examples and tests.
+Specify the machine, access method, screen behavior, source of programs,
+expected data, and hosting account constraints. Require a small plan
+and review the resulting source. Have it verify emulator behavior,
+byte lengths and content, and generate a deployment checklist.
+The programmer chooses the design and accepts the result.
+
+=head1 EXAMPLE PROMPTS
+
+=over
+
+=item Create
+
+Create a PET 4032 educational virtual disk using PETdisk MAX.
+Include a welcome view, two approved historical PRGs, and a date view.
+Use the documented resource API and plain Perl CGI. Test directory,
+ranged reads and emulator execution. Supply a shared-hosting package.
+
+=item Extend
+
+Add BIRTHDAY.PRG to the conference application using a text-only Page.
+Confirm it appears on both platforms and emits the correct load address.
+
+=item Port
+
+Inspect the current target and binding interfaces. Describe the new
+machine's BASIC tokens, memory, display and access protocol. Add a
+small target plus a verified Hello World before extending widgets.
+
+=item Troubleshoot
+
+Capture the request and response, verify status, content length,
+load address and token chain. Reproduce in the supported emulator.
+Report exactly which layer fails.
+
+=item Deploy
+
+Prepare a user-local Perl CGI installation for my shared host. Identify
+dependencies, interpreter, executable permissions, private data roots,
+cache permissions and HTTP smoke tests. Avoid requiring root.
+
+=back
+
+PIN the checked-out version and keep capabilities factual.
+AI services are optional development tools and never runtime dependencies.
+Human creativity, stewardship and agency guide the project.
+
+=cut

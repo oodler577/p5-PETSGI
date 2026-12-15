@@ -18,9 +18,9 @@ close $f;
 my $pet = PETSGI::App::Conference->new(root => $root,
     template => 'server/conference/about.txt', target => PETSGI::Target::PET40->new);
 my $mock = PETSGI::Test::PETdiskMax->new(app=>$pet);
-is_deeply [$mock->directory], [qw(ABOUT.PRG HELLO.PRG NOW.PRG PCCDEMO.PRG STATUS.SEQ TEST.PRG)], 'shared directory';
+is_deeply [$mock->directory], [qw(ABOUT.PRG BIRTHDAY.PRG HELLO.PRG NOW.PRG PCCDEMO.PRG STATUS.SEQ TEST.PRG)], 'shared directory';
 is $mock->load('TEST.PRG'), $raw, 'static bytes unchanged';
-for my $name (qw(ABOUT.PRG HELLO.PRG NOW.PRG PCCDEMO.PRG)) {
+for my $name (qw(ABOUT.PRG BIRTHDAY.PRG HELLO.PRG NOW.PRG PCCDEMO.PRG)) {
     my $body=$mock->load($name);
     is unpack('v', $body), 0x0401, "$name PET address";
 }
