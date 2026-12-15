@@ -1,5 +1,11 @@
 Revision history for PETSGI
 
+Unreleased
+    - Share a conference disk application across PETdisk MAX and X16 serialcard.
+    - Add target-independent text-only Page views, a configurable Meatloaf target,
+      and a full-screen X16 directory adapter.
+    - Add developer and agent documentation, extension recipes, and PRG validation.
+
 0.001
     - Prepare the first CPAN release with keyword, cookbook, and deployment manuals.
     - Use the full 80×60 text screen in all three X16 readers.

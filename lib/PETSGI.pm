@@ -75,6 +75,15 @@ Install this script in a Perl CGI directory and enter its HTTP URL
 in the X16 loader. See L<PETSGI::Manual::Deployment> for the interpreter,
 include path, web server and emulator setup.
 
+=head1 SHARED APPLICATIONS
+
+See L<PETSGI::Manual::QuickStart> for a resource-based application.
+The conference example uses C<PETSGI::App::Conference> and separates the
+same Perl views from the machine target and access method. See
+L<PETSGI::Manual::Extending> for new targets, bindings and program
+sources, and L<PETSGI::Manual::AgenticDevelopment> for agent-assisted
+development and verification.
+
 =head1 DESCRIPTION
 
 PETSGI separates application and page descriptions from transport and
