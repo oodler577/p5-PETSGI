@@ -89,7 +89,7 @@ sub normalize {
         $fresh = 1;
     }
     elsif ($method eq 'HEAD') {
-        $operation = 'STAT';
+        $operation = 'RESOLVE';
         $resource = $path;
         $fresh = 1;
     }
@@ -156,6 +156,11 @@ sub encode_response {
         $headers{'X-PETSGI-Size'} = defined $response->size ? $response->size : 0;
     }
 
+    if ($request->method eq 'HEAD' && $response->status == 200) {
+        my $size = $response->kind eq 'stat' ? $response->size : length($body);
+        $headers{'Content-Length'} = $size;
+        $headers{'X-PETSGI-Size'} = $size if $response->kind ne 'directory';
+    }
     return {
         status       => $response->status,
         content_type => $response->content_type,
