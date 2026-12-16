@@ -85,27 +85,25 @@ for my $spec ([pinball=>'pb'],[carol=>'cb']) {
 $pages{jingle}=sub {
     my $bytes=PETSGI::Target::X16::Music::render(
         title=>'JINGLE BELLS - JAMES LORD PIERPONT',back=>'menu',
-        phrases=>[
-          'T136 O4 L8 V36 E E E4 E E E4',
-          'E G C D E2',
-          'F F F F F E E E E D D E D4 G4',
-          'E E E4 E E E4 E G C D E2',
-          'F F F F F E E E E G G F D C2',
-        ]);
+        notes=>PETSGI::Target::X16::Music::score(136,q(
+            E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4
+            F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4:2 G4:2
+            E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4
+            F4 F4 F4 F4 F4 E4 E4 E4 E4 G4 G4 F4 D4 C4:4
+        )));
     return \$bytes;
 };
 $pages{'carol-song'}=sub {
     my $bytes=PETSGI::Target::X16::Music::render(
         title=>'CAROL OF THE BELLS - MYKOLA LEONTOVYCH',
         playing=>'PLAYING CAROL OF THE BELLS',back=>'carol',
-        phrases=>[
-          'T152 O4 L8 V36 G F+ G E4',
-          'G F+ G E4 G F+ G E4',
-          'G F+ G E4 B A B G4',
-          'B A B G4 > E D+ E C4',
-          'E D+ E C4 < G F+ G E4',
-          'G F+ G E4 G F+ G E2',
-        ]);
+        notes=>PETSGI::Target::X16::Music::score(152,q(
+            G4 F+4 G4 E4:2 G4 F+4 G4 E4:2 G4 F+4 G4 E4:2
+            G4 F+4 G4 E4:2 B4 A4 B4 G4:2
+            B4 A4 B4 G4:2 E5 D+5 E5 C5:2
+            E5 D+5 E5 C5:2 G4 F+4 G4 E4:2
+            G4 F+4 G4 E4:2 G4 F+4 G4 E4:4
+        )));
     return \$bytes;
 };
 $pages{nativity}=sub {page {

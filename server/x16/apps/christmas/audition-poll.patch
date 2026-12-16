@@ -1,0 +1,26 @@
+--- audition.s
++++ audition-poll.s
+@@ -69,7 +69,14 @@
+  bra :-
+ :
+ wait:
+- wai
++ ; Poll the KERNAL jiffy clock instead of stopping the CPU with WAI.
++ ; The ROM IRQ and ZSMKit still advance at their original cadence.
++ jsr $ffde
++ sta last_tick
++wait_tick:
++ jsr $ffde
++ cmp last_tick
++ beq wait_tick
+  jsr $ffe4
+  cmp #'Q'
+  beq finish
+@@ -144,6 +151,7 @@
+ chain_irq:
+  jmp (old_irq)
+ old_irq: .word 0
++last_tick: .byte 0
+ load_binary:
+  jsr $ffbd
+  lda #1

@@ -29,6 +29,8 @@ like $song,qr/\xce\xaa/,'native PSGPLAY token';
 like $song,qr/\xce\xa7\s*0,128/,'triangle waveform for a gentler timbre';
 ok !eval { PETSGI::Target::X16::Music::render(title=>'x',back=>'menu',phrases=>['"bad"']) },'reject invalid music data';
 
+is_deeply PETSGI::Target::X16::Music::score(120,'C4 F+4 B4:2'),[[65,15],[71,15],[76,30]],'score converts pitches and eighth note durations';
+ok !eval { PETSGI::Target::X16::Music::score(120,'G9') },'score rejects invalid pitches';
 my $root=tempdir(CLEANUP=>1);
 mkdir "$root/pinball" or die $!;
 mkdir "$root/catalog" or die $!;
@@ -75,7 +77,8 @@ sub request {
 my ($h,$b)=request('menu',4);
 like $b,qr/WELCOME TO THE CHRISTMAS NETWORK/,'home page generated';
 ($h,$b)=request('jingle',4);
-like $b,qr/\xce\xaa/,'CGI serves native sound';
+like $b,qr/\xce\xa5/,'CGI serves explicit PSG notes';
+unlike $b,qr/\xce\xaa/,'CGI does not call WAI-based PSGPLAY';
 ($h,$b)=request('carol-song',4);
 like $b,qr/PLAYING CAROL OF THE BELLS/,'second native melody';
 like $b,qr/\xce\xa7\s*0,128/,'Carol uses triangle waveform';

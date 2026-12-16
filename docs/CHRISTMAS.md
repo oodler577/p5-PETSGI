@@ -14,17 +14,18 @@ PETSGI-CHRISTMAS.PRG with the R49 networking overlay, -serialcard, 65C02,
 Up/Down and Enter select; Left or B returns to the parent when present.
 The default URL is http://89.40.31.51/cgi-bin/x16/serialcard/christmas.cgi.
 
-* Jingle Bells: server-generated BASIC using the R49 PSGPLAY command;
+* Jingle Bells: server-generated BASIC using timed R49 PSGNOTE commands;
   public-domain Pierpont melody with a triangle waveform. R replays; Left/B returns to the hub
-  (between phrases or after playback).
+  (between notes or after playback).
 * Carol of the Bells: select the gentle, native triangle-wave BASIC
-  melody (the default), or the existing rock audition of the Shchedryk
+  melody (the default), or the clock-polled rock audition of the Shchedryk
   arrangement. The latter installs the reviewed five-file package. Q
   returns to BASIC after the standalone audition.
 * Christmas Pinball: the existing complete Space CmdrX16 Christmas 1.0
   release; 39 downloaded files including notices. Space launches,
   Z and / flip, F2 starts a game, M toggles music, Q or Escape exits.
-  A complete install takes a few minutes on the emulated serial link.\n  Release R2 preserves the text display throughout asset transfers;
+  A complete install takes a few minutes on the emulated serial link.
+  Release R2 preserves the text display throughout asset transfers;
   the current file number and progress bar remain visible.
 * Rail Gunner and X16 Files: reuse the existing direct-PRG catalog.
 * The Nativity: a short Luke 2 paraphrase.
@@ -82,16 +83,39 @@ PETSGI_X16FILES_ROOT points to the prepared X16 Files catalog.
 Pinball source ZIP:
 https://github.com/retrodores/x16-pinball-port/releases/download/v1.0/SpaceCmdrX16-2D-Pinball-Christmas-1.0-2MB.zip
 SHA-256: 3298c60c9c8eac027fca01c81225c8944c0975095af17f4df1afcfa911f8f7c2.
-The Carol audition uses the existing AUDITION.PRG and ZSMKIT.BIN with
+The Carol audition uses a minimally rebuilt AUDITION.PRG and the unchanged ZSMKIT.BIN with
 the release's CAROL.ZSM and accompanying credits/licenses. Original
 release notices are retained; PETSGI does not relicense third-party assets.
 The ZIP and its large binary assets are intentionally excluded from CPAN.
 
-## Audio troubleshooting
+## Audio troubleshooting (R3 server update)
 
-The original rock audition is preserved byte-for-byte. It is a different
-native music path from the new gentle PSG melodies. If both sound
-scratchy through an emulator, compare the original standalone game or
-audition in the same emulator/profile and try a larger emulator audio
-buffer (for example, -abufs 64). This is a troubleshooting step, not a
-verified fix for a particular Windows sound configuration.
+Pinball music was reported clean while the standalone players sounded
+scratchy on the same R49 Windows profile. Both standalone paths previously
+used WAI (the ROM PSGPLAY routine or the audition main loop). In the R49
+overlay, an idle WAI advances emulation one cycle per host loop, which
+can increase host CPU work and contribute to real-time audio underruns.
+This is a plausible diagnosis, not a confirmed measurement on Windows.
+
+The new generated BASIC uses explicit note data from
+PETSGI::Target::X16::Music::score: note name, octave, optional accidentals
+(+/-), optional eighth-note count after a colon. The renderer uses PSGNOTE
+and polls TI. The waveform and volume are unchanged from R2. The previous
+phrase renderer is retained as a separate compatibility path.
+
+The rock audition retains the original ZSM score, ZSMKit library, licenses
+and notices. Only the player wait loop changes to poll the KERNAL jiffy
+clock (RDTIM). It is still a ZSMKit IRQ-driven player. Rebuild from
+retrodores/p8inball source commit 8a0dcff, file
+tools/music-auditions/carol-rock/audition.s, using cc65:
+
+    patch -o audition-poll.s audition.s < audition-poll.patch
+    ca65 audition-poll.s -o audition-poll.o
+    ld65 -C audition-poll.cfg audition-poll.o -o AUDITION.PRG
+
+Original AUDITION.PRG SHA-256:
+5bf46340000f6af4227eed6e57ec88b72ea2eecdfe55ecd866407cafbfa55548.
+Rebuilt AUDITION.PRG SHA-256:
+cd32eb8bd2bbb8b372689365bc3e9171b4c1ea898ae5f5efa471953a5d399f95.
+The base source must first rebuild to the original hash. No Pinball files,
+loader, or existing game release are changed. No new client ZIP is required.
