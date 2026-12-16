@@ -1,6 +1,10 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add X16 Christmas Edition, opt-in thematic cursor menus and native PSG music.
+    - Add reviewed flat multi-file package installation from immutable manifests.
+    - Preserve the reported RAM bank count and BASIC memory top during loader calls.
+    - Share X16 Files application handlers without coupling them to CGI dispatch.
     - Repair X16 Files loader-4 distribution and reviewed standalone PRG delivery.
     - Share X16 launch limits and stub validation between catalog preparation and CGI.
     - Refresh catalog after review changes even when the launcher feed is unchanged.

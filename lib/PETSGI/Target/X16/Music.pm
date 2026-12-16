@@ -1,0 +1,49 @@
+package PETSGI::Target::X16::Music;
+use strict;
+use warnings;
+use PETSGI::BASIC::Program;
+use PETSGI::Target::X16 ();
+use PETSGI::Target::X16::Theme ();
+
+# Native X16 BASIC PSGPLAY with brief phrases, a repeat button and a
+# cancel check between phrases. The melody is data supplied by Perl.
+sub render {
+    my (%args)=@_;
+    die "invalid melody" unless ref $args{phrases} eq 'ARRAY'
+        && @{$args{phrases}} && @{$args{phrases}} <= 20
+        && !grep { !defined $_ || $_ !~ /\A[A-G0-9LORTSV+<>\-. ]{1,70}\z/ } @{$args{phrases}};
+    die "invalid return page" unless ($args{back}//'') =~ /\A[a-z0-9_-]{1,31}\z/;
+    my $p=PETSGI::BASIC::Program->new(start=>0x0801);
+    my $emit=sub { $p->line(@_) };
+    my $at=\&PETSGI::Target::X16::Theme::at;
+    my $color=\&PETSGI::Target::X16::Theme::color;
+    my $lit=\&PETSGI::Target::X16::Theme::literal;
+    my $n=PETSGI::Target::X16::Theme::frame($emit,10);
+    $emit->($n++, $at->(7,4).':'.$color->(7,0).':PRINT '.$lit->($args{title}).';');
+    $emit->($n++, $at->(9,4).':'.$color->(1,0).':PRINT "PUBLIC DOMAIN MELODY / PERL GENERATED BASIC";');
+    $emit->($n++, $at->(12,4).':'.$color->(5,0).':PRINT "       *       *       *       *       *";');
+    $emit->(30, PETSGI::Target::X16::Theme::PSGINIT().':'.
+        PETSGI::Target::X16::Theme::PSGWAV().' 0,31:'.
+        PETSGI::Target::X16::Theme::PSGVOL().' 0,52:'.
+        PETSGI::Target::X16::Theme::PSGPAN().' 0,3');
+    $emit->(31,'RESTORE:'.$at->(16,4).':'.$color->(7,0).':PRINT "PLAYING JINGLE BELLS...                         ";');
+    $emit->(32,'FOR I=1 TO '.scalar @{$args{phrases}}.':READ S$');
+    $emit->(33,$at->(18,4).':'.$color->(13,0).':PRINT LEFT$(S$+"                                                                        ",70);');
+    $emit->(34,PETSGI::Target::X16::Theme::PSGPLAY().' 0,S$');
+    $emit->(35,'GET K$:IF K$="B" OR K$="b" OR K$=CHR$(27) OR K$=CHR$(157) THEN 60');
+    $emit->(36,'NEXT I');
+    $emit->(37,PETSGI::Target::X16::Theme::PSGINIT().':'.$at->(16,4).':'.$color->(7,0).':PRINT "MERRY CHRISTMAS!  R REPLAY / LEFT OR B BACK";');
+    $emit->(40,'GET K$:IF K$="R" OR K$="r" THEN 30');
+    $emit->(41,'IF K$="B" OR K$="b" OR K$=CHR$(27) OR K$=CHR$(157) THEN 60');
+    $emit->(42,'GOTO 40');
+    $emit->(60,PETSGI::Target::X16::Theme::PSGINIT().':D$="'.$args{back}.'"');
+    $emit->(61,'FOR J=1 TO LEN(D$):POKE 7679+J,ASC(MID$(D$,J,1)):NEXT J');
+    $emit->(62,'POKE 7680+LEN(D$),0:SYS 8192:IF PEEK(7679)=1 THEN LOAD "PETSGI-TMP.PRG",8');
+    $emit->(63,'PRINT "BACK FAILED. RESTART PETSGI":END');
+    my $line=100;
+    $emit->($line++,'DATA '.$lit->($_)) for @{$args{phrases}};
+    my $bytes=$p->prg;
+    PETSGI::Target::X16::validate_prg($bytes,'basic',4);
+    return $bytes;
+}
+1;

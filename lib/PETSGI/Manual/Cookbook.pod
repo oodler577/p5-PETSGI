@@ -2,6 +2,16 @@
 
 PETSGI::Manual::Cookbook - recipes for PETSGI CGI programs
 
+=head1 AN X16 CHRISTMAS APPLICATION
+
+The Christmas example at C<server/x16/apps/christmas/app.pl> combines
+the Page DSL with the same catalog page handlers as X16 Files,
+a native tokenized BASIC PSG melody, and reviewed multi-file packages.
+Build C<make christmas> in C<client/x16/serialcard>. See
+C<docs/CHRISTMAS.md> for preparation, run instructions, and limitations.
+Package preparation optionally uses C<Archive::Zip>; no ZIP extraction
+is performed by the CGI or the Commodore client.
+
 =head1 SERVE AN EXECUTABLE HELLO WORLD
 
 Save this as an executable CGI using your host's Perl shebang. Configure

@@ -60,3 +60,12 @@ The default URL is http://89.40.31.51/cgi-bin/x16/serialcard/x16files.cgi.
 Use a fresh writable directory, particularly when updating from loader 3.
 The standalone PRG replaces the resident PETSGI loader after a successful
 complete download. Reset or start a new emulator to browse again.
+
+## Christmas Edition
+
+Run make christmas and package .readers/christmas/PETSGI-CHRISTMAS.PRG
+with the matching x16net.bin. Enter opens the Christmas CGI. Use R49,
+65C02 at 8 MHz, 2 MB of banked RAM and -serialcard in a fresh writable
+run directory. The themed hub includes generated music, reading pages,
+the existing X16 Files catalog and reviewed multi-file downloads.
+See [Christmas Edition](../../../docs/CHRISTMAS.md).

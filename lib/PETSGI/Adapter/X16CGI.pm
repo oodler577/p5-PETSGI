@@ -27,7 +27,7 @@ sub run {
             return 'page';
         } $cgi,
             on method => sub { return [405, "METHOD NOT ALLOWED\n"] },
-            on upgrade => sub { return [400, "CATALOG NEEDS LOADER 3\n"] },
+            on upgrade => sub { return [400, "CATALOG NEEDS LOADER $minimum\n"] },
             on missing => sub { return [404, "PAGE NOT FOUND\n"] },
             on page => sub {
                 local $PETSGI::Reader::full_screen = $loader eq '4';

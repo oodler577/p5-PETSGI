@@ -54,3 +54,12 @@ $(eval $(call reader_build,readings,PETSGI-READINGS))
 .PHONY: files
 files: .readers/conference/PETSGI-FILES.PRG x16net.bin
 $(eval $(call reader_build,conference,PETSGI-FILES))
+
+.PHONY: christmas
+christmas: .readers/christmas/PETSGI-CHRISTMAS.PRG x16net.bin
+.readers/christmas/PETSGI-CHRISTMAS.PRG: bootstrap.asm loader.p8 Makefile $(X16NET)/prog8/x16net.p8
+	mkdir -p $(@D)
+	{ printf '%%option no_sysinit\n'; sed '/str default_url =/s/hello-world\.cgi/christmas.cgi/' loader.p8; } > $(@D)/loader.p8
+	cp bootstrap.asm $(@D)/
+	cd $(@D) && $(PROG8C) -target cx16 -srcdirs "$(abspath $(X16NET))/prog8" loader.p8
+	cd $(@D) && $(TASS) -o $(@F) bootstrap.asm

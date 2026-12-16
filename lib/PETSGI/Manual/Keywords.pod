@@ -4,7 +4,7 @@ PETSGI::Manual::Keywords - PETSGI page and reader keyword reference
 
 =head1 BUILDING PAGES
 
-  use PETSGI::Page qw(page text menu go back item cursor_menu
+  use PETSGI::Page qw(page text theme heading rule status menu go back item cursor_menu
                        text_file text_template);
 
 =head2 page
@@ -22,6 +22,25 @@ operate on the page being built.
 Appends a line of up to 70 printable ASCII characters. An empty
 string adds a blank line. Individual layouts can have narrower space
 available.
+
+=head2 theme, heading, rule, status
+
+  page {
+      theme 'christmas';
+      heading 'WELCOME';
+      rule;
+      status 'CHOOSE A PROGRAM';
+      cursor_menu({}, item(label => 'Quit', key => 'Q'));
+  };
+
+C<theme> selects optional presentation metadata. Supported values are
+C<classic> and C<christmas>. C<heading> and C<status> add printable
+text with a role; C<rule> adds a 36-character separator. They retain
+their ordinary text meaning on renderers without styling. The X16
+Christmas cursor-menu renderer consumes these hints and draws an
+80-by-60 text layout with native colors and an illuminated tree.
+The classic menu and other targets retain their current renderer.
+Themes do not alter downloaded PRG or asset bytes.
 
 =head2 text_file
 
