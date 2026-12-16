@@ -101,13 +101,21 @@ sub title_list {
             my $label = $package->{sha256} ? "Run $package->{label}" : $package->{label} . " - status";
             push @package_rows, item(label => display($label, 37), to => go(page => $select));
             $pages{$select} = sub {
+                my $status = $package->{status};
                 if ($package->{sha256}) {
-                    my $bytes = eval { PETSGI::Target::X16::prg_file("$root/$package->{sha256}.prg") };
+                    my $launch = $package->{launch} // 'basic';
+                    my $bytes = eval { PETSGI::Target::X16::prg_file(
+                        "$root/$package->{sha256}.prg", launch => $launch, loader => 4) };
                     if ($bytes && sha256_hex($$bytes) eq $package->{sha256}) {
-                        return $package->{launch} eq 'basic-stub' ? {basic_stub => $bytes} : $bytes;
+                        my $loader = ($ENV{HTTP_X_PETSGI_LOADER} // '') eq '4' ? 4 : 3;
+                        if (length($$bytes) <= PETSGI::Target::X16::prg_limit($launch, $loader)) {
+                            return $launch eq 'basic-stub' ? {basic_stub => $bytes} : $bytes;
+                        }
+                        $status = 'REQUIRES X16 LOADER 4';
+                    } else {
+                        $status = 'VERIFIED PRG IS UNAVAILABLE';
                     }
                 }
-                my $status = $package->{sha256} ? 'VERIFIED PRG IS UNAVAILABLE' : $package->{status};
                 return page {
                     text display($title->{name}, 39);
                     text display($status, 39);

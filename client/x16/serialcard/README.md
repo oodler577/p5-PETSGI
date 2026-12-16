@@ -24,8 +24,11 @@ program to restore the standard BASIC memory limit.
 
 This build accepts plain HTTP URLs up to 190 characters, with an IPv4 address
 or hostname and an optional port. The response must be an uncompressed HTTP
-200 with Content-Type application/octet-stream, Content-Length of at most 4096,
-and a complete X16 BASIC PRG starting at $0801. Only use endpoints whose
+200 with Content-Type application/octet-stream, an exact Content-Length,
+and a supported launch profile. Interactive BASIC pages start at $0801
+and fit within 4,096 bytes. Loader 4 can stage a compatible single-SYS
+standalone PRG up to 38,657 bytes including its load address. Data assets
+up to 524,288 bytes are saved separately and never run. Only use endpoints whose
 programs you intend to execute.
 
 Build with Prog8 14.0-BETA3, 64tass, and an x16net checkout:
@@ -47,3 +50,13 @@ example directory for the prebuilt BASIC greeting. Selecting a program launches
 it. Relaunch PETSGI to browse again.
 
 [Catalog scope and compatible programs](https://github.com/oodler577/p5-PETSGI/wiki/Catalog-Pilot)
+
+
+## X16 Files
+
+Run `make -B x16files` and package
+`.x16files/PETSGI-X16FILES.PRG` together with the matching `x16net.bin`.
+The default URL is http://89.40.31.51/cgi-bin/x16/serialcard/x16files.cgi.
+Use a fresh writable directory, particularly when updating from loader 3.
+The standalone PRG replaces the resident PETSGI loader after a successful
+complete download. Reset or start a new emulator to browse again.

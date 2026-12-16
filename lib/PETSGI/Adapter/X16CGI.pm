@@ -41,7 +41,7 @@ sub run {
                 }
                 if (ref $page eq 'HASH' && exists $page->{basic_stub}) {
                     return [400, "CATALOG LAUNCH NEEDS LOADER 3\n"] unless $loader eq '3' || $loader eq '4';
-                    my $limit = $loader eq '4' ? 38657 : 4096;
+                    my $limit = PETSGI::Target::X16::prg_limit('basic-stub', 0+$loader);
                     return [413, "PRG SIZE OUT OF RANGE\n"] if length(${$page->{basic_stub}}) > $limit;
                     return [200, ${$page->{basic_stub}}, 'basic-stub'];
                 }

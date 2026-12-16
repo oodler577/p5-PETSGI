@@ -37,7 +37,7 @@ for my $section (@$sections) {
         die "too many programs in catalog section: $id\n" if $key >= 9;
         push @choices, ++$key => [$label, go(page => $page_id)];
         $pages{$page_id} = sub {
-            my $bytes = eval { PETSGI::Target::X16::prg_file("$program_root/$path") };
+            my $bytes = eval { PETSGI::Target::X16::prg_file("$program_root/$path", launch => $launch) };
             if ($bytes && (!defined $sha || sha256_hex($$bytes) eq $sha)) {
                 return $launch eq 'basic-stub' ? { basic_stub => $bytes } : $bytes;
             }

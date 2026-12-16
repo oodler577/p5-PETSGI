@@ -1,6 +1,9 @@
 Revision history for PETSGI
 
 Unreleased
+    - Repair X16 Files loader-4 distribution and reviewed standalone PRG delivery.
+    - Share X16 launch limits and stub validation between catalog preparation and CGI.
+    - Refresh catalog after review changes even when the launcher feed is unchanged.
     - Share a conference disk application across PETdisk MAX and X16 serialcard.
     - Add target-independent text-only Page views, a configurable Meatloaf target,
       and a full-screen X16 directory adapter.
