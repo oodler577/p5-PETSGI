@@ -142,6 +142,14 @@
       ]
     },
     {
+      "title": "Anatomy of a PETSGI Application",
+      "blocks": [
+        "Client: PETSGI-SANTA.zip contains PETSGI-SANTA.PRG and x16net.bin. The launcher opens the matching CGI URL.",
+        "Server: santa.cgi handles requests, reads or updates SQLite, and returns tokenized BASIC.",
+        "The X16 runs each returned program. The server supplies the screens and application logic. Each application has its own launcher, built from common code."
+      ]
+    },
+    {
       "title": "The Perl Behind HELLO.PRG",
       "blocks": [
         {

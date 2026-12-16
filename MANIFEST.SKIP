@@ -5,7 +5,7 @@
 ^t/(?![A-Za-z0-9_-]+\.t$)
 ^examples/(?!(?:[a-z0-9-]+\.cgi|check-prg\.pl|PETDISK\.CFG\.example|meatloaf\.htaccess\.example)$)
 ^cgi-bin/(?!(?:x16/serialcard/(?:hello-world|catalog|x16files|wikipedia|pod|readings|conference|christmas|santa|talk)|pet40/petdisk-max/conference|x16/meatloaf/conference)\.cgi$)
-^client/(?!x16/(?:Makefile|serialcard/(?:Makefile|README\.md|bootstrap\.asm|loader\.p8))$)
+^client/(?!x16/(?:Makefile|serialcard/(?:Makefile|README\.md|bootstrap\.asm|loader\.p8|configure-loader\.pl))$)
 ^docs/(?!(?:READERS|CHRISTMAS|SANTA|TALK)\.md$)
 ^server/(?!conference/(?:about\.txt|SOURCES\.md)$|x16/apps/(?:catalog|hello-world|wikipedia|x16files|christmas|talk)/)
 ^server/x16/apps/catalog/(?!(?:catalog\.json|build-catalog-(?:hello|countdown)\.pl)$)

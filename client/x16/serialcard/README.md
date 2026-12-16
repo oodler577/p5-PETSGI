@@ -1,25 +1,25 @@
 # PETSGI for Commander X16
 
-Use a serial-card-enabled X16 emulator with the R49 ROM. Put PETSGI-X16.PRG
-Tested with the serial-network v0.2.1 overlay from
+Use a serial-card-enabled X16 emulator with the R49 ROM. Tested with
+the serial-network v0.2.1 overlay from
 https://github.com/oodler577/x16-emulator/releases/tag/serial-network-v0.2.1.
-and x16net.bin together in a dedicated writable device 8 folder. Run:
+Put PETSGI-X16.PRG and x16net.bin together in a dedicated writable device 8 folder. Run:
 
     x16emu -rom rom.bin -serialcard -fsroot . -prg PETSGI-X16.PRG -run
 
-Press Enter at the URL prompt to open:
+Press Return on the application welcome screen to Enter:
 
-    http://89.40.31.51/cgi-bin/hello-world.cgi
+    http://89.40.31.51/cgi-bin/x16/serialcard/hello-world.cgi
 
-Type another URL to use it for this run. At the greeting menu, press 1 to
+Press U to enter another HTTP URL; blank Return or Escape cancels the edit.
+The next welcome screen shows the selected URL before you connect. At the greeting menu, press 1 to
 fetch the server time, A for About, or Q to return to BASIC. The menu
 requests the next page from the same host, port, and script path, replacing
 the query with the next page. Each reading leads back to About.
 
 Each successful GET stages the downloaded program as PETSGI-TMP.PRG on device
 8. This name is reserved for the loader and overwritten on each successful
-download. BASIC loads and runs that file automatically. Escape at the URL
-prompt returns to BASIC. Use the emulator's Reset before launching another
+download. BASIC loads and runs that file automatically. Q or Escape on the welcome screen returns to BASIC without connecting. Use the emulator's Reset before launching another
 program to restore the standard BASIC memory limit.
 
 This build accepts plain HTTP URLs up to 190 characters, with an IPv4 address
@@ -42,8 +42,8 @@ dependencies are CGI::Tiny, Dispatch::Fu, and Util::H2O::More.
 
 ## Catalog pilot
 
-Press Enter in the catalog build to open http://89.40.31.51/cgi-bin/catalog.cgi.
-With the standard build, type that URL at the prompt. Build the catalog variant
+Press Enter in the catalog build to open http://89.40.31.51/cgi-bin/x16/serialcard/catalog.cgi.
+With the hello-world build, use U to edit the URL. Build the catalog variant
 with the same prerequisites by running `make catalog`. Its PRG is in
 `.catalog/PETSGI-X16.PRG`. Choose the Systems category for Matrix Digital Rain or the SD card
 example directory for the prebuilt BASIC greeting. Selecting a program launches
@@ -75,3 +75,22 @@ See [Christmas Edition](../../../docs/CHRISTMAS.md).
 Build with make santa. Package .readers/santa/PETSGI-SANTA.PRG with matching x16net.bin.
 The form-enabled loader adds bounded POST bodies while retaining loader 4 GET and asset handling.
 See [Santa Good List](../../../docs/SANTA.md).
+
+## Anatomy of an application and its launcher
+
+A runnable X16 application is the app-specific PRG and matching x16net.bin
+in a ZIP, plus its corresponding CGI on the server. There is no universal
+PETSGI client UI. The local launcher displays the app's own title, short
+introduction, palette, destination and Enter/Quit choices; it is not the
+application's page renderer. After Enter, tokenized BASIC and any assets
+come from the CGI. Subsequent requests do not show the local welcome screen.
+
+The shared implementation is loader.p8. The Perl build-time profile table
+configure-loader.pl supplies a title, two description lines, a motif,
+colors, the endpoint name and the existing optional build switches. The
+profile text must fit the 40-column screen (38 ASCII characters maximum).
+Add a new profile and explicit Makefile target for a new application; use
+the existing CGI separation and test its actual target/access method.
+Run make launchers to build all ten profiles. Package the correct PRG,
+driver and start instructions; do not substitute another app's PRG.
+The welcome is local, so users must download a new ZIP to see changes to it.

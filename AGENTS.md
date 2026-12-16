@@ -86,3 +86,16 @@ or 'basic'. The semantic spans from PETSGI::Reader::Syntax are separate
 from the X16 palette; keep code text literal and test wrap equivalence.
 This is a simple display lexer with known limitations, not a parser.
 Do not assume other targets or readers render color.
+
+## Applications have a client package and a server entry point
+
+For X16 serialcard, pair a dedicated launcher ZIP (PRG + matching
+x16net.bin) with the corresponding CGI. No universal client UI is supplied.
+Use loader.p8 and the Perl profile table configure-loader.pl in
+client/x16/serialcard to define the local welcome title, description, motif,
+palette and default CGI filename. Add an explicit build target; preserve
+access-specific and optional form/asset capabilities. After Return, the
+CGI supplies the native pages and application logic. U edits the HTTP URL;
+Q/Escape exits without contacting the server. Verify Enter, Quit, URL edit,
+and native app transitions in the emulator, not just an HTTP request.
+Other targets use their own access-specific entry mechanisms.

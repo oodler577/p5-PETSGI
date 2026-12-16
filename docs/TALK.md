@@ -1,8 +1,8 @@
 # PETSGI on PETSGI: the conference talk
 
 The December 18, 2026 talk is also an X16 serialcard application. This is
-the 26-slide text transcription of the editable conference presentation,
-including Santa's Good List and the three comparison slides. It omits
+the 27-slide text transcription of the editable conference presentation,
+including the application anatomy, Santa's Good List and the three comparison slides. It omits
 pictures and speaker notes. The title screen includes speaker and date.
 Smart punctuation is normalized for the native screen; code preserves
 case, indentation and line breaks (with wrapping at the screen width).
@@ -12,7 +12,7 @@ case, indentation and line breaks (with wrapping at the screen width).
 Download http://89.40.31.51/downloads/PETSGI-TALK.zip and extract into a
 writable directory. Run PETSGI-TALK.PRG with its matching x16net.bin,
 R49 serial/network overlay, 8 MHz and 2 MiB banked RAM. Press Return at
-the default URL prompt. The endpoint is
+the welcome screen to Enter; U edits the URL and Q/Escape quits before connecting. The endpoint is
 http://89.40.31.51/cgi-bin/x16/serialcard/talk.cgi.
 
 - N: next slide; P, B or Left: previous slide
@@ -23,7 +23,7 @@ http://89.40.31.51/cgi-bin/x16/serialcard/talk.cgi.
 - If a load fails, use R to retry or Left/B to return to the current screen.
 
 Each navigation is a GET requesting a PRG. The target displays the PRG's
-native text and handles the keyboard. The 26-entry TOC is a small second
+native text and handles the keyboard. The 27-entry TOC is a small second
 binary download of fixed-width labels and destinations, not an image.
 
 ## Adapt this example
@@ -42,7 +42,7 @@ No remote content or AI service is needed.
   An oversized slide fails rather than truncates; split it explicitly.
   Implement/test another target's deck renderer before claiming parity.
 * `client/x16/serialcard/Makefile`: `make talk` builds a specialized
-  convenience loader; no other application loader changes.
+  convenience loader with a local, application-specific welcome screen.
 * `t/101-talk.t`: validates every slide, cursor destinations, controls,
   dimensions, PRG load addresses and lengths.
 
@@ -63,8 +63,8 @@ with no machine-specific colors. Wrapping preserves all characters and
 the X16 renderer applies the palette; the example source remains data.
 This covers common forms used in the talk, not complete language
 grammars, and does not claim highlighting on other platforms.
-Existing client PRGs and ZIP remain unchanged; the CGI supplies the
-new rendering when requesting each slide.
+Syntax highlighting is server-rendered; it does not require a new PRG.
+The separate welcome-screen update does require the new ZIP.
 
 ## Human-directed agentic development
 

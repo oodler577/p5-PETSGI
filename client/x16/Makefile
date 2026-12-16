@@ -1,4 +1,4 @@
 .DEFAULT_GOAL := all
-.PHONY: all catalog x16files readers clean santa talk
-all catalog x16files readers clean santa talk:
+.PHONY: all catalog x16files readers clean files christmas santa talk launchers
+all catalog x16files readers clean files christmas santa talk launchers:
 	$(MAKE) -C serialcard $@

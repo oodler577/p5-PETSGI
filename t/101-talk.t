@@ -12,7 +12,7 @@ my $doc = reader($source->{title}, map {
     section($_->{title}, map {ref $_ eq 'HASH' ? preformatted($_->{code}, language => $_->{language}) : $_} @{$_->{blocks}})
 } @{$source->{slides}});
 my $n = @{$source->{slides}};
-is $n, 26, 'complete conference deck including Santa';
+is $n, 27, 'complete conference deck including Santa';
 my $route = sub { (($_[0]{mode}//'') eq 'contents' ? 'toc-' : 'slide-') . $_[0]{s} };
 ok !deck_screen($doc,{s=>0},$route), 'legacy mode does not claim support';
 local $PETSGI::Reader::full_screen = 1;

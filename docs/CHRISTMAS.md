@@ -10,7 +10,7 @@ No PHP, browser, session, or new transport is involved.
 Download http://89.40.31.51/downloads/PETSGI-CHRISTMAS-R2.zip and extract its
 contents into a new writable directory. In X16 For All Time select
 PETSGI-CHRISTMAS.PRG with the R49 networking overlay, -serialcard, 65C02,
-8 MHz, and 2048 KiB of banked RAM. Press Enter at the URL prompt.
+8 MHz, and 2048 KiB of banked RAM. Press Enter on the welcome screen.
 Up/Down and Enter select; Left or B returns to the parent when present.
 The default URL is http://89.40.31.51/cgi-bin/x16/serialcard/christmas.cgi.
 

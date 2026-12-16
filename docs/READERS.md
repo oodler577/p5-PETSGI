@@ -3,7 +3,7 @@
 Build with `make -C client/x16 readers PROG8C=/path/to/prog8c`. For each
 application, copy its PRG from `client/x16/serialcard/.readers` and keep
 `x16net.bin` beside it. Use a writable device 8. Run with the R49
-serial-card emulator and press Enter at the URL prompt.
+serial-card emulator and press Enter on the welcome screen.
 
 | CGI | PRG | Initial content |
 | --- | --- | --- |
