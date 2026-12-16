@@ -75,3 +75,19 @@ Keep the document source human-editable and reviewable. A human decides
 what the application means and accepts the result. The agent should
 capture a test transcript and identify what still needs physical testing.
 See AGENTS.md and PETSGI::Manual::AgenticDevelopment.
+
+## Switching between the conventional talk and the X16
+
+The conventional editable presentation and the X16 deck have identical
+27 slide titles, order, text and code (ignoring layout, wrapping, and
+the conventional Santa screenshot). Both display 01/27 through 27/27.
+The conventional slides' editable code panels use the same semantic
+syntax roles as the X16, with a projection-friendly dark palette.
+
+During the talk, note the slide number, switch to PETSGI-TALK.PRG,
+press T for the numbered contents, select the matching number with
+Up/Down, and press Return. N and P continue in the same order.
+When switching back to the conventional slideshow, type the slide
+number and press Enter in PowerPoint's slideshow mode. The two
+presentations are not automatically connected to one another.
+If editing the talk, keep the JSON and conventional deck synchronized.
