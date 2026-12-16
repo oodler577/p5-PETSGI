@@ -150,6 +150,26 @@
       ]
     },
     {
+      "title": "How Big Can a Response Be?",
+      "blocks": [
+        "X16 serialcard loader 4 limits:",
+        "4 KiB (4,096 bytes): interactive BASIC page, keeping the loader resident.",
+        "38,657 bytes: reviewed standalone BASIC/SYS PRG, including its load address.",
+        "512 KiB (524,288 bytes) per data asset: streamed to device 8, not executed.",
+        "254 bytes: encoded POST form input.",
+        "These are loader limits, not the total banked RAM."
+      ]
+    },
+    {
+      "title": "When a PRG Needs More Files",
+      "blocks": [
+        "On the server, unpack a reviewed release. A manifest fixes filenames, sizes and hashes.",
+        "The installer requests each file, saves it in a fresh device 8 directory and shows progress.",
+        "After every file arrives, request the entry PRG and release the resident loader before execution.",
+        "Christmas Pinball installs 39 files. Up to 64 flat files per package, subject to the installer size. The 512 KiB limit is per asset."
+      ]
+    },
+    {
       "title": "The Perl Behind HELLO.PRG",
       "blocks": [
         {
@@ -223,7 +243,8 @@
         "Start PETSGI-FILES.PRG and press Return to accept the default URL.",
         "Select ABOUT.PRG with the arrow keys and press Return. Look for the target name that Perl filled in from the template.",
         "Press the left arrow to go back. Then run BIRTHDAY.PRG.",
-        "For a game, start PETSGI-CHRISTMAS.PRG and select Christmas Pinball. Watch the installer fetch 39 files."
+        "For a game, start PETSGI-CHRISTMAS.PRG and select Christmas Pinball. Watch the installer fetch 39 files.",
+        "Start PETSGI-GUESTBOOK.PRG to sign the Christmas guestbook."
       ]
     },
     {

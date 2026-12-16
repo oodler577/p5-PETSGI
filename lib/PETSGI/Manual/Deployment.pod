@@ -176,4 +176,17 @@ outside the document root. Set PETSGI_SANTA_DB to its path. Initialize and
 seed it using the command in F<docs/SANTA.md>. This is a public demo with
 no authentication. Do not use actual children's data.
 
+=head2 Optional guestbook
+
+The Christmas guestbook uses DBI and DBD::SQLite, just like Santa.
+Initialize a private database with C<PETSGI::App::Guestbook-E<gt>new(db
+=E<gt> $file)-E<gt>initialize>, writable by the CGI account, and set
+C<PETSGI_GUESTBOOK_DB>. Deploy the CGI with executable permissions.
+See C<docs/GUESTBOOK.md>. The application is a shared plain HTTP demo,
+not an authenticated or moderated production guestbook.
+
+All distributed CGI entry points carry their own MIT notice, so users
+may copy and adapt the driver scripts. The distribution itself keeps
+its Perl_5 license, and third-party assets retain their original notices.
+
 =cut

@@ -13,6 +13,7 @@ my %profile = (
     conference    => ['CONFERENCE DISK', 'Explore native Commodore programs', 'Generated and original PRGs.', '[ DISK ]   [ PRG ]', 6, 3, 0, 0],
     christmas     => ['CHRISTMAS EDITION', 'Merry Christmas from PETSGI!', 'Games, carols, and a Luke reading.', '*  +  *  +  *  +  *', 2, 13, 1, 0],
     santa         => ["SANTA'S GOOD LIST", 'Welcome to the North Pole!', 'Children, toys, and double checks.', '*  +  *  +  *  +  *', 2, 13, 1, 1],
+    guestbook     => ['CHRISTMAS GUESTBOOK', 'Welcome, visitors from near and far!', 'Leave a greeting for the 8-bit world.', '*  +  *  +  *  +  *', 2, 13, 1, 1],
     talk          => ['PETSGI CONFERENCE TALK', 'Perl and Commodore computers', 'Slides, examples and live navigation.', '< PREV    TOC    NEXT >', 6, 3, 0, 0],
 );
 my ($app, $source) = @ARGV;

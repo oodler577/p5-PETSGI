@@ -64,8 +64,9 @@ sub emit {
 # ABI is shared by form-capable X16 loaders; retry rebuilds the mailbox
 # from BASIC strings even though the loader clears it after each request.
 sub transfer {
-    my ($b)=@_;
-    $b->line(900,$at->(52,3).':'.$color->(7,0).':PRINT "CONTACTING NORTH POLE...                                      ";');
+    my ($b,$message)=@_;
+    $message //= "CONTACTING NORTH POLE...";
+    $b->line(900,$at->(52,3).':'.$color->(7,0).':PRINT '.$literal->(sprintf("%-71s",$message)).';');
     $b->line(901,'IF LEN(P$)>254 THEN PRINT "FORM TOO LONG":GOTO 500');
     $b->line(902,'POKE 7904,0:IF LEN(P$)>0 THEN FOR I=1 TO LEN(P$):POKE 7903+I,ASC(MID$(P$,I,1)):NEXT I');
     $b->line(903,'POKE 7904+LEN(P$),0:FOR I=1 TO LEN(D$):POKE 7679+I,ASC(MID$(D$,I,1)):NEXT I');

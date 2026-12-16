@@ -22,7 +22,7 @@ sub run {
         } $c, on method=>sub{'method'},on upgrade=>sub{'upgrade'}, on bad=>sub{'bad'},on post=>sub{'post'},on get=>sub{'get'};
         my ($status,$body)=(200,'');
         if ($mode eq 'method') {($status,$body)=(405,"METHOD NOT ALLOWED\n")}
-        elsif ($mode eq 'upgrade') {($status,$body)=(400,"USE PETSGI-SANTA.PRG (FORM LOADER)\n")}
+        elsif ($mode eq 'upgrade') {($status,$body)=(400,"USE ".($opt{client_name}//"PETSGI-SANTA.PRG")." (FORM LOADER)\n")}
         elsif ($mode eq 'bad') {($status,$body)=(400,"INVALID PAGE\n")}
         else {
             my $desc;

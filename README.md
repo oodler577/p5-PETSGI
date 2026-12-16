@@ -36,7 +36,21 @@ The X16 loader uses [x16net](https://github.com/retrodores/x16net).
 The [text-only conference talk](docs/TALK.md) demonstrates a reusable
 reader deck, with previous/next, highlighted contents and quit. Launch
 [PETSGI-TALK.zip](http://89.40.31.51/downloads/PETSGI-TALK.zip) with the
-R49 serialcard emulator overlay. The editable JSON contains all 26
+R49 serialcard emulator overlay. The editable JSON contains all 29
 slides, including code examples. See [AGENTS.md](AGENTS.md) and
 PETSGI::Manual::AgenticDevelopment for the human-directed, agent-assisted
 workflow, example selection, verification and shared-hosting deployment.
+
+
+### Christmas guestbook
+
+[PETSGI-GUESTBOOK.zip](http://89.40.31.51/downloads/PETSGI-GUESTBOOK.zip):
+a native X16 greeting book with pagination, cursor highlighting and a
+SQLite-backed POST form. See [deployment and limits](docs/GUESTBOOK.md).
+
+### Licensing of CGI entry points
+
+Every distributed .cgi script in cgi-bin/ and examples/ is separately
+licensed under MIT (full notice in each file) for convenient application
+reuse. The PETSGI Perl distribution retains its Perl_5 license; original
+third-party programs, music, and assets retain their own licenses.

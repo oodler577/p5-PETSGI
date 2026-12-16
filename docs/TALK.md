@@ -1,8 +1,8 @@
 # PETSGI on PETSGI: the conference talk
 
 The December 18, 2026 talk is also an X16 serialcard application. This is
-the 27-slide text transcription of the editable conference presentation,
-including the application anatomy, Santa's Good List and the three comparison slides. It omits
+the 29-slide text transcription of the editable conference presentation,
+including application anatomy, payload limits, multi-file packages, Santa's Good List and the three comparison slides. It omits
 pictures and speaker notes. The title screen includes speaker and date.
 Smart punctuation is normalized for the native screen; code preserves
 case, indentation and line breaks (with wrapping at the screen width).
@@ -23,7 +23,7 @@ http://89.40.31.51/cgi-bin/x16/serialcard/talk.cgi.
 - If a load fails, use R to retry or Left/B to return to the current screen.
 
 Each navigation is a GET requesting a PRG. The target displays the PRG's
-native text and handles the keyboard. The 27-entry TOC is a small second
+native text and handles the keyboard. The 29-entry TOC is a small second
 binary download of fixed-width labels and destinations, not an image.
 
 ## Adapt this example
@@ -79,8 +79,8 @@ See AGENTS.md and PETSGI::Manual::AgenticDevelopment.
 ## Switching between the conventional talk and the X16
 
 The conventional editable presentation and the X16 deck have identical
-27 slide titles, order, text and code (ignoring layout, wrapping, and
-the conventional Santa screenshot). Both display 01/27 through 27/27.
+29 slide titles, order, text and code (ignoring layout, wrapping, and
+the conventional Santa screenshot). Both display 01/29 through 29/29.
 The conventional slides' editable code panels use the same semantic
 syntax roles as the X16, with a projection-friendly dark palette.
 
@@ -91,3 +91,5 @@ When switching back to the conventional slideshow, type the slide
 number and press Enter in PowerPoint's slideshow mode. The two
 presentations are not automatically connected to one another.
 If editing the talk, keep the JSON and conventional deck synchronized.
+
+Slides 15 and 16 explain the current X16 serialcard loader 4 limits and reviewed asset installation; slide 24 includes the Christmas guestbook demo. The 29-entry TOC asset is 3,161 bytes.

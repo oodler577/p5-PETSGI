@@ -1,6 +1,9 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add Christmas Guestbook with native cursor list, forms and bounded SQLite storage.
+    - Separately MIT-license all distributed CGI entry points; retain library license.
+    - Explain loader payload and multi-file package limits in synchronized 29-slide talk.
     - Add application-specific X16 welcome pages and shared build profiles; Enter, URL edit and Quit.
     - Add native X16 code highlighting for annotated Perl and BASIC deck blocks.
     - Add the text-only conference talk and reusable slide-deck reader.

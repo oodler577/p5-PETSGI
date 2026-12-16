@@ -78,5 +78,9 @@ santa: .readers/santa/PETSGI-SANTA.PRG x16net.bin
 talk: .readers/talk/PETSGI-TALK.PRG x16net.bin
 $(eval $(call reader_build,talk,PETSGI-TALK))
 
+.PHONY: guestbook
+guestbook: .readers/guestbook/PETSGI-GUESTBOOK.PRG x16net.bin
+$(eval $(call reader_build,guestbook,PETSGI-GUESTBOOK))
+
 .PHONY: launchers
-launchers: all catalog x16files readers files christmas santa talk
+launchers: all catalog x16files readers files christmas santa talk guestbook

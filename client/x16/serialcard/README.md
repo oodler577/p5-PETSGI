@@ -91,6 +91,12 @@ colors, the endpoint name and the existing optional build switches. The
 profile text must fit the 40-column screen (38 ASCII characters maximum).
 Add a new profile and explicit Makefile target for a new application; use
 the existing CGI separation and test its actual target/access method.
-Run make launchers to build all ten profiles. Package the correct PRG,
+Run make launchers to build all eleven profiles. Package the correct PRG,
 driver and start instructions; do not substitute another app's PRG.
 The welcome is local, so users must download a new ZIP to see changes to it.
+
+## Christmas Guestbook
+
+Build with make guestbook. Package .readers/guestbook/PETSGI-GUESTBOOK.PRG
+and matching x16net.bin. The form-enabled launcher opens guestbook.cgi.
+See [Guestbook](../../../docs/GUESTBOOK.md).
