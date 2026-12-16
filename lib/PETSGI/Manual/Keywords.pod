@@ -164,6 +164,29 @@ a token. The view uses C<i> for the zero-based start of a menu window
 and C<row> for its selected row. The route callback generates menu
 navigation tokens.
 
+=head2 deck_screen
+
+  my $doc = reader('My talk',
+      section('Introduction', 'Hello.'),
+      section('Code', preformatted("  print 42;")));
+  my $view = {s => 0};
+  my $route = sub {
+      my ($v) = @_;
+      return (($v->{mode} // '') eq 'contents' ? 'toc-' : 'slide-')
+          . $v->{s};
+  };
+  my $screen = deck_screen($doc, $view, $route);
+
+Treats reader sections as a linear slide deck. Slides use 40 columns and the
+table of contents uses 80 columns. The X16
+loader-4 renderer uses one screen per section, with previous (P or B/Left),
+next (N), contents (T), and quit (Q). The contents highlights the current
+slide and supports Up/Down and Return. The caller resolves the returned
+page tokens; no session is needed. Invalid slide indexes return undef.
+The helper is limited to 54 slides and 26 rendered rows per slide;
+oversized content raises an error instead of dropping text. Currently
+only the loader-4 full-screen X16 reader is implemented.
+
 =head2 clean_text
 
   my $ascii = clean_text($paragraph);

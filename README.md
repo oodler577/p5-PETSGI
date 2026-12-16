@@ -30,3 +30,13 @@ the BASIC writer, PETdisk MAX protocol work, and semantic page design. The redux
 snapshot supplied request and resource classes, CGI adapters, the Meatloaf
 binding, and tests. The project wiki describes the supported profiles.
 The X16 loader uses [x16net](https://github.com/retrodores/x16net).
+
+### Conference presentation on the X16
+
+The [text-only conference talk](docs/TALK.md) demonstrates a reusable
+reader deck, with previous/next, highlighted contents and quit. Launch
+[PETSGI-TALK.zip](http://89.40.31.51/downloads/PETSGI-TALK.zip) with the
+R49 serialcard emulator overlay. The editable JSON contains all 26
+slides, including code examples. See [AGENTS.md](AGENTS.md) and
+PETSGI::Manual::AgenticDevelopment for the human-directed, agent-assisted
+workflow, example selection, verification and shared-hosting deployment.

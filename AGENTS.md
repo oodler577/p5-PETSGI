@@ -39,3 +39,44 @@ and the Keywords POD before extending the form ABI. Keep form data under
 Keep writes in a server transaction, use revision checking and idempotency
 receipts, and never mutate on GET/HEAD. This explicitly writable demo is
 for fictional data in a private SQLite database only.
+
+## Human-directed, agent-assisted application development
+
+The intended workflow is human-driven and AI-assisted: the programmer
+owns requirements, UX, values, data and acceptance. The agent carries
+out the tedious implementation, platform-specific generation, tests
+and deployment. All resulting Perl and source data must be understandable
+and editable without an agent; no AI service is needed at runtime.
+
+1. Start with the user's intended experience and choose an exact target,
+   subplatform and access method. Review the wiki capability/evidence
+   matrix; check the actual hardware/firmware/emulator, not assumptions.
+2. Read the current Keywords, Cookbook, QuickStart, Deployment and
+   Extending POD. Inspect the closest shipped CGI, target renderer,
+   binding, tests and loader. Do not invent keywords or APIs.
+3. Offer a small plan and concrete acceptance criteria. Prefer a short
+   CGI with app logic separate from views/widgets, data source, transport
+   and platform renderer. Keep app data in an editable inline/JSON/
+   template/SQLite source as appropriate; prefer cPanel-installable
+   dependencies. Name new keywords only when a reusable semantic need
+   is demonstrated, and document actual support and limits.
+4. Use existing page/reader/form/resource descriptions. The conference
+   talk has a reusable linear deck (docs/TALK.md); READERS.md covers
+   text/pagination; SANTA.md covers CRU, forms, POST and SQLite; the
+   conference disk covers shared resource registration and range reads;
+   CHRISTMAS.md covers themed menus and verified package installation.
+5. Make changes in a reviewable commit. Verify real CGI response headers,
+   lengths, PRG addresses and link chains; test invalid input and
+   boundaries, and run prove -lr t. Test navigation and rendering in the
+   actual emulator. Record screenshot/log evidence and human acceptance
+   separately. Don't claim real hardware tests from an emulator.
+6. Give a runnable ZIP with the matching driver, default URL, start
+   instructions, and correct profile. Keep private data outside the web
+   root; do not mutate on GET. Deploy only with permission and don't
+   break previous clients. Document prerequisites, paths, limitations,
+   new keywords, source location, and handoff checkpoint in repo/wiki.
+
+For a new slide deck, edit server/x16/apps/talk/slides.json or copy the
+example. Use reader, section, preformatted and deck_screen, then map
+GET page tokens in PETSGI->run_x16_pages. The deck renderer is tested
+on X16 serialcard loader 4 only. Other targets require verified support.

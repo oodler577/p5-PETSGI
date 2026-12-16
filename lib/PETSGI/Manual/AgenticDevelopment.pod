@@ -51,4 +51,29 @@ PIN the checked-out version and keep capabilities factual.
 AI services are optional development tools and never runtime dependencies.
 Human creativity, stewardship and agency guide the project.
 
+=head1 HUMAN-DIRECTED APPLICATION DEVELOPMENT
+
+The programmer defines the application behavior, target, data policy,
+style, and acceptance criteria. AI can handle the tedious translation
+into documented keywords, device adapters, platform-specific programs,
+tests, and deployment. Prefer small intelligible CGI entry points
+and separate editable data sources. An agent should inspect the checked
+out code and tests before using an API, rather than guessing.
+
+In particular, start with the matching examples: the conference disk for
+resources and ranged reads; the readers for text and pagination; Santa
+for validated forms and SQLite updates; Christmas for themed menus and
+multi-file packages; and the talk for a linear deck with contents.
+Identify the exact target, access method, loader version, and firmware.
+Keep dependencies suitable for user-local shared hosting; record what
+has actually been tested. Propose additional DSL keywords only where
+multiple applications can benefit, and document their semantics and
+implemented target support.
+
+Ask the agent to produce a runnable example, source and deployment
+steps, tests of expected and malformed requests, emulator evidence, a
+wiki update and a checkpoint including remaining limitations. The
+human reviews/accepts the result, and can modify the source without AI.
+No model or network AI service is required to run the finished program.
+
 =cut

@@ -72,3 +72,7 @@ santa: .readers/santa/PETSGI-SANTA.PRG x16net.bin
 	cp bootstrap.asm $(@D)/
 	cd $(@D) && $(PROG8C) -target cx16 -srcdirs "$(abspath $(X16NET))/prog8" loader.p8
 	cd $(@D) && $(TASS) -o $(@F) bootstrap.asm
+
+.PHONY: talk
+talk: .readers/talk/PETSGI-TALK.PRG x16net.bin
+$(eval $(call reader_build,talk,PETSGI-TALK))
