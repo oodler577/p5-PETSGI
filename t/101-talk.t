@@ -9,7 +9,7 @@ open my $fh, '<:raw', 'server/x16/apps/talk/slides.json' or die $!;
 my $source = decode_json(do { local $/; <$fh> });
 close $fh;
 my $doc = reader($source->{title}, map {
-    section($_->{title}, map {ref $_ eq 'HASH' ? preformatted($_->{code}) : $_} @{$_->{blocks}})
+    section($_->{title}, map {ref $_ eq 'HASH' ? preformatted($_->{code}, language => $_->{language}) : $_} @{$_->{blocks}})
 } @{$source->{slides}});
 my $n = @{$source->{slides}};
 is $n, 26, 'complete conference deck including Santa';

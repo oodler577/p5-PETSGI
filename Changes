@@ -1,6 +1,7 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add native X16 code highlighting for annotated Perl and BASIC deck blocks.
     - Add the text-only conference talk and reusable slide-deck reader.
     - Add Santa Good List SQLite application, two-step checks, and reusable form
       descriptors with opt-in X16 POST transport. Existing client kits stay valid.

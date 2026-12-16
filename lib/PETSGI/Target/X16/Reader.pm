@@ -111,7 +111,30 @@ sub render {
             $emit->($line++, $color->(1,6) . ':PRINT ' . literal($head . (' ' x (39-length($head)))) . ';');
             $emit->($line++, $color->(1,0) . ':PRINT');
         }
-        $emit->($line++, 'PRINT ' . literal($_)) for @lines;
+        if ($deck_slide && keys %{$page->{line_runs} // {}}) {
+            # Keep each colored PRINT in a short BASIC line: the spans are
+            # data, never executable source. Draw in a separate line range.
+            $emit->($line++, 'GOTO 1100');
+            my ($n, $row) = (1100, 1);
+            my %palette = (text => 1, keyword => 3, string => 13,
+                number => 7, variable => 14, name => 3, comment => 15);
+            for my $text (@lines) {
+                my $runs = $page->{line_runs}{$row++};
+                if ($runs) {
+                    for my $run (@$runs) {
+                        my ($role, $span) = @$run;
+                        $emit->($n++, $color->($palette{$role} // 1,0) . ':PRINT ' . literal($span) . ';');
+                    }
+                    $emit->($n++, $color->(1,0) . ':PRINT');
+                } else {
+                    $emit->($n++, 'PRINT ' . literal($text));
+                }
+            }
+            die "deck highlight exceeds BASIC line budget\n" if $n >= 1500;
+            $emit->($n, 'GOTO 1070');
+        } else {
+            $emit->($line++, 'PRINT ' . literal($_)) for @lines;
+        }
     }
     $emit->(1060, "FOR R=1 TO $count:GOSUB 1500:NEXT R") if $count;
     if ($deck_slide) {

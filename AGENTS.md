@@ -80,3 +80,9 @@ For a new slide deck, edit server/x16/apps/talk/slides.json or copy the
 example. Use reader, section, preformatted and deck_screen, then map
 GET page tokens in PETSGI->run_x16_pages. The deck renderer is tested
 on X16 serialcard loader 4 only. Other targets require verified support.
+
+Code examples in a deck can use preformatted($code, language => 'perl')
+or 'basic'. The semantic spans from PETSGI::Reader::Syntax are separate
+from the X16 palette; keep code text literal and test wrap equivalence.
+This is a simple display lexer with known limitations, not a parser.
+Do not assume other targets or readers render color.

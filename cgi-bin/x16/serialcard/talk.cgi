@@ -14,7 +14,7 @@ open my $in, '<:raw', $path or die "open $path: $!";
 my $source = decode_json(do { local $/; <$in> });
 close $in;
 my $doc = reader($source->{title},
-    map { section($_->{title}, map {ref $_ eq 'HASH' ? preformatted($_->{code}) : $_} @{$_->{blocks}}) }
+    map { section($_->{title}, map {ref $_ eq 'HASH' ? preformatted($_->{code}, language => $_->{language}) : $_} @{$_->{blocks}}) }
     @{$source->{slides}});
 my $route = sub {
     my ($v) = @_;

@@ -5,6 +5,7 @@ use warnings;
 use Exporter 'import';
 use Unicode::Normalize qw(NFKD);
 use PETSGI::Page qw(page text item go back cursor_menu);
+use PETSGI::Reader::Syntax ();
 
 our $full_screen;
 
@@ -20,7 +21,13 @@ sub section {
     return { title => $title, blocks => \@blocks, links => [] };
 }
 
-sub preformatted { return { code => $_[0] }; }
+sub preformatted {
+    my ($code, %options) = @_;
+    my $language = $options{language};
+    die "unknown preformatted language\n"
+        if defined $language && $language !~ /\A(?:perl|basic)\z/;
+    return { code => $code, defined $language ? (language => $language) : () };
+}
 
 sub clean_text {
     my ($text) = @_;
@@ -46,15 +53,23 @@ sub label {
 }
 
 sub screen_lines {
-    my ($blocks, $width) = @_;
+    my ($blocks, $width, $line_runs) = @_;
     my @lines;
     for my $block (@$blocks) {
         push @lines, '' if @lines;
         if (ref $block eq 'HASH') {
             for my $line (split /\n/, clean_text($block->{code}), -1) {
                 1 while $line =~ s/^([^\t]*)\t/$1 . (' ' x (8 - length($1) % 8))/e;
-                push @lines, $line =~ /(.{1,$width})/g if length $line;
-                push @lines, '' unless length $line;
+                if ($line_runs && $block->{language} && length $line) {
+                    my $runs = PETSGI::Reader::Syntax::highlight($block->{language}, $line);
+                    for my $row (@{PETSGI::Reader::Syntax::wrap($runs, $width)}) {
+                        $line_runs->{scalar @lines} = $row;
+                        push @lines, join '', map {$_->[1]} @$row;
+                    }
+                } else {
+                    push @lines, $line =~ /(.{1,$width})/g if length $line;
+                    push @lines, '' unless length $line;
+                }
             }
             next;
         }
@@ -187,12 +202,16 @@ sub deck_screen {
     my $section = $sections->[$s];
     # A presentation trades reader density for larger native text.
     # The TOC still uses the 80-column reader menu.
-    my @body = screen_lines($section->{blocks}, 38);
+    my %body_runs;
+    my @body = screen_lines($section->{blocks}, 38, \%body_runs);
     my @title = screen_lines([$section->{title}], 38);
     my @lines = (sprintf('PETSGI                          %02d/%02d', $s+1, $count),
         '', @title, '', @body);
     die "deck slide exceeds 26 display rows\n" if @lines > 26;
-    return {full_reader => 1, deck_slide => 1, lines => \@lines, controls => \@controls};
+    my $body_start = 3 + @title;
+    return {full_reader => 1, deck_slide => 1, lines => \@lines,
+        line_runs => {map {($_ + $body_start) => $body_runs{$_}} keys %body_runs},
+        controls => \@controls};
 }
 
 1;

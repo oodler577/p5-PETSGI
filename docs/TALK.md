@@ -30,7 +30,10 @@ binary download of fixed-width labels and destinations, not an image.
 
 * `server/x16/apps/talk/slides.json`: editable source, ordered title and
   blocks. A string is a paragraph; `{"code":"..."}` preserves layout
-  and literal characters. No remote content or AI service is needed.
+  and literal characters. Add `"language": "perl"` or `"language": "basic"`
+to a code block to opt into native color syntax highlighting. Plain code
+blocks (raw bytes, HTTP requests, startup output) remain white.
+No remote content or AI service is needed.
 * `cgi-bin/x16/serialcard/talk.cgi`: short, readable application entry
   point. Converts JSON to the reader DSL; maps page tokens to views.
 * `PETSGI::Reader::deck_screen`: reusable linear deck helper, using
@@ -50,6 +53,18 @@ No database, credentials, writable CGI files or Apache change is
 required. The application uses loader v4, CGI::Tiny and Dispatch::Fu
 through the existing X16 CGI adapter. Its untrusted query tokens never
 select a pathname.
+
+## Syntax highlighting
+
+The deck's Perl and BASIC examples use cyan keywords, light-green
+strings, light-blue variables, yellow numbers, and light-gray comments.
+The display lexer (PETSGI::Reader::Syntax) emits semantic text spans
+with no machine-specific colors. Wrapping preserves all characters and
+the X16 renderer applies the palette; the example source remains data.
+This covers common forms used in the talk, not complete language
+grammars, and does not claim highlighting on other platforms.
+Existing client PRGs and ZIP remain unchanged; the CGI supplies the
+new rendering when requesting each slide.
 
 ## Human-directed agentic development
 

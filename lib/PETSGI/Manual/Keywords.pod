@@ -137,10 +137,15 @@ pairs for its section-links menu.
 
 =head2 preformatted
 
-  my $code = preformatted("  PRINT 42\n  END");
+  my $code = preformatted("  PRINT 42\n  END", language => 'basic');
 
 Creates a block that preserves case, indentation and explicit line
 breaks. The reader expands tabs and wraps lines at the display width.
+Optionally specify C<language =E<gt> 'perl'> or C<language =E<gt> 'basic'>
+for syntax highlighting. The X16 deck renderer supports those styles:
+keywords, strings, variables, numbers and comments get contrasting native
+colors. Other readers retain the plain text. The small display lexer is
+not a full Perl or BASIC parser, and the text itself is never executed.
 
 =head2 reader_screen
 
