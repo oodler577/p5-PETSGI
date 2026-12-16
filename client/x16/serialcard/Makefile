@@ -63,3 +63,12 @@ christmas: .readers/christmas/PETSGI-CHRISTMAS.PRG x16net.bin
 	cp bootstrap.asm $(@D)/
 	cd $(@D) && $(PROG8C) -target cx16 -srcdirs "$(abspath $(X16NET))/prog8" loader.p8
 	cd $(@D) && $(TASS) -o $(@F) bootstrap.asm
+
+.PHONY: santa
+santa: .readers/santa/PETSGI-SANTA.PRG x16net.bin
+.readers/santa/PETSGI-SANTA.PRG: bootstrap.asm loader.p8 Makefile $(X16NET)/prog8/x16net.p8
+	mkdir -p $(@D)
+	{ printf '%%option no_sysinit\n'; sed -e '/str default_url =/s/hello-world\.cgi/santa.cgi/' -e 's/const bool forms_enabled = false/const bool forms_enabled = true/' loader.p8; } > $(@D)/loader.p8
+	cp bootstrap.asm $(@D)/
+	cd $(@D) && $(PROG8C) -target cx16 -srcdirs "$(abspath $(X16NET))/prog8" loader.p8
+	cd $(@D) && $(TASS) -o $(@F) bootstrap.asm

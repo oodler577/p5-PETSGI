@@ -12,6 +12,9 @@ main {
     const uword ready = $1dff
     const uword page_name = $1e00
     const uword saved_url = $1e20
+    const bool forms_enabled = false
+    const uword form_body = $1ee0
+    ubyte[4] form_length
     str default_url = "http://89.40.31.51/cgi-bin/x16/serialcard/hello-world.cgi"
     const uword buffer_size = 4096
     const long maximum_transfer = 524288
@@ -41,8 +44,10 @@ main {
             copy_url(saved_url, &url)
             if parse_url() { stage_page() }
             @(page_name) = 0
+            if forms_enabled { @(form_body) = 0 }
             return
         }
+        if forms_enabled { @(form_body) = 0 }
         ; The initial URL is typed in ISO mode; switch back only on exit.
         txt.iso()
         defer { txt.iso_off() }
@@ -181,7 +186,10 @@ main {
             void x16net.shutdown()
             return false
         }
-        bool sent = send("GET ")
+        bool posting = forms_enabled and @(page_name) != 0 and @(form_body) != 0
+        bool sent
+        if posting { sent = send("POST ") }
+        else { sent = send("GET ") }
         if sent and @(path) != '/' { sent = send("/") }
         if sent {
             if @(page_name) == 0 {
@@ -192,7 +200,22 @@ main {
             sent = sent and send(" HTTP/1.0") and send(&crlf)
             sent = sent and send("Host: ") and send(&authority) and send(&crlf)
             sent = sent and send("X-PETSGI-Loader: 4") and send(&crlf)
+            if forms_enabled {
+                sent = sent and send("X-PETSGI-Forms: 1") and send(&crlf)
+                if posting {
+                    uword n = 0
+                    while n < 255 and @(form_body+n) != 0 { n++ }
+                    if n == 255 { sent = false }
+                    form_length[0] = (n/100) as ubyte + '0'
+                    form_length[1] = (n/10-10*(n/100)) as ubyte + '0'
+                    form_length[2] = (n-10*(n/10)) as ubyte + '0'
+                    form_length[3] = 0
+                    sent = sent and send("Content-Type: application/x-www-form-urlencoded") and send(&crlf)
+                    sent = sent and send("Content-Length: ") and send(&form_length) and send(&crlf)
+                }
+            }
             sent = sent and send("Connection: close") and send(&crlf) and send(&crlf)
+            if posting { sent = sent and send(form_body) }
         }
         bool received = false
         if sent { received = response() }

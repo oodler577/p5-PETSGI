@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add Santa Good List SQLite application, two-step checks, and reusable form
+      descriptors with opt-in X16 POST transport. Existing client kits stay valid.
     - Keep the X16 caller's charset mode during navigation so package progress
       remains visible; compact installer data and avoid overwriting its progress.
     - Use a gentler triangle-wave Jingle Bells and add a generated Carol melody.

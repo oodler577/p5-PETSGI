@@ -187,3 +187,47 @@ Interactive menu descriptions need a target-specific renderer;
 do not assume every X16 widget is available on PET.
 
 =cut
+
+=head1 EDITABLE FORMS (X16 EXPERIMENT)
+
+  use PETSGI::Form qw(form field submit cancel);
+
+  my $editor = form {
+      field name => label => 'CHILD NAME', maxlength => 22,
+          value => 'HOLLY', required => 1;
+      field toy1 => label => 'FIRST TOY', maxlength => 22;
+      field toy2 => label => 'SECOND TOY', maxlength => 22;
+      submit 'SAVE THIS LETTER?', action => 'save',
+          hidden => { id => 17, rev => 2, nonce => 'example' };
+      cancel 'RETURN', page => 'list_1';
+  };
+
+C<form> constructs a semantic description with up to three fields.
+C<field> accepts a unique parameter name, a label, an initial value,
+a maximum length (1 to 24) and an optional required flag. The initial
+X16 prototype accepts uppercase letters, digits, spaces, periods,
+apostrophes and dashes. C<submit> names a query-selector action and
+optional hidden values. C<cancel> names the destination for abandoning the
+form. An empty form represents a confirmation-only action. The combined
+URL-encoded payload must fit 254 bytes. The X16 renderer builds a local
+field editor and confirmation prompt. The opt-in form loader makes POST
+requests to the CGI; the adapter passes the decoded fields to Perl.
+Validate every request on the server, including hidden fields.
+
+C<PETSGI::Form> and the application database logic are independent of the
+screen size and access method. The supplied form renderer and POST ABI
+are X16 serial-card only. A PET form renderer and PETdisk MAX mapping are
+not implemented.
+
+=head2 progress
+
+  use PETSGI::Widget qw(progress);
+  my $widget = progress('LETTERS CHECKED', 24, 30);
+
+Returns a descriptive hash with label, current, total, and integer percent.
+The current count cannot exceed the total. A zero total yields zero percent.
+The Santa X16 renderer draws a native color progress bar.
+
+See F<docs/SANTA.md> for the complete application and deployment example.
+
+=cut

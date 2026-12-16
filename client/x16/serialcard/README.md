@@ -69,3 +69,9 @@ with the matching x16net.bin. Enter opens the Christmas CGI. Use R49,
 run directory. The themed hub includes generated music, reading pages,
 the existing X16 Files catalog and reviewed multi-file downloads.
 See [Christmas Edition](../../../docs/CHRISTMAS.md).
+
+## Santa's Good List
+
+Build with make santa. Package .readers/santa/PETSGI-SANTA.PRG with matching x16net.bin.
+The form-enabled loader adds bounded POST bodies while retaining loader 4 GET and asset handling.
+See [Santa Good List](../../../docs/SANTA.md).

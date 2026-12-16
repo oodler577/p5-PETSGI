@@ -141,3 +141,19 @@ works. F<pod.cgi> shows how to build a document from installed POD.
 L<PETSGI>, L<PETSGI::Manual::Keywords>, L<PETSGI::Manual::Deployment>
 
 =cut
+
+=head1 A PERSISTENT EDITABLE APPLICATION
+
+The Santa Good List example stores fictional children and their two
+optional toy assignments in SQLite. C<PETSGI::App::Santa> owns SQL,
+validation and state transitions. C<PETSGI::Form> describes editable fields,
+submission and cancellation. C<PETSGI::Adapter::X16FormCGI> handles HTTP
+GET, HEAD and POST; C<PETSGI::Target::X16::Santa> generates native BASIC
+screens. A POST response is executable BASIC, just like a GET response.
+
+Use revision checks for stale updates and a unique submission token for
+idempotent retries. The server records the token in the same transaction
+as the data change. GET and HEAD never modify data. This public example
+has no authentication and is for fictional records only. See F<docs/SANTA.md>.
+
+=cut

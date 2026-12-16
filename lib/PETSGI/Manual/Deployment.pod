@@ -166,3 +166,14 @@ curl. Consult the provider's CGI error log on failure. Apache settings
 to preserve lengths vary by provider.
 
 =cut
+
+=head1 SANTA GOOD LIST
+
+The optional Santa example requires DBI and DBD::SQLite in addition to
+the base dependencies. Use the shared-host Perl installer or cpanm.
+Create the database in a private directory writable by the CGI account,
+outside the document root. Set PETSGI_SANTA_DB to its path. Initialize and
+seed it using the command in F<docs/SANTA.md>. This is a public demo with
+no authentication. Do not use actual children's data.
+
+=cut

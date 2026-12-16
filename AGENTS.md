@@ -30,3 +30,12 @@ Prefer resource registration over new framework code. Do not invent
 keywords or assume full BASIC dialect tokenization. No AI runtime required.
 Keep credentials, caches, and private program roots outside the web root.
 Use a read-only allowlisted directory for public demonstrations.
+
+## Editable X16 application example
+Santa's Good List uses PETSGI::Form and Widget descriptions with the
+opt-in Adapter::X16FormCGI and the Santa target renderer. Read docs/SANTA.md
+and the Keywords POD before extending the form ABI. Keep form data under
+254 encoded bytes and every generated interactive program under 4096 bytes.
+Keep writes in a server transaction, use revision checking and idempotency
+receipts, and never mutate on GET/HEAD. This explicitly writable demo is
+for fictional data in a private SQLite database only.
