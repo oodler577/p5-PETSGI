@@ -7,7 +7,7 @@ No PHP, browser, session, or new transport is involved.
 
 ## Run it
 
-Download http://89.40.31.51/downloads/PETSGI-CHRISTMAS.zip and extract its
+Download http://89.40.31.51/downloads/PETSGI-CHRISTMAS-R2.zip and extract its
 contents into a new writable directory. In X16 For All Time select
 PETSGI-CHRISTMAS.PRG with the R49 networking overlay, -serialcard, 65C02,
 8 MHz, and 2048 KiB of banked RAM. Press Enter at the URL prompt.
@@ -15,18 +15,19 @@ Up/Down and Enter select; Left or B returns to the parent when present.
 The default URL is http://89.40.31.51/cgi-bin/x16/serialcard/christmas.cgi.
 
 * Jingle Bells: server-generated BASIC using the R49 PSGPLAY command;
-  public-domain Pierpont melody. R replays; Left/B returns to the hub
+  public-domain Pierpont melody with a triangle waveform. R replays; Left/B returns to the hub
   (between phrases or after playback).
-* Carol of the Bells: the existing X16 rock audition of the Shchedryk
-  arrangement. Download and run the reviewed five-file package. Q
-  returns to BASIC.
+* Carol of the Bells: select the gentle, native triangle-wave BASIC
+  melody (the default), or the existing rock audition of the Shchedryk
+  arrangement. The latter installs the reviewed five-file package. Q
+  returns to BASIC after the standalone audition.
 * Christmas Pinball: the existing complete Space CmdrX16 Christmas 1.0
   release; 39 downloaded files including notices. Space launches,
   Z and / flip, F2 starts a game, M toggles music, Q or Escape exits.
-  A complete install takes a few minutes on the emulated serial link.\n  The display can be black during network transfer; wait for launch.
+  A complete install takes a few minutes on the emulated serial link.\n  Release R2 preserves the text display throughout asset transfers;
+  the current file number and progress bar remain visible.
 * Rail Gunner and X16 Files: reuse the existing direct-PRG catalog.
-* Christmas readings: a short Nativity paraphrase and references to
-  Rerum Novarum and Magnifica Humanitas.
+* The Nativity: a short Luke 2 paraphrase.
 
 After a standalone game or audition, restart the loader from the original
 run directory. Standalone execution may overwrite the resident loader.
@@ -85,3 +86,12 @@ The Carol audition uses the existing AUDITION.PRG and ZSMKIT.BIN with
 the release's CAROL.ZSM and accompanying credits/licenses. Original
 release notices are retained; PETSGI does not relicense third-party assets.
 The ZIP and its large binary assets are intentionally excluded from CPAN.
+
+## Audio troubleshooting
+
+The original rock audition is preserved byte-for-byte. It is a different
+native music path from the new gentle PSG melodies. If both sound
+scratchy through an emulator, compare the original standalone game or
+audition in the same emulator/profile and try a larger emulator audio
+buffer (for example, -abufs 64). This is a troubleshooting step, not a
+verified fix for a particular Windows sound configuration.

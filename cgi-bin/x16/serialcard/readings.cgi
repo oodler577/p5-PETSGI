@@ -18,7 +18,7 @@ my @sources = (
 );
 my $menu = sub {
     my ($row) = @_;
-    reader_menu('Catholic social teaching', [map { [$works[$_][0], "r-$_-0-0-r"] } 0 .. $#works],
+    reader_menu('Readings', [map { [$works[$_][0], "r-$_-0-0-r"] } 0 .. $#works],
         {row => $row // 1}, sub { 'menu' }, undef);
 };
 PETSGI->run_x16_pages(

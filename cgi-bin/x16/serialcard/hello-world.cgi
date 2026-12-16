@@ -34,7 +34,7 @@ PETSGI->run_x16_pages(
     about => sub {
         page {
             text 'ABOUT PETSGI';
-            text 'TWO SOURCES IN CATHOLIC SOCIAL TEACHING';
+            text 'TWO SAMPLE READINGS';
             menu(
                 '1' => ['RERUM NOVARUM', go(page => 'rerum-novarum')],
                 '2' => ['MAGNIFICA HUMANITAS', go(page => 'magnifica-humanitas')],

@@ -41,10 +41,10 @@ my $home = sub {
         cursor_menu({},
             item(label=>'Space CmdrX16 Christmas Pinball',to=>go(page=>'pinball')),
             item(label=>'Jingle Bells - BASIC music',to=>go(page=>'jingle')),
-            item(label=>'Carol of the Bells - rock audition',to=>go(page=>'carol')),
+            item(label=>'Carol of the Bells',to=>go(page=>'carol')),
             item(label=>'Rail Gunner',to=>go(page=>'rail')),
             item(label=>'Browse X16 Files',to=>go(page=>'catalog')),
-            item(label=>'Christmas readings',to=>go(page=>'readings')),
+            item(label=>'The Nativity - Luke 2',to=>go(page=>'nativity')),
             item(label=>'About PETSGI',to=>go(page=>'about')),
             item(label=>'Quit to BASIC',key=>'Q'));
     };
@@ -69,14 +69,15 @@ for my $spec ([pinball=>'pb'],[carol=>'cb']) {
                 text 'M TOGGLES MUSIC. Q OR ESC RETURNS TO BASIC.';
             } else {
                 text 'SHCHEDRYK - MYKOLA LEONTOVYCH';
-                text 'NATIVE YM2151 / VERA PSG / PCM ARRANGEMENT';
+                text 'CHOOSE A GENTLE BASIC MELODY OR THE ORIGINAL ROCK ARRANGEMENT';
                 text 'Q OR ESC RETURNS TO BASIC.';
             }
             text 'FILES ARE INSTALLED IN A NEW DEVICE 8 DIRECTORY.';
-            text 'ALLOW A FEW MINUTES. THE SCREEN MAY BLANK DURING TRANSFER.';
+            text 'ALLOW A FEW MINUTES. WAIT FOR EVERY FILE TO DOWNLOAD.';
             status $manifest ? scalar(@{$manifest->{files}}).' FILES READY TO DOWNLOAD' : 'PACKAGE NOT AVAILABLE';
             cursor_menu({},
-                ($manifest ? item(label=>'Download and run',to=>go(page=>"install-$prefix")) : ()),
+                ($id eq 'carol' ? item(label=>'Play gentle melody',to=>go(page=>'carol-song')) : ()),
+                ($manifest ? item(label=>$id eq 'carol' ? 'Download original rock audition' : 'Download and run',to=>go(page=>"install-$prefix")) : ()),
                 $back_home->());
         };
     };
@@ -85,7 +86,7 @@ $pages{jingle}=sub {
     my $bytes=PETSGI::Target::X16::Music::render(
         title=>'JINGLE BELLS - JAMES LORD PIERPONT',back=>'menu',
         phrases=>[
-          'T144 O4 L8 V52 E E E4 E E E4',
+          'T136 O4 L8 V36 E E E4 E E E4',
           'E G C D E2',
           'F F F F F E E E E D D E D4 G4',
           'E E E4 E E E4 E G C D E2',
@@ -93,37 +94,33 @@ $pages{jingle}=sub {
         ]);
     return \$bytes;
 };
-$pages{readings}=sub {page {
-    theme 'christmas'; heading 'CHRISTMAS READINGS'; text 'THE BIRTH OF OUR LORD JESUS CHRIST';
-    cursor_menu({},item(label=>'The Nativity - Luke 2',to=>go(page=>'nativity')),
-        item(label=>'Rerum Novarum - Leo XIII',to=>go(page=>'rn')),
-        item(label=>'Magnifica Humanitas - Leo XIV',to=>go(page=>'mh')),$back_home->());
+$pages{'carol-song'}=sub {
+    my $bytes=PETSGI::Target::X16::Music::render(
+        title=>'CAROL OF THE BELLS - MYKOLA LEONTOVYCH',
+        playing=>'PLAYING CAROL OF THE BELLS',back=>'carol',
+        phrases=>[
+          'T152 O4 L8 V36 G F+ G E4',
+          'G F+ G E4 G F+ G E4',
+          'G F+ G E4 B A B G4',
+          'B A B G4 > E D+ E C4',
+          'E D+ E C4 < G F+ G E4',
+          'G F+ G E4 G F+ G E2',
+        ]);
+    return \$bytes;
+};
+$pages{nativity}=sub {page {
+    theme 'christmas'; heading 'THE NATIVITY OF OUR LORD'; text 'LUKE 2:1-20';
+    text 'MARY LAID HER SON IN A MANGER IN BETHLEHEM.';
+    text 'AN ANGEL ANNOUNCED THE BIRTH OF THE SAVIOR TO SHEPHERDS.';
+    text 'THEY WENT TO SEE THE CHILD AND GLORIFIED GOD.';
+    status 'MERRY CHRISTMAS!';
+    cursor_menu({},$back_home->());
 }};
-my %readings = (
-    nativity=>['THE NATIVITY OF OUR LORD','LUKE 2:1-20',
-        'MARY LAID HER SON IN A MANGER IN BETHLEHEM.',
-        'AN ANGEL ANNOUNCED THE BIRTH OF THE SAVIOR TO SHEPHERDS.',
-        'THEY WENT TO SEE THE CHILD AND GLORIFIED GOD.',
-        'MERRY CHRISTMAS!'],
-    rn=>['RERUM NOVARUM','POPE LEO XIII - SECTION 20','SOURCE: VATICAN.VA',
-        'WE AIM TO MAKE TECHNOLOGY SERVE WORKERS AND HUMAN DIGNITY.',
-        'SEE PETSGI READINGS FOR THE LONGER EXCERPT.'],
-    mh=>['MAGNIFICA HUMANITAS','POPE LEO XIV - SECTION 105','SOURCE: VATICAN.VA',
-        'WE AIM TO KEEP HUMAN JUDGMENT AND CREATIVITY CENTRAL.',
-        'SEE PETSGI READINGS FOR THE LONGER EXCERPT.'],
-);
-for my $name (keys %readings) {
-    my $lines=$readings{$name};
-    $pages{$name}=sub {page {
-        theme 'christmas'; heading $lines->[0]; text $_ for @$lines[1..$#$lines];
-        cursor_menu({},item(label=>'B/LEFT  Readings',to=>back(page=>'readings')));
-    }};
-}
+$pages{readings}=$pages{nativity};
 $pages{about}=sub {page {
     theme 'christmas'; heading 'PETSGI - PERL MEETS PETSCII';
     text 'A CGI-FIRST PERL APPLICATION FRAMEWORK.';
     text 'EACH PAGE IS A NATIVE PROGRAM GENERATED ON THE SERVER.';
-    text 'CATHOLIC SOCIAL TEACHING: RERUM NOVARUM AND MAGNIFICA HUMANITAS.';
     text 'BRETT ESTRADE / OODLER';
     status 'BETA SOFTWARE - MERRY CHRISTMAS!';
     cursor_menu({},$back_home->());

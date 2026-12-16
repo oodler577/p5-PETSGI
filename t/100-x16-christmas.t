@@ -26,6 +26,7 @@ unlike $classic,qr/\xce\x86/,'classic is unchanged';
 my $song=PETSGI::Target::X16::Music::render(title=>'JINGLE BELLS',back=>'menu',phrases=>['T144 O4 L8 E E E4']);
 ok PETSGI::Target::X16::validate_prg($song,'basic',4),'music is linked tokenized BASIC';
 like $song,qr/\xce\xaa/,'native PSGPLAY token';
+like $song,qr/\xce\xa7\s*0,128/,'triangle waveform for a gentler timbre';
 ok !eval { PETSGI::Target::X16::Music::render(title=>'x',back=>'menu',phrases=>['"bad"']) },'reject invalid music data';
 
 my $root=tempdir(CLEANUP=>1);
@@ -56,6 +57,8 @@ my $install=$pages{'install-pb'}->();
 my $installer=$$install;
 ok PETSGI::Target::X16::validate_prg($installer,'basic',4),'installer is bounded BASIC';
 like $installer,qr/\Q$prefix\E/,'snapshot token in installer';
+unlike $installer,qr/\Q$prefix\E_1/,'filename DATA omits repeated request tokens';
+like $installer,qr/PLEASE WAIT/,'installation explains the wait';
 unlike $installer,qr/https?:\/\//,'no arbitrary upstream URL';
 sub request {
     my ($page,$loader)=@_;
@@ -73,6 +76,14 @@ my ($h,$b)=request('menu',4);
 like $b,qr/WELCOME TO THE CHRISTMAS NETWORK/,'home page generated';
 ($h,$b)=request('jingle',4);
 like $b,qr/\xce\xaa/,'CGI serves native sound';
+($h,$b)=request('carol-song',4);
+like $b,qr/PLAYING CAROL OF THE BELLS/,'second native melody';
+like $b,qr/\xce\xa7\s*0,128/,'Carol uses triangle waveform';
+($h,$b)=request('nativity',4);
+like $b,qr/LUKE 2:1-20/,'Nativity retained';
+($h,$b)=request('about',4);
+unlike $b,qr/CATHOLIC SOCIAL TEACHING/i,'about page contains no theme guidance';
+
 ($h,$b)=request('install-pb',4);
 is $b,$installer,'CGI serves same generated installer';
 ($h,$b)=request("a_".$prefix."_1",4);

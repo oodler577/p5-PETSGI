@@ -81,18 +81,23 @@ sub installer {
     my $n = PETSGI::Target::X16::Theme::frame($emit,10);
     $emit->($n++, $at->(6,4).':'.$color->(7,0).':PRINT '.$lit->($m->{label}).';');
     $emit->($n++, $at->(8,4).':'.$color->(1,0).':PRINT "INSTALLING IN A NEW DEVICE 8 DIRECTORY";');
+    $emit->($n++, $at->(10,4).':'.$color->(7,0).':PRINT "PLEASE WAIT. THE GAME WILL START AUTOMATICALLY.";');
+    $emit->(20,'T=TI:IF T>5183900 THEN 25');
+    $emit->(21,'IF TI-T<60 THEN 21');
     $emit->(25,'W=0:FOR N=1 TO 99');
     $emit->(26,'Z$="'.$m->{folder}.'-"+MID$(STR$(N),2):C$="MD:"+Z$:GOSUB 600');
     $emit->(27,'IF ER=0 THEN 31');
     $emit->(28,'IF ER<>63 THEN 800');
     $emit->(29,'NEXT N:GOTO 800');
     $emit->(31,'N=99:NEXT N:C$="CD:"+Z$:GOSUB 600:IF ER<>0 THEN 800');
-    $emit->(32,'W=1:'.$at->(10,4).':PRINT Z$;');
-    $emit->(35,"FOR I=1 TO $count:READ F\$,P\$");
+    $emit->(32,'W=1:'.$at->(11,4).':PRINT Z$;');
+    $emit->(35,"FOR I=1 TO $count:READ F\$");
     $emit->(40,$at->(13,4).':'.$color->(7,0).':PRINT "DOWNLOADING FILE";I;" OF '.$count.'        ";');
     $emit->(41,$at->(15,4).':'.$color->(1,0).':PRINT LEFT$(F$+"                                ",32);');
     $emit->(42,$at->(17,4).':'.$color->(13,0).':PRINT LEFT$("========================================",INT(40*(I-1)/'.$count.'));');
-    $emit->(45,'D$="a_"+P$:GOSUB 500:IF PEEK(7675)<>1 THEN 70');
+    $emit->(43,'T=TI:IF T>5183900 THEN 45');
+    $emit->(44,'IF TI-T<12 THEN 44');
+    $emit->(45,'D$="a_'.$prefix.'_"+MID$(STR$(I-1),2):GOSUB 500:IF PEEK(7675)<>1 THEN 70');
     $emit->(46,'C$="R:"+F$+"=PETSGI-DATA.BIN":GOSUB 600:IF ER<>0 THEN 800');
     $emit->(48,$at->(19,4).':'.$color->(1,0).':PRINT "FILE SAVED. B OR ESC TO CANCEL BETWEEN FILES";');
     $emit->(49,'GET K$:IF K$="B" OR K$="b" OR K$=CHR$(27) THEN 850');
@@ -122,7 +127,7 @@ sub installer {
     $emit->(860,'D$="'.$back.'":GOSUB 500:IF PEEK(7679)=1 THEN LOAD "PETSGI-TMP.PRG",8');
     $emit->(870,'PRINT "RETURN FAILED. RESTART PETSGI":END');
     for my $i (0..$#{$m->{files}}) {
-        $emit->(1000+$i, "DATA ".$lit->($m->{files}[$i]{name}).','.$lit->($prefix."_".$i));
+        $emit->(1000+$i, "DATA ".$lit->($m->{files}[$i]{name}));
     }
     my $bytes = $program->prg;
     PETSGI::Target::X16::validate_prg($bytes,'basic',4);

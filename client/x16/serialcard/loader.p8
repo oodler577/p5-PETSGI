@@ -35,14 +35,17 @@ main {
     sub start() {
         @(ready) = 0
         @(asset_saved) = 0
-        txt.iso()
-        defer { txt.iso_off() }
+        ; A charset mode change through CHROUT also clears the X16 text screen.
+        ; Keep the caller's mode intact for resident menu/installer requests.
         if @(page_name) != 0 {
             copy_url(saved_url, &url)
             if parse_url() { stage_page() }
             @(page_name) = 0
             return
         }
+        ; The initial URL is typed in ISO mode; switch back only on exit.
+        txt.iso()
+        defer { txt.iso_off() }
         if diskio.load_raw("x16net.bin", $8000) == 0 or @($8024) != 88 or @($8025) != 49 or @($8026) != 54 or @($8027) != 78 or @($8028) != 1 {
             txt.print("Put the matching x16net.bin on device 8.\n")
             return
@@ -69,7 +72,7 @@ main {
         if not fetch() { return }
         if asset {
             @(asset_saved) = 1
-            txt.print("Saved PETSGI-DATA.BIN on device 8.\n")
+            ; The caller owns the progress display; do not overwrite it.
         } else if launch_stub {
             @(ready) = 2
         } else {

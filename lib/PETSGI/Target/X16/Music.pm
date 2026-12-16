@@ -13,6 +13,8 @@ sub render {
         && @{$args{phrases}} && @{$args{phrases}} <= 20
         && !grep { !defined $_ || $_ !~ /\A[A-G0-9LORTSV+<>\-. ]{1,70}\z/ } @{$args{phrases}};
     die "invalid return page" unless ($args{back}//'') =~ /\A[a-z0-9_-]{1,31}\z/;
+    my $playing=$args{playing}//'PLAYING JINGLE BELLS';
+    die "invalid playing label" unless $playing =~ /\A[ A-Z0-9-]{1,45}\z/;
     my $p=PETSGI::BASIC::Program->new(start=>0x0801);
     my $emit=sub { $p->line(@_) };
     my $at=\&PETSGI::Target::X16::Theme::at;
@@ -23,10 +25,10 @@ sub render {
     $emit->($n++, $at->(9,4).':'.$color->(1,0).':PRINT "PUBLIC DOMAIN MELODY / PERL GENERATED BASIC";');
     $emit->($n++, $at->(12,4).':'.$color->(5,0).':PRINT "       *       *       *       *       *";');
     $emit->(30, PETSGI::Target::X16::Theme::PSGINIT().':'.
-        PETSGI::Target::X16::Theme::PSGWAV().' 0,31:'.
-        PETSGI::Target::X16::Theme::PSGVOL().' 0,52:'.
+        PETSGI::Target::X16::Theme::PSGWAV().' 0,128:'.
+        PETSGI::Target::X16::Theme::PSGVOL().' 0,36:'.
         PETSGI::Target::X16::Theme::PSGPAN().' 0,3');
-    $emit->(31,'RESTORE:'.$at->(16,4).':'.$color->(7,0).':PRINT "PLAYING JINGLE BELLS...                         ";');
+    $emit->(31,'RESTORE:'.$at->(16,4).':'.$color->(7,0).':PRINT '.$lit->($playing.'...'.(' ' x (45-length($playing)))).';');
     $emit->(32,'FOR I=1 TO '.scalar @{$args{phrases}}.':READ S$');
     $emit->(33,$at->(18,4).':'.$color->(13,0).':PRINT LEFT$(S$+"                                                                        ",70);');
     $emit->(34,PETSGI::Target::X16::Theme::PSGPLAY().' 0,S$');

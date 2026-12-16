@@ -30,16 +30,3 @@ the BASIC writer, PETdisk MAX protocol work, and semantic page design. The redux
 snapshot supplied request and resource classes, CGI adapters, the Meatloaf
 binding, and tests. The project wiki describes the supported profiles.
 The X16 loader uses [x16net](https://github.com/retrodores/x16net).
-
-## Catholic social teaching
-
-Leo XIII's *Rerum Novarum* §20 teaches that employers owe workers justice and
-must respect their dignity. Leo XIV's *Magnifica Humanitas* §105 calls for
-clear responsibility for the people who design and use AI.
-[Leo XIII](https://www.vatican.va/content/leo-xiii/en/encyclicals/documents/hf_l-xiii_enc_15051891_rerum-novarum.html)
-· [Leo XIV](https://press.vatican.va/content/leo-xiv/en/encyclicals/documents/20260515-magnifica-humanitas.html)
-
-In PETSGI we apply those teachings by keeping the program legible to the people
-who maintain and host it, and by giving the person at the X16 a choice of server,
-page, and when to quit. The CGI's [reading files](server/x16/apps/hello-world/readings) contain
-short attributed paraphrases and examples of how the project applies them.

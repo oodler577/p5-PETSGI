@@ -1,6 +1,11 @@
 Revision history for PETSGI
 
 Unreleased
+    - Keep the X16 caller's charset mode during navigation so package progress
+      remains visible; compact installer data and avoid overwriting its progress.
+    - Use a gentler triangle-wave Jingle Bells and add a generated Carol melody.
+    - Keep the original rock audition as a selectable alternative.
+    - Simplify Christmas reading navigation to Luke and clean up example labels.
     - Add X16 Christmas Edition, opt-in thematic cursor menus and native PSG music.
     - Add reviewed flat multi-file package installation from immutable manifests.
     - Preserve the reported RAM bank count and BASIC memory top during loader calls.
