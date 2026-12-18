@@ -16,8 +16,9 @@ sub new {
     }
     my $db=DBI->connect('dbi:SQLite:dbname='.$o{db},'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,%flags});
     $db->sqlite_busy_timeout(5000); $db->do('PRAGMA foreign_keys=ON');
-    return bless {db=>$db},$class;
+    return bless {db=>$db,read_only=>$o{read_only}?1:0},$class;
 }
+sub writable { !$_[0]{read_only} }
 sub initialize {
     my ($s)=@_; my $db=$s->{db};
     $db->do(q{CREATE TABLE IF NOT EXISTS child (
@@ -62,6 +63,14 @@ sub nonce {
     open my $f,'<:raw','/dev/urandom' or die $!;
     read($f,my $bytes,12)==12 or die "random source failed";
     return unpack 'H*',$bytes;
+}
+# A PET filename can carry only a bounded prefix of a receipt nonce.
+# Return an ID only when the prefix uniquely identifies a committed receipt.
+sub receipt_child {
+    my ($s,$prefix)=@_;
+    return unless defined($prefix) && $prefix =~ /\A[a-f0-9]{12}\z/;
+    my $ids=$s->{db}->selectcol_arrayref('SELECT child_id FROM receipt WHERE substr(nonce,1,12)=? LIMIT 2',undef,$prefix);
+    return @$ids==1 ? $ids->[0] : undef;
 }
 sub child { $_[0]{db}->selectrow_hashref('SELECT * FROM child WHERE id=?',undef,$_[1]) }
 sub totals {

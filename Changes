@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add opt-in writable PET Santa using native sequential firmware PUTs, shared
+      SQLite mutations, revision and duplicate-receipt checks, and a separate CGI.
     - Add twin PET Christmas trees, native 6522 Jingle Bells, and safe PET BASIC
       workspace relocation for chained stateless pages.
     - Add browser information pages to all current example CGIs with client,

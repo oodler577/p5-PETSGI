@@ -71,17 +71,37 @@ to a separate writable cache directory for each app; do not give the
 web process permission to edit scripts. Run the CGIs as normal Apache
 CGI scripts, no PHP.
 
-## Next milestone: writes
+## Writable Santa beta (separate from the read-only edition)
 
-The current firmware-backed emulator supports directory and LOAD only.
-Prove the original firmware's OPEN/PRINT#/CLOSE or SAVE wire protocol
-with an opt-in writable experimental device, isolated scratch endpoint
-and a small bounded record. Validate successful and failed PUTs, PETSCII
-conversion, multi-block transfer, duplicate receipt and retry behavior.
-Do not emulate writes as GET requests. Then adapt the common form and
-Santa mutation APIs to the PET, reusing revisions, nonces, two-step checks,
-two-toy maximum and no-delete rule. Keep the released read-only behavior
-as a fallback and document exactly what was proved.
+The dedicated santa-write.cgi uses the same fictional SQLite database as
+Santa on the X16. The original santa.cgi remains read-only. Use the
+write-enabled VICE PETdisk MAX beta and PETSGI-SANTA-WRITE.bat, or configure
+unit 9 with the new endpoint and enable -petdiskmaxwrite9 explicitly:
+
+    9,89.40.31.51/cgi-bin/pet40/petdisk-max/santa-write.cgi
+
+At BASIC READY:
+
+    LOAD"SANTA",9
+    RUN
+
+A adds a child; select an entry, then E edits the letter and C confirms
+each of two checks. RETURN retains a field, a single dash clears it, and
+Y/N confirms/cancels. Editing resets both checks. No delete operation exists.
+The screen shows the server-confirmed receipt. Server validation rejects
+invalid characters, oversized inputs, stale revisions and conflicting
+duplicate nonces. The request is bounded to one sequential write block
+using OPEN 2,9,2,"PETFORM,S,W", PRINT#2 and CLOSE 2. The original firmware
+constructs the base64 PUT query, and the PET loads a receipt PRG by a short
+unique nonce prefix. No GET can change the database.
+
+The Linux VICE PET 4032 ROM, isolated actual CGI and disposable SQLite
+database were exercised end to end: create, check twice, edit with cleared
+second toy, and reset checks. The app test also verifies duplicate
+submission and read-only compatibility. Windows CI checks the firmware
+HTTP fixture; the Windows interactive and real hardware tests remain
+separate. SAVE and general command-channel writes are not required or
+implemented in the VICE beta.
 
 ## Christmas refinements
 
