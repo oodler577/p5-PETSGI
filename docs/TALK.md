@@ -1,9 +1,8 @@
 # PETSGI on PETSGI: the conference talk
 
 The December 18, 2026 talk is also an X16 serialcard application. This is
-the 29-slide text transcription of the editable conference presentation,
-including application anatomy, payload limits, multi-file packages, Santa's Good List and the three comparison slides. It omits
-pictures and speaker notes. The title screen includes speaker and date.
+the 39-slide text companion of the editable conference presentation,
+including the main presentation, hardware/emulator demo lead-ins, browser CGI references, and technical appendix. It omits pictures and speaker notes, but preserves the corresponding slide titles and order. The title screen includes speaker and date.
 Smart punctuation is normalized for the native screen; code preserves
 case, indentation and line breaks (with wrapping at the screen width).
 
@@ -23,7 +22,7 @@ http://89.40.31.51/cgi-bin/x16/serialcard/talk.cgi.
 - If a load fails, use R to retry or Left/B to return to the current screen.
 
 Each navigation is a GET requesting a PRG. The target displays the PRG's
-native text and handles the keyboard. The 29-entry TOC is a small second
+native text and handles the keyboard. The 39-entry TOC is a small second
 binary download of fixed-width labels and destinations, not an image.
 
 ## Adapt this example
@@ -78,11 +77,17 @@ See AGENTS.md and PETSGI::Manual::AgenticDevelopment.
 
 ## Switching between the conventional talk and the X16
 
-The conventional editable presentation and the X16 deck have identical
-29 slide titles, order, text and code (ignoring layout, wrapping, and
-the conventional Santa screenshot). Both display 01/29 through 29/29.
-The conventional slides' editable code panels use the same semantic
-syntax roles as the X16, with a projection-friendly dark palette.
+The conventional editable presentation and the X16 deck have matching
+39-slide order and corresponding titles. Both display 01/39 through 39/39.
+The text companion substitutes direct URLs for browser screen captures,
+uses concise text to fit the 40-column display, and omits photographs and
+speaker notes. Editable code panels use the same semantic syntax roles.
+
+The 50-minute plan is: 20 minutes for slides 1–17 and the first demo
+lead-in; 10 minutes for X16 (slides 18–19); 10 minutes for PET (slide 20);
+5 minutes for browser views (slide 21 and direct links on slide 39);
+5 minutes for questions or contingency (slide 22). Slides 23–38 are
+optional reference material, not required during the live talk.
 
 During the talk, note the slide number, switch to PETSGI-TALK.PRG,
 press T for the numbered contents, select the matching number with
@@ -92,4 +97,4 @@ number and press Enter in PowerPoint's slideshow mode. The two
 presentations are not automatically connected to one another.
 If editing the talk, keep the JSON and conventional deck synchronized.
 
-Slides 15 and 16 explain the current X16 serialcard loader 4 limits and reviewed asset installation; slide 24 includes the Christmas guestbook demo. The 29-entry TOC asset is 3,161 bytes.
+Slides 24 and 25 explain the current X16 serialcard loader 4 limits and reviewed asset installation; slide 18 includes the Christmas guestbook demo. The 39-entry TOC asset is 4,251 bytes. Slide 39 lists all 16 direct CGI endpoints. The writable PET beta is selected by PETSGI-SANTA-WRITE.bat; physical PETdisk MAX writes have not been verified.

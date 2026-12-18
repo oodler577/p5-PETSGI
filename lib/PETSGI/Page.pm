@@ -91,8 +91,8 @@ sub cursor_menu {
     my ($options, @items) = @_;
     die "cursor_menu must be called once inside page\n"
         unless $current_page && !$current_page->{menu} && !$current_page->{cursor_menu};
-    die "cursor_menu expects options and up to 16 items\n"
-        unless ref $options eq 'HASH' && @items <= 16;
+    die "cursor_menu expects options and up to 17 items\n"
+        unless ref $options eq 'HASH' && @items <= 17;
     my $selected = $options->{selected} // 1;
     die "invalid selected row\n" unless $selected =~ /\A[1-9][0-9]*\z/
         && $selected <= (@items || 1);
