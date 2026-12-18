@@ -14,7 +14,7 @@
       "title": "What Can You Do With 40 Columns?",
       "blocks": [
         "Commodore 64. 64 KB of RAM, with 38,911 bytes free for BASIC.",
-        "Commodore PET 4032. My PET has 32 KB of RAM. The keyboard and monochrome monitor are part of the machine.",
+        "Commodore PET 4032. The PET 4032 demo target has 32 KB of RAM. The keyboard and monochrome monitor are part of the machine.",
         "Both screens hold 1,000 characters in 25 rows of 40.",
         "That’s plenty of room for a directory, a menu or a text adventure."
       ]
@@ -72,18 +72,6 @@
           "language": "basic"
         },
         "The Commodore loads the program into memory. When I type RUN, it clears the screen and prints the greeting."
-      ]
-    },
-    {
-      "title": "What’s in Those 70 Bytes?",
-      "blocks": [
-        "Perl sends tokenized BASIC. HELLO.PRG takes 70 bytes on either machine. Here’s how the PET stores line 10.",
-        {
-          "code": "01 04    0E 04    0A 00    99 20 C7 28 31 34 37 29 00"
-        },
-        "01 04 tells the PET to load at $0401. The X16 version starts at $0801.",
-        "0E 04 points to the next line at $040E. 0A 00 is line number 10.",
-        "99 is the BASIC token for PRINT. C7 means CHR$. The final 00 ends the line."
       ]
     },
     {
@@ -150,26 +138,6 @@
       ]
     },
     {
-      "title": "How Big Can a Response Be?",
-      "blocks": [
-        "X16 serialcard loader 4 limits:",
-        "4 KiB (4,096 bytes): interactive BASIC page, keeping the loader resident.",
-        "38,657 bytes: reviewed standalone BASIC/SYS PRG, including its load address.",
-        "512 KiB (524,288 bytes) per data asset: streamed to device 8, not executed.",
-        "254 bytes: encoded POST form input.",
-        "These are loader limits, not the total banked RAM."
-      ]
-    },
-    {
-      "title": "When a PRG Needs More Files",
-      "blocks": [
-        "On the server, unpack a reviewed release. A manifest fixes filenames, sizes and hashes.",
-        "The installer requests each file, saves it in a fresh device 8 directory and shows progress.",
-        "After every file arrives, request the entry PRG and release the resident loader before execution.",
-        "Christmas Pinball installs 39 files. Up to 64 flat files per package, subject to the installer size. The 512 KiB limit is per asset."
-      ]
-    },
-    {
       "title": "The Perl Behind HELLO.PRG",
       "blocks": [
         {
@@ -177,15 +145,6 @@
           "language": "perl"
         },
         "view gives the program a filename. Each text adds one line to the page. PETSGI supplies the BASIC line numbers and tokens."
-      ]
-    },
-    {
-      "title": "Where Do the Other Files Come From?",
-      "blocks": [
-        "NOW.PRG gets its timestamp from the server. Perl calls strftime and puts the result in a BASIC PRINT statement.",
-        "ABOUT.PRG starts with a text template. The same template can print the name of the target machine.",
-        "CASCADE.PRG is a PET program from a 1983 collection. The server reads the file and returns its original bytes.",
-        "All three appear in the same directory."
       ]
     },
     {
@@ -197,14 +156,6 @@
           "language": "perl"
         },
         "That one declaration adds it to both the PET and X16 directories."
-      ]
-    },
-    {
-      "title": "Adding a Machine or a Network Device",
-      "blocks": [
-        "A new machine. Tell PETSGI where BASIC starts, how many characters fit on the screen and which tokens the interpreter understands.",
-        "A new access method. Translate the device’s requests into operations the application knows. Put the response back in the format the device expects.",
-        "The X16 can keep its BASIC renderer whether a serial card or a network disk delivers the program."
       ]
     },
     {
@@ -226,33 +177,42 @@
       ]
     },
     {
-      "title": "Demo on the PET 4032",
+      "title": "Demo: Commander X16 + serial card",
       "blocks": [
-        "If I run NOW.PRG twice, will the time change?",
-        {
-          "code": "LOAD\"$\",10\nLIST\nLOAD\"NOW.PRG\",10\nRUN",
-          "language": "basic"
-        },
-        "Try RUN again. Then type LIST and look at line 40.",
-        "Load the file again a few seconds later. What did Perl change?"
-      ]
-    },
-    {
-      "title": "Demo on the Commander X16",
-      "blocks": [
-        "Start PETSGI-FILES.PRG and press Return to accept the default URL.",
-        "Select ABOUT.PRG with the arrow keys and press Return. Look for the target name that Perl filled in from the template.",
-        "Press the left arrow to go back. Then run BIRTHDAY.PRG.",
-        "For a game, start PETSGI-CHRISTMAS.PRG and select Christmas Pinball. Watch the installer fetch 39 files.",
-        "Start PETSGI-GUESTBOOK.PRG to sign the Christmas guestbook."
+        "Physical X16: TexElec Serial & ESP32 Network Card, ZiModem firmware, HTTP over TCP. PETSGI loader + x16net.bin.",
+        "Today's demo: X16 For All Time, R49 serial/network overlay (-serialcard), 65C02, 8 MHz, 2 MiB banked RAM.",
+        "github.com/retrodores/x16-for-all-time",
+        "LIVE - 10 MINUTES: Conference Disk ABOUT / BIRTHDAY; Santa add/edit/check; Christmas Pinball or Guestbook if time."
       ]
     },
     {
       "title": "Santa's Good List",
       "blocks": [
-        "A Perl CGI and SQLite database.",
-        "Add or edit a child and up to two toys. Santa checks each record twice.",
-        "The X16 submits a POST and runs the returned BASIC program."
+        "One Perl application, one SQLite database.",
+        "Add or edit a fictional child and up to two toys. Check each record twice.",
+        "X16: HTTP POST. PET: sequential file write via integrated VICE device."
+      ]
+    },
+    {
+      "title": "Demo: PET 4032 + PETdisk MAX",
+      "blocks": [
+        "PETdisk MAX maps IEEE-488 requests to HTTP. Today's demo: modified VICE PET 4032 with integrated device. My physical CBM 8032 is under repair.",
+        "Start PETSGI-SANTA-WRITE.bat.",
+        {
+          "code": "LOAD\"$\",10\nLIST\nLOAD\"NOW\",10\nRUN\nLOAD\"SANTA\",9\nRUN\nLOAD\"START\",11\nRUN",
+          "language": "basic"
+        },
+        "LIVE - 10 MINUTES. Device 9 writable Santa, 10 Conference Disk, 11 Christmas Pilot."
+      ]
+    },
+    {
+      "title": "Santa's Good List: browser view",
+      "blocks": [
+        "The same Perl CGI serves a different representation to each client.",
+        "Browser: an HTML information page with a client download and setup instructions.",
+        "X16 loader: native tokenized BASIC, plus application operations.",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/santa.cgi",
+        "LIVE BROWSER DEMO - 5 MINUTES."
       ]
     },
     {
@@ -263,6 +223,55 @@
         "CPAN     metacpan.org/dist/PETSGI",
         "Code      github.com/oodler577/p5-PETSGI",
         "Demos   github.com/oodler577/p5-PETSGI/wiki/Conference-Disk"
+      ]
+    },
+    {
+      "title": "What’s in Those 70 Bytes?",
+      "blocks": [
+        "Perl sends tokenized BASIC. HELLO.PRG takes 70 bytes on either machine. Here’s how the PET stores line 10.",
+        {
+          "code": "01 04    0E 04    0A 00    99 20 C7 28 31 34 37 29 00"
+        },
+        "01 04 tells the PET to load at $0401. The X16 version starts at $0801.",
+        "0E 04 points to the next line at $040E. 0A 00 is line number 10.",
+        "99 is the BASIC token for PRINT. C7 means CHR$. The final 00 ends the line."
+      ]
+    },
+    {
+      "title": "How Big Can a Response Be?",
+      "blocks": [
+        "X16 serialcard loader 4 limits:",
+        "4 KiB (4,096 bytes): interactive BASIC page, keeping the loader resident.",
+        "38,657 bytes: reviewed standalone BASIC/SYS PRG, including its load address.",
+        "512 KiB (524,288 bytes) per data asset: streamed to device 8, not executed.",
+        "254 bytes: encoded POST form input.",
+        "These are loader limits, not the total banked RAM."
+      ]
+    },
+    {
+      "title": "When a PRG Needs More Files",
+      "blocks": [
+        "On the server, unpack a reviewed release. A manifest fixes filenames, sizes and hashes.",
+        "The installer requests each file, saves it in a fresh device 8 directory and shows progress.",
+        "After every file arrives, request the entry PRG and release the resident loader before execution.",
+        "Christmas Pinball installs 39 files. Up to 64 flat files per package, subject to the installer size. The 512 KiB limit is per asset."
+      ]
+    },
+    {
+      "title": "Where Do the Other Files Come From?",
+      "blocks": [
+        "NOW.PRG gets its timestamp from the server. Perl calls strftime and puts the result in a BASIC PRINT statement.",
+        "ABOUT.PRG starts with a text template. The same template can print the name of the target machine.",
+        "CASCADE.PRG is a PET program from a 1983 collection. The server reads the file and returns its original bytes.",
+        "All three appear in the same directory."
+      ]
+    },
+    {
+      "title": "Adding a Machine or a Network Device",
+      "blocks": [
+        "A new machine. Tell PETSGI where BASIC starts, how many characters fit on the screen and which tokens the interpreter understands.",
+        "A new access method. Translate the device’s requests into operations the application knows. Put the response back in the format the device expects.",
+        "The X16 can keep its BASIC renderer whether a serial card or a network disk delivers the program."
       ]
     },
     {
@@ -292,6 +301,84 @@
         "conference.cgi/HELLO.PRG returns the X16 program.",
         "The Perl adapter also accepts a query for the same file. ?op=read&file=HELLO.PRG",
         "We tested the HTTP responses. The IEC hardware test is pending."
+      ]
+    },
+    {
+      "title": "Browser views • X16 conference & talk",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/conference.cgi",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/talk.cgi"
+      ]
+    },
+    {
+      "title": "Browser views • X16 Hello World & Christmas",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/hello-world.cgi",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/christmas.cgi"
+      ]
+    },
+    {
+      "title": "Browser views • X16 Guestbook & program catalog",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/guestbook.cgi",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/catalog.cgi"
+      ]
+    },
+    {
+      "title": "Browser views • X16 Files & Wikipedia",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/x16files.cgi",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/wikipedia.cgi"
+      ]
+    },
+    {
+      "title": "Browser views • X16 PERLDOC & Readings",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/pod.cgi",
+        "http://89.40.31.51/cgi-bin/x16/serialcard/readings.cgi"
+      ]
+    },
+    {
+      "title": "Browser views • PET Conference Disk & Pilot",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/pet40/petdisk-max/conference.cgi",
+        "http://89.40.31.51/cgi-bin/pet40/petdisk-max/pilot.cgi"
+      ]
+    },
+    {
+      "title": "Browser views • PET Santa, writable & read-only",
+      "blocks": [
+        "Browser landing pages (see conventional talk for screen captures).",
+        "http://89.40.31.51/cgi-bin/pet40/petdisk-max/santa-write.cgi",
+        "http://89.40.31.51/cgi-bin/pet40/petdisk-max/santa.cgi"
+      ]
+    },
+    {
+      "title": "Browser view • Meatloaf on the IEC bus",
+      "blocks": [
+        "Experimental binding for a compatible IEC network disk. Physical hardware interoperability is not confirmed.",
+        "http://89.40.31.51/cgi-bin/x16/meatloaf/conference.cgi"
+      ]
+    },
+    {
+      "title": "Direct CGI links",
+      "blocks": [
+        "Base: http://89.40.31.51/cgi-bin/",
+        {
+          "code": "x16/serialcard/\nsanta.cgi conference.cgi\nhello-world.cgi christmas.cgi\nguestbook.cgi talk.cgi catalog.cgi\nx16files.cgi wikipedia.cgi\npod.cgi readings.cgi"
+        },
+        {
+          "code": "pet40/petdisk-max/\nsanta-write.cgi santa.cgi\nconference.cgi pilot.cgi"
+        },
+        {
+          "code": "x16/meatloaf/\nconference.cgi (experimental)"
+        }
       ]
     }
   ]
