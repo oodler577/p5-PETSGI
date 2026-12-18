@@ -45,6 +45,14 @@ sub browser_info {
         my $unit=$info{device};
         my $start=_escape($info{program});
         $platform='Commodore PET 4032 / PETdisk MAX';
+        if ($info{writable}) {
+            $instructions=qq{
+<p><a class="button" href="https://github.com/oodler577/vice-petdisk-max/releases/download/petdisk-max-0.1.0-beta.2/VICE-PETdisk-MAX-win64.zip">Download VICE PETdisk MAX write beta for Windows</a></p>
+<ol><li>Extract the ZIP in a writable folder.</li><li>Start <code>PETSGI-SANTA-WRITE.bat</code>. It uses <code>PETDISK-WRITE.CFG</code> and maps device 9 to this CGI (write-enabled), device 10 to Conference Disk, and device 11 to Christmas Pilot.</li><li>At the PET READY prompt type:</li></ol>
+<pre>LOAD"$start",$unit
+RUN</pre>
+<p><a href="https://github.com/oodler577/vice-petdisk-max/wiki">Emulator instructions and firmware details</a>. Physical PETdisk MAX writes have not been verified.</p>};
+        } else {
         $instructions=qq{
 <p><a class="button" href="https://github.com/oodler577/vice-petdisk-max/releases/download/petdisk-max-0.1.0-beta.1/VICE-PETdisk-MAX-win64.zip">Download VICE PETdisk MAX for Windows</a></p>
 <ol><li>Extract the ZIP in a writable folder.</li>
@@ -53,6 +61,7 @@ sub browser_info {
 <pre>LOAD"$start",$unit
 RUN</pre>
 <p><a href="https://github.com/oodler577/vice-petdisk-max/wiki">Emulator instructions and firmware details</a>. Physical PETdisk MAX compatibility for these examples has not been verified.</p>};
+        }
     } elsif ($info{platform} eq 'x16') {
         my $client=_escape($info{client});
         my $download=_escape($info{download});

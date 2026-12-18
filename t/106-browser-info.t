@@ -31,4 +31,16 @@ for my $delta (
     like $out,qr{https://metacpan\.org/dist/PETSGI},'CPAN link';
     like $out,qr{https://github\.com/oodler577/p5-PETSGI},'source link';
 }
+{
+    local %ENV=(%ENV,%normal,HTTP_HOST=>'89.40.31.51',SCRIPT_NAME=>'/cgi-bin/pet40/petdisk-max/santa-write.cgi');
+    delete @ENV{qw(QUERY_STRING HTTP_X_PETSGI_LOADER PATH_INFO)};
+    open my $fh,'-|',$^X,'-Ilib','-MPETSGI::BrowserInfo=browser_info','-e',
+        'browser_info(title=>q{Santa},description=>q{Writable},platform=>q{pet40},device=>9,program=>q{SANTA},writable=>1)' or die $!;
+    my $out=do {local $/; <$fh>};close $fh;
+    like $out,qr{petdisk-max-0\.1\.0-beta\.2/VICE-PETdisk-MAX-win64\.zip},'write beta download';
+    like $out,qr{PETSGI-SANTA-WRITE\.bat},'write batch file';
+    like $out,qr{PETDISK-WRITE\.CFG},'write config';
+    like $out,qr{LOAD"SANTA",9},'write BASIC commands';
+    unlike $out,qr{PETSGI-FIRMWARE\.bat},'no read-only startup instructions';
+}
 done_testing;

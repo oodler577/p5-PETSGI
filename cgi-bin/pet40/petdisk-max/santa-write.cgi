@@ -30,6 +30,7 @@ exit if browser_info(
     description => 'A Christmas-themed writable PET application using fictional records and SQLite data shared with the X16 edition. Use a write-enabled firmware backend.',
     platform => 'pet40',
     device => 9,
+    writable => 1,
     program => 'SANTA',
 );
 use PETSGI;
