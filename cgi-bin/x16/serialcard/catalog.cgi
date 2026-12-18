@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Program Catalog',
+    description => 'Browse categories of sample programs and load executable PRGs.',
+    platform => 'x16',
+    client => 'PETSGI-CATALOG.PRG',
+    download => '/downloads/PETSGI-CATALOG.zip',
+);
 use Digest::SHA qw(sha256_hex);
 use JSON::PP qw(decode_json);
 use PETSGI;

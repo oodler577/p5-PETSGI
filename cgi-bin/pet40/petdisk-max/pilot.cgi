@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Christmas Pilot',
+    description => 'Try a remote menu, personalized greeting and Jingle Bells played by the PET.',
+    platform => 'pet40',
+    device => 11,
+    program => 'START',
+);
 use PETSGI;
 use PETSGI::App::PETPilot;
 use PETSGI::Target::PET40;

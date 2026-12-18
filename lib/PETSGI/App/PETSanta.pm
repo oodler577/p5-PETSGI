@@ -6,6 +6,7 @@ use PETSGI::App::Santa;
 use PETSGI::Materializer::File;
 use PETSGI::Page qw(page theme heading text rule status cursor_menu item back);
 use PETSGI::Resource;
+use PETSGI::Target::PET40::Christmas qw(tree_banner jingle_bells);
 
 sub new {
     my ($class,%args)=@_;
@@ -15,6 +16,7 @@ sub new {
         model=>PETSGI::App::Santa->new(db=>$db,read_only=>1),
         ($cache ? (materializer=>PETSGI::Materializer::File->new(root=>$cache,ttl=>120)) : ()));
     $self->view(name=>'SANTA.PRG',render=>sub { $self->_render('list_1') });
+    $self->view(name=>'JINGLE.PRG',listed=>0,render=>sub { jingle_bells($_[0],'WORKSHOP') });
     return $self;
 }
 
@@ -42,10 +44,9 @@ sub _page {
     return page {
         theme 'christmas';
         if ($d->{kind} eq 'ledger') {
-            heading '  * * *  SANTA\'S GOOD LIST  * * *  ';
-            text '      NORTH POLE / CHRISTMAS 2026';
-            rule;
-            text sprintf('PAGE %d/%d   [XX] CHECKED TWICE',$d->{page},$d->{pages});
+            my @banner=tree_banner("SANTA'S GOOD LIST",'CHRISTMAS 2026','NORTH POLE LEDGER',
+                sprintf('PAGE %d/%d [XX] TWICE',$d->{page},$d->{pages}),'READ-ONLY PET EDITION');
+            heading shift @banner; text($_) for @banner;
             my @entries=map {
                 item(label=>sprintf('%-25s %s',$_->{name},_mark($_->{checks})),
                      to=>join('_','child',$_->{id},$d->{page}))
@@ -53,14 +54,13 @@ sub _page {
             push @entries,_control('P','PREVIOUS PAGE',$d->{actions}{P}) if $d->{actions}{P};
             push @entries,_control('N','NEXT PAGE',$d->{actions}{N}) if $d->{actions}{N};
             push @entries,_control('W','SANTA\'S WORKSHOP','workshop'),_control('Q','QUIT',undef);
-            text 'UP/DOWN - RETURN   N/P/W/Q';
-            text 'READ-ONLY PET EDITION';
+            text 'UP/DOWN-RETURN  N/P PAGE W/Q';
             cursor_menu {selected=>$d->{selected}}, @entries;
         } elsif ($d->{kind} eq 'letter') {
             my $r=$d->{record};
-            heading '    *  A LETTER TO SANTA  *';
-            text '        SPECIAL DELIVERY';
-            rule; text ''; text "DEAR SANTA, MY NAME IS"; heading $r->{name};
+            my @banner=tree_banner('A LETTER TO SANTA','SPECIAL DELIVERY','NORTH POLE','CHRISTMAS 2026','MERRY CHRISTMAS!');
+            heading shift @banner; text($_) for @banner;
+            text ''; text "DEAR SANTA, MY NAME IS"; heading $r->{name};
             text ''; text 'MY CHRISTMAS WISHES:';
             text '1. '.($r->{toy1}||'(OPEN)');
             text '2. '.($r->{toy2}||'(OPEN)');
@@ -70,8 +70,8 @@ sub _page {
             cursor_menu {}, _back('list_focus_'.$r->{id});
         } elsif ($d->{kind} eq 'workshop') {
             my $t=$d->{stats};
-            heading '    *  SANTA\'S WORKSHOP  *';
-            rule; text 'CHRISTMAS EVE PREPARATION REPORT'; text '';
+            my @banner=tree_banner("SANTA'S WORKSHOP",'CHRISTMAS EVE','PREPARATION REPORT','NORTH POLE','MERRY CHRISTMAS!');
+            heading shift @banner; text($_) for @banner; text '';
             text "CHILDREN          $t->{total}";
             text "TOYS ASSIGNED     $t->{toys}";
             text "CHECKED TWICE     $t->{ready}";
@@ -82,7 +82,7 @@ sub _page {
             text '['.('*' x $n).('.' x (30-$n)).']';
             text '             SLEIGH READINESS';
             text ''; text 'READ-ONLY PET EDITION';
-            cursor_menu {}, _back('list_1');
+            cursor_menu {}, _back('list_1'),_control('J','PLAY JINGLE BELLS','jingle');
         } else {
             heading 'NORTH POLE MESSAGE'; text($d->{message});
             cursor_menu {}, _back('list_1');

@@ -121,3 +121,8 @@ moderation or other transport is implemented. Keep the private database
 outside the web root. See docs/GUESTBOOK.md. All distributed CGI entry
 points have their own MIT notice; preserve it in new examples without
 changing the library/third-party asset licenses.
+
+For a human-readable browser entry point, see docs/BROWSER-INFO.md.
+Use explicit browser Accept negotiation; never replace native PRG/data
+responses or treat GET/STAT as writes. For stateless PET BASIC 4.0
+program chaining, see the PET40 prepare_chained helper in docs/PET-APPS.md.

@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Wikipedia Reader',
+    description => 'Browse Wikipedia article content rendered as native Commodore text.',
+    platform => 'x16',
+    client => 'PETSGI-WIKIPEDIA.PRG',
+    download => '/downloads/PETSGI-WIKIPEDIA.zip',
+);
 my $app = "$FindBin::RealBin/../../../server/x16/apps/wikipedia/app.pl";
 my $result = do $app;
 die $@ if $@;

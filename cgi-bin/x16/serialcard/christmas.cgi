@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Christmas Edition',
+    description => 'A festive menu of games, music and Christmas-themed demos.',
+    platform => 'x16',
+    client => 'PETSGI-CHRISTMAS.PRG',
+    download => '/downloads/PETSGI-CHRISTMAS.zip',
+);
 my $root="$FindBin::RealBin/../../..";
 local $ENV{PETSGI_CHRISTMAS_ROOT}=$ENV{PETSGI_CHRISTMAS_ROOT}//"$root/christmas";
 local $ENV{PETSGI_X16FILES_ROOT}=$ENV{PETSGI_X16FILES_ROOT}//"$root/x16files";

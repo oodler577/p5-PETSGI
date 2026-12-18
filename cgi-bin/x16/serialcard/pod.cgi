@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PERLDOC',
+    description => 'Explore installed Perl documentation in a native Commodore reader.',
+    platform => 'x16',
+    client => 'PERLDOC.PRG',
+    download => '/downloads/PERLDOC.zip',
+);
 use Module::Metadata;
 use Pod::Simple::SimpleTree;
 use PETSGI;

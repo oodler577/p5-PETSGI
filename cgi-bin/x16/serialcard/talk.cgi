@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Conference Talk',
+    description => 'The conference slides delivered as generated Commodore programs.',
+    platform => 'x16',
+    client => 'PETSGI-TALK.PRG',
+    download => '/downloads/PETSGI-TALK.zip',
+);
 use JSON::PP qw(decode_json);
 use PETSGI;
 use PETSGI::Page qw(page text);

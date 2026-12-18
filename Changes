@@ -1,6 +1,10 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add twin PET Christmas trees, native 6522 Jingle Bells, and safe PET BASIC
+      workspace relocation for chained stateless pages.
+    - Add browser information pages to all current example CGIs with client,
+      emulator, CPAN and GitHub links; preserve native wire requests.
     - Add PET 4032 firmware-backed pilot and read-only SQLite Santa views, native
       LOAD chaining, typed filename selectors, 40-column reverse video and pagination.
     - Add Christmas Guestbook with native cursor list, forms and bounded SQLite storage.

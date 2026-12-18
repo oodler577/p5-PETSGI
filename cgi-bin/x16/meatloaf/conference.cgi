@@ -24,6 +24,12 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Conference Disk',
+    description => 'Experimental Meatloaf-compatible network disk service.',
+    platform => 'meatloaf',
+);
 use PETSGI;
 use PETSGI::App::Conference;
 use PETSGI::Target::X16;

@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'Christmas Guestbook',
+    description => 'A Christmas-themed guestbook powered by Perl and SQLite.',
+    platform => 'x16',
+    client => 'PETSGI-GUESTBOOK.PRG',
+    download => '/downloads/PETSGI-GUESTBOOK.zip',
+);
 use PETSGI::App::Guestbook;
 use PETSGI::Adapter::X16FormCGI;
 use PETSGI::Target::X16::Guestbook;

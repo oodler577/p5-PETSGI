@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Readings',
+    description => 'A native reader for sample texts and commentary.',
+    platform => 'x16',
+    client => 'PETSGI-READINGS.PRG',
+    download => '/downloads/PETSGI-READINGS.zip',
+);
 use PETSGI;
 use PETSGI::Reader qw(reader section reader_screen reader_menu);
 

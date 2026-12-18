@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'X16 Files Catalog',
+    description => 'Browse reviewed downloadable X16 programs through a native catalog interface.',
+    platform => 'x16',
+    client => 'PETSGI-X16FILES.PRG',
+    download => '/downloads/PETSGI-X16FILES.zip',
+);
 
 my $root = "$FindBin::RealBin/../../..";
 local $ENV{PETSGI_X16FILES_APP} = "$root/server/x16/apps/x16files";

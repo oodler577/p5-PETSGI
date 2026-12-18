@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Conference Disk',
+    description => 'Browse and launch server-hosted programs.',
+    platform => 'x16',
+    client => 'PETSGI-FILES.PRG',
+    download => '/downloads/PETSGI-FILES.zip',
+);
 use PETSGI::App::Conference;
 use PETSGI::Adapter::X16Files;
 use PETSGI::Target::X16;

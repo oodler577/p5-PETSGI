@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Conference Disk',
+    description => 'Browse a remote PET disk and load server-generated BASIC and example programs.',
+    platform => 'pet40',
+    device => 10,
+    program => 'PCCDEMO',
+);
 use PETSGI;
 use PETSGI::App::Conference;
 use PETSGI::Target::PET40;

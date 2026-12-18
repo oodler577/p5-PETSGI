@@ -1,0 +1,34 @@
+use strict;
+use warnings;
+use Test::More;
+use PETSGI::BrowserInfo qw(browser_request);
+my %normal=(REQUEST_METHOD=>'GET',HTTP_ACCEPT=>'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8');
+ok browser_request(\%normal),'browser navigation';
+ok browser_request({%normal,REQUEST_METHOD=>'HEAD'}),'browser HEAD';
+for my $delta (
+    {QUERY_STRING=>'file=HELLO.PRG&l=1'},
+    {QUERY_STRING=>'page=menu'},
+    {PATH_INFO=>'/HELLO.PRG'},
+    {HTTP_ACCEPT=>'*/*'},
+    {HTTP_ACCEPT=>'application/octet-stream'},
+    {HTTP_ACCEPT=>'text/html;q=0,*/*;q=1'},
+    {HTTP_X_PETSGI_LOADER=>4},
+    {REQUEST_METHOD=>'PUT'},
+    {REQUEST_METHOD=>'POST'},
+) {
+    ok !browser_request({%normal,%$delta}), 'unchanged protocol: '.join('=',%$delta);
+}
+{
+    local %ENV=(%ENV,%normal,HTTP_HOST=>'89.40.31.51',SCRIPT_NAME=>'/cgi-bin/pet40/petdisk-max/santa.cgi');
+    delete @ENV{qw(QUERY_STRING HTTP_X_PETSGI_LOADER PATH_INFO)};
+    open my $fh,'-|',$^X,'-Ilib','-MPETSGI::BrowserInfo=browser_info','-e',
+        'browser_info(title=>q{<Santa>},description=>q{Read-only},platform=>q{pet40},device=>9,program=>q{SANTA})' or die $!;
+    my $out=do {local $/; <$fh>};close $fh;
+    like $out,qr{Content-Type: text/html}i,'HTML CGI response';
+    like $out,qr{&lt;Santa&gt;},'title escaped';
+    like $out,qr{9,89\.40\.31\.51/cgi-bin/pet40/petdisk-max/santa\.cgi},'correct disk mapping';
+    like $out,qr{LOAD"SANTA",9},'correct BASIC instructions';
+    like $out,qr{https://metacpan\.org/dist/PETSGI},'CPAN link';
+    like $out,qr{https://github\.com/oodler577/p5-PETSGI},'source link';
+}
+done_testing;

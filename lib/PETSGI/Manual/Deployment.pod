@@ -135,6 +135,21 @@ F<client/x16/serialcard/README.md> for building the loader and the
 L<project wiki|https://github.com/oodler577/p5-PETSGI/wiki> for
 the demo downloads.
 
+=head1 BROWSER INFORMATION PAGES
+
+The current example CGIs can optionally use C<PETSGI::BrowserInfo>
+before application initialization. A bare CGI URL requested with an
+explicit C<Accept: text/html> returns instructions for a human using a
+browser. Native loader requests, explicit query strings, path operations
+and writes retain the machine-oriented response. The helper needs only
+the existing L<CGI::Tiny> dependency. See F<docs/BROWSER-INFO.md> for the
+metadata, links and deployment example. If copying an example to a
+different host, update its client download location and device mapping.
+
+For PET 4032, F<docs/PET-APPS.md> documents the network disk, pilot,
+read-only SQLite Santa application and native sound demonstration.
+The latter use the VICE PETdisk MAX firmware-backed beta for development.
+
 =head1 SEE ALSO
 
 L<PETSGI::Manual::Cookbook>,

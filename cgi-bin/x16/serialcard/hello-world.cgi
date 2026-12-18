@@ -24,6 +24,14 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => 'PETSGI Hello World',
+    description => 'A live demonstration of tokenized BASIC generated and delivered by Perl.',
+    platform => 'x16',
+    client => 'PETSGI-X16.PRG',
+    download => '/downloads/PETSGI-X16.zip',
+);
 use POSIX qw(strftime);
 use PETSGI;
 use PETSGI::Page qw(page text menu go back text_file);

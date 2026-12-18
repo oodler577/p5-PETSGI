@@ -65,6 +65,7 @@ sub render {
     $draw->('RETURN');
     $program->line(90, 'GOTO 30');
     $program->line(@$_) for @{$target{shared} // []};
+    $target{prepare}->($program) if $target{prepare};
     return $program->prg;
 }
 

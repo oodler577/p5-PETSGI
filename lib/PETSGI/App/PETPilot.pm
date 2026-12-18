@@ -5,6 +5,7 @@ use parent 'PETSGI::Application';
 use PETSGI::Page qw(page theme heading text rule cursor_menu item back);
 use PETSGI::Materializer::File;
 use PETSGI::Resource;
+use PETSGI::Target::PET40::Christmas qw(jingle_bells);
 
 sub new {
     my ($class, %args) = @_;
@@ -18,6 +19,7 @@ sub new {
             text ''; text 'UP/DOWN, RETURN OR NUMBER';
             cursor_menu {}, item(label=>'1  HELLO FROM PERL',key=>'1',to=>'hello'),
                 item(label=>'2  ENTER YOUR NAME',key=>'2',to=>'input'),
+                item(label=>'3  JINGLE BELLS',key=>'3',to=>'jingle'),
                 item(label=>'Q  QUIT',key=>'Q');
         }}],
         ['HELLO', sub { page {
@@ -32,6 +34,7 @@ sub new {
         my ($name,$build)=@$v;
         $self->view(name=>"$name.PRG",render=>sub { $self->_render($build->()) });
     }
+    $self->view(name=>'JINGLE.PRG',render=>sub { jingle_bells($_[0],'START') });
     $self->view(name=>'INPUT.PRG',listed=>0,render=>sub {
         my ($ctx)=@_;
         my $p=$ctx->basic_program; my $unit=$ctx->target->default_device;
@@ -45,7 +48,7 @@ sub new {
         $p->line(80,'A=ASC(MID$(N$,I,1)):IF A<65 OR A>90 THEN 40');
         $p->line(90,'NEXT I');
         $p->line(100,'LOAD"E_"+N$,'.$unit);
-        return $p;
+        return $ctx->target->prepare_chained($p);
     });
     return $self;
 }
