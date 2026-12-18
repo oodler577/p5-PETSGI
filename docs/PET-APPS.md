@@ -1,0 +1,84 @@
+# PET applications through PETdisk MAX
+
+**Status:** PET 4032 / 40-column BASIC 4.0, VICE PETdisk MAX integration
+0.1.0-beta.1, original firmware-source revision 2479b4c. Linux emulator
+and live CGI tested; Windows user acceptance and physical hardware remain
+separate. All PET pages in this milestone are read-only.
+
+## Setup
+
+Download and extract [the Windows beta ZIP](https://github.com/oodler577/vice-petdisk-max/releases/tag/petdisk-max-0.1.0-beta.1).
+Edit the plain ASCII uppercase PETDISK.CFG in the extracted directory:
+
+    10,89.40.31.51/cgi-bin/pet40/petdisk-max/conference.cgi
+    11,89.40.31.51/cgi-bin/pet40/petdisk-max/pilot.cgi
+    9,89.40.31.51/cgi-bin/pet40/petdisk-max/santa.cgi
+
+Restart with PETSGI-FIRMWARE.bat (not PET4032.bat). Do not include the
+http:// prefix in configuration values. Unit numbers are intentionally
+fixed in the generated programs for these three public examples.
+
+1. At BASIC READY, LOAD"$",10 followed by LIST. LOAD"HELLO",10 and RUN.
+2. LOAD"START",11 and RUN. Highlight and choose Hello; the program loads
+   a distinct tokenized BASIC program and immediately executes it using
+   BASIC's native in-program LOAD semantics. B or left returns.
+3. Back at START, choose Enter Your Name. Enter 1–10 A–Z letters.
+   The BASIC program loads E_<NAME> from the same device; the Perl CGI
+   validates the selector and generates the personalized greeting. Q
+   returns from the input prompt. No data is persisted.
+4. Quit to BASIC. LOAD"SANTA",9 and RUN. Use up/down, Return, N/P,
+   W (workshop), B/left (back), and Q (quit on the ledger). The PET
+   displays the same fictional SQLite records and two-check state as
+   the X16 Santa app. It reads twelve children per page; a selected
+   letter shows both toys. Back restores the child's focused row.
+
+No PC browser or special PET bootstrap PRG is required. Only the
+first direct BASIC LOAD needs a subsequent RUN.
+
+## Application anatomy
+
+- cgi-bin/pet40/petdisk-max/pilot.cgi: CGI initialization and target
+  selection; PETSGI::App::PETPilot registers START, HELLO, INPUT and
+  resolves only valid E_<NAME>.PRG requests.
+- cgi-bin/pet40/petdisk-max/santa.cgi: CGI initialization and target
+  selection; PETSGI::App::PETSanta constructs PET-specific pages from
+  PETSGI::App::Santa (the same data model as the X16 application)
+  using a read-only SQLite connection.
+- PETSGI::Page's existing heading, text, rule, cursor_menu, item, back,
+  theme and status descriptions are reused. PET40 supplies reverse
+  video for headings and selection. No new DSL keyword is needed.
+- PETSGI::Application accepts an optional model object (model accessor)
+  to hold application-specific business data access; the application
+  still uses view/resource registration and Dispatch::Fu for operations.
+- The PET renderer's action callback generates a native LOAD of a
+  short extensionless filename on the configured unit. BASIC executes
+  the loaded program when LOAD occurs inside a running program.
+- PETdisk MAX requests a length (file=NAME.PRG&l=1) followed by one
+  or more byte-range GETs (file=NAME.PRG&s=0&e=512). The cache materializes
+  each program to keep bytes consistent between these requests.
+- Selectors are filename-safe, short and allowlisted; generated page
+  text is quoted by the BASIC compiler. Never write from any GET.
+
+## Shared-hosting deployment
+
+Use the framework's normal CGI::Tiny, Dispatch::Fu and
+Util::H2O::More prerequisites. The Santa view additionally requires
+DBI and DBD::SQLite via the hosting Perl module installer. Initialize
+a fictional demo database using the existing Santa setup, not from
+the read-only PET CGI. Keep the DB outside document root. Set
+PETSGI_SANTA_DB if not using the example default path. Set PETSGI_CACHE
+to a separate writable cache directory for each app; do not give the
+web process permission to edit scripts. Run the CGIs as normal Apache
+CGI scripts, no PHP.
+
+## Next milestone: writes
+
+The current firmware-backed emulator supports directory and LOAD only.
+Prove the original firmware's OPEN/PRINT#/CLOSE or SAVE wire protocol
+with an opt-in writable experimental device, isolated scratch endpoint
+and a small bounded record. Validate successful and failed PUTs, PETSCII
+conversion, multi-block transfer, duplicate receipt and retry behavior.
+Do not emulate writes as GET requests. Then adapt the common form and
+Santa mutation APIs to the PET, reusing revisions, nonces, two-step checks,
+two-toy maximum and no-delete rule. Keep the released read-only behavior
+as a fallback and document exactly what was proved.

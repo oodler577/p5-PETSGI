@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 Unreleased
+    - Add PET 4032 firmware-backed pilot and read-only SQLite Santa views, native
+      LOAD chaining, typed filename selectors, 40-column reverse video and pagination.
     - Add Christmas Guestbook with native cursor list, forms and bounded SQLite storage.
     - Separately MIT-license all distributed CGI entry points; retain library license.
     - Explain loader payload and multi-file package limits in synchronized 29-slide talk.

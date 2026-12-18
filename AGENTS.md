@@ -31,6 +31,16 @@ keywords or assume full BASIC dialect tokenization. No AI runtime required.
 Keep credentials, caches, and private program roots outside the web root.
 Use a read-only allowlisted directory for public demonstrations.
 
+## PET 4032 applications through PETdisk MAX
+
+Read docs/PET-APPS.md and the vice-petdisk-max wiki before developing
+PET pages. The firmware-backed VICE beta supports the pilot and read-only
+Santa examples via native LOAD chaining with 512-byte range requests.
+PET disk filenames are short and the delivered programs target BASIC 4.0.
+Use the actual firmware port to test, not VICE's local-file device. Do not
+write on GET; the current emulated device is read-only. The next milestone
+must prove native firmware write semantics separately.
+
 ## Editable X16 application example
 Santa's Good List uses PETSGI::Form and Widget descriptions with the
 opt-in Adapter::X16FormCGI and the Santa target renderer. Read docs/SANTA.md

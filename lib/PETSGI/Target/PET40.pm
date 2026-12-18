@@ -28,6 +28,7 @@ sub render {
     return PETSGI::BASIC::CursorMenu::render(
         $description, start => $self->basic_start, columns => $self->columns,
         rows => $self->rows, action => $args{action},
+        reverse_heading => 1, reverse_selected => 1,
     );
 }
 

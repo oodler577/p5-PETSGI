@@ -9,7 +9,12 @@ use constant PER_PAGE => 12;
 use constant MAX_CHILDREN => 250;
 sub new {
     my ($class,%o)=@_;
-    my $db=DBI->connect('dbi:SQLite:dbname='.$o{db},'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
+    my %flags;
+    if ($o{read_only}) {
+        require DBD::SQLite::Constants;
+        $flags{sqlite_open_flags}=DBD::SQLite::Constants::SQLITE_OPEN_READONLY();
+    }
+    my $db=DBI->connect('dbi:SQLite:dbname='.$o{db},'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1,%flags});
     $db->sqlite_busy_timeout(5000); $db->do('PRAGMA foreign_keys=ON');
     return bless {db=>$db},$class;
 }
@@ -76,7 +81,7 @@ sub listing {
     my @out=map {{label=>sprintf("%-20s %-20s %-20s %s",substr($_->{name},0,20),substr($_->{toy1}||'(OPEN)',0,20),substr($_->{toy2}||'(OPEN)',0,20),$_->{checks}==2?'[XX]':$_->{checks}==1?'[X-]':'[--]'),to=>join('_','child',$_->{id},$page)}} @$rows;
     return {kind=>'ledger',title=>"SANTA'S GOOD LIST",subtitle=>'NORTH POLE TOY DEPARTMENT - CHRISTMAS 2026',
         message=>sprintf('%d CHILDREN    %d TOYS    %d CHECKED TWICE    PAGE %d/%d',@$t{qw(total toys ready)},$page,$pages),
-        rows=>\@out,selected=>$selected,actions=>{A=>'add_'.$page,W=>'workshop',($page>1?(P=>'list_'.($page-1)):()),($page<$pages?(N=>'list_'.($page+1)):()),R=>"list_$page"},
+        rows=>\@out,records=>$rows,page=>$page,pages=>$pages,selected=>$selected,actions=>{A=>'add_'.$page,W=>'workshop',($page>1?(P=>'list_'.($page-1)):()),($page<$pages?(N=>'list_'.($page+1)):()),R=>"list_$page"},
         controls=>'UP/DOWN SELECT  ENTER OPEN  A ADD  W WORKSHOP  N/P PAGE  R RELOAD  Q QUIT'};
 }
 sub detail {
