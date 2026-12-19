@@ -1,6 +1,6 @@
 # PETSGI development guide
 
-PETSGI 0.001 is a beta CGI-first Perl framework for Commodore applications.
+PETSGI 0.002 is a beta CGI-first Perl framework for Commodore applications.
 Read the checked-out version's POD before writing code; keywords and
 deployment instructions may change. Use only documented interfaces.
 Start with lib/PETSGI/Manual/{QuickStart,Keywords,Cookbook,Deployment,Extending,AgenticDevelopment}.pod.
@@ -36,10 +36,10 @@ Use a read-only allowlisted directory for public demonstrations.
 Read docs/PET-APPS.md and the vice-petdisk-max wiki before developing
 PET pages. The firmware-backed VICE beta supports the pilot and read-only
 Santa examples via native LOAD chaining with 512-byte range requests.
-PET disk filenames are short and the delivered programs target BASIC 4.0.
-Use the actual firmware port to test, not VICE's local-file device. Do not
-write on GET; the current emulated device is read-only. The next milestone
-must prove native firmware write semantics separately.
+Both Santa configurations use unit 9. Keep santa.cgi read-only. Only the
+separate santa-write.cgi accepts the PETFORM.SEQ transaction with opt-in
+sequential writes in beta 2. Test with the firmware port and an isolated
+database. Never write on GET. Physical write support remains unverified.
 
 ## Editable X16 application example
 Santa's Good List uses PETSGI::Form and Widget descriptions with the

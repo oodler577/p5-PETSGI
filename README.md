@@ -1,18 +1,43 @@
 # PETSGI
 
-PETSGI serves executable BASIC pages from an ordinary Perl CGI. The working demo
-uses the Commander X16 emulator with an R49 ROM, the serial-network overlay, and
-the x16net driver. Press Enter in the loader to open the demo. The server supplies
-the menu, clock, and two short readings.
+PETSGI turns Perl views into executable Commodore BASIC programs. A PET
+4032 can load a program by name from a virtual disk. A Commander X16 with
+a serial network card can fetch the next page from a CGI. The server runs
+the Perl code. The client runs the BASIC it receives.
 
 - [Quick start and project wiki](https://github.com/oodler577/p5-PETSGI/wiki)
 - [X16 loader and build](client/x16/serialcard/README.md)
 - [CGI and example pages](cgi-bin/x16/serialcard/hello-world.cgi)
 
-In a Git checkout, install the prerequisites in `cpanfile` and run `make test`.
-In an unpacked CPAN distribution, use `perl Makefile.PL` and `make test`.
-The installed manuals are `PETSGI::Manual::Keywords`,
-`PETSGI::Manual::Cookbook`, and `PETSGI::Manual::Deployment`.
+## Install and try it
+
+Use Perl 5.16 or newer. Install the published release with `cpanm PETSGI`.
+To test an unpacked CPAN distribution, run `cpanm .` in its top directory,
+or install its prerequisites and run `perl Makefile.PL`, `make`,
+`make test` and `make install`. In a Git checkout install dependencies
+with `cpanm --installdeps .` and run `make test`.
+
+Run `perldoc PETSGI::Manual::QuickStart` or open the
+[offline example](lib/PETSGI/Manual/QuickStart.pod). It generates HELLO.PRG
+in memory and prints its PET load address, `$0401`. You can try it without
+a web server, emulator or SQLite. See the installed Keywords, Cookbook and
+Deployment manuals for the DSL, recipes and hosting instructions.
+The CGI scripts, supporting data and client sources are in the source
+archive. Installing the modules does not deploy those files to a server.
+
+## Post-conference examples
+
+- [PET 4032](docs/PET-APPS.md) includes the pilot, read-only Santa and
+  opt-in writable Santa on modified VICE. Both Santa configurations use
+  unit 9. The writable configuration uses a separate CGI and sequential
+  writes. Physical PETdisk MAX writes are unverified.
+- [X16 Santa](docs/SANTA.md) uses a native form and HTTP POST. The two
+  platforms can share one private SQLite database of fictional records.
+  These demos have no authentication. Keep the database outside the web root.
+- [Browser information pages](docs/BROWSER-INFO.md) explain how to run
+  each example when opening a plain CGI URL with an HTML browser.
+
+## Building from source
 
 Release maintainers can run `make prepare` after installing Dist::Zilla and
 the author dependencies reported by `dzil authordeps --missing`. The target
@@ -36,7 +61,7 @@ The X16 loader uses [x16net](https://github.com/retrodores/x16net).
 The [text-only conference talk](docs/TALK.md) demonstrates a reusable
 reader deck, with previous/next, highlighted contents and quit. Launch
 [PETSGI-TALK.zip](http://89.40.31.51/downloads/PETSGI-TALK.zip) with the
-R49 serialcard emulator overlay. The editable JSON contains all 29
+R49 serialcard emulator overlay. The editable JSON contains all 39
 slides, including code examples. See [AGENTS.md](AGENTS.md) and
 PETSGI::Manual::AgenticDevelopment for the human-directed, agent-assisted
 workflow, example selection, verification and shared-hosting deployment.

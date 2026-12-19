@@ -4,7 +4,14 @@ use File::Find;
 use Test::More;
 my @cgi;
 find(sub {push @cgi,$File::Find::name if /\.cgi\z/ && -f $_},qw(cgi-bin examples));
-ok @cgi,'CGI source files found';
+my @expected = (
+    (map { "cgi-bin/pet40/petdisk-max/$_.cgi" } qw(conference pilot santa santa-write)),
+    'cgi-bin/x16/meatloaf/conference.cgi',
+    (map { "cgi-bin/x16/serialcard/$_.cgi" }
+        qw(catalog christmas conference guestbook hello-world pod readings santa talk wikipedia x16files)),
+    (map { "examples/$_.cgi" } qw(meatloaf pcc-demo-c64 pcc-demo-pet petdisk-max)),
+);
+is_deeply [sort @cgi], [sort @expected], 'all supported CGI drivers are present';
 for my $f (sort @cgi) {
     open my $in,'<',$f or die "$f: $!";
     local $/;my $s=<$in>;

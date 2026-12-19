@@ -1,11 +1,12 @@
 # PET applications through PETdisk MAX
 
-**Status:** PET 4032 / 40-column BASIC 4.0, VICE PETdisk MAX integration
-0.1.0-beta.1, original firmware-source revision 2479b4c. Linux emulator
-and live CGI tested; Windows user acceptance and physical hardware remain
-separate. All PET pages in this milestone are read-only.
+The PET 4032 examples target 40-column BASIC 4.0. The original VICE
+PETdisk MAX beta 1 configuration is read-only. For sequential writes,
+use [beta 2](https://github.com/oodler577/vice-petdisk-max/releases/tag/petdisk-max-0.1.0-beta.2)
+and the writable Santa setup below. Both configurations have been exercised
+in Linux VICE. Interactive Windows and physical write tests remain separate.
 
-## Setup
+## Read-only setup
 
 Download and extract [the Windows beta ZIP](https://github.com/oodler577/vice-petdisk-max/releases/tag/petdisk-max-0.1.0-beta.1).
 Edit the plain ASCII uppercase PETDISK.CFG in the extracted directory:
@@ -75,7 +76,8 @@ CGI scripts, no PHP.
 
 The dedicated santa-write.cgi uses the same fictional SQLite database as
 Santa on the X16. The original santa.cgi remains read-only. Use the
-write-enabled VICE PETdisk MAX beta and PETSGI-SANTA-WRITE.bat, or configure
+write-enabled VICE PETdisk MAX beta 2 and PETSGI-SANTA-WRITE.bat with
+PETDISK-WRITE.CFG, or configure
 unit 9 with the new endpoint and enable -petdiskmaxwrite9 explicitly:
 
     9,89.40.31.51/cgi-bin/pet40/petdisk-max/santa-write.cgi

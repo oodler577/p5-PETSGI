@@ -7,6 +7,9 @@ requires 'JSON::PP';
 requires 'MIME::Base64';
 requires 'Unicode::Normalize';
 
+recommends 'DBI';
+recommends 'DBD::SQLite';
+
 on test => sub {
     requires 'File::Temp';
     requires 'Test::More';

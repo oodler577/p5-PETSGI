@@ -32,8 +32,15 @@ like load_prg($pilot,'HELLO'),qr/NEW TOKENIZED BASIC/,'separate program';
 like load_prg($pilot,'INPUT'),qr/"E_"/,'input mapped to filename';
 like load_prg($pilot,'E_BRETT'),qr/MERRY CHRISTMAS, BRETT/,'echo';
 is $pilot->call($binding->normalize(query=>{file=>'E_BAD.NAME.PRG'}))->status,404,'invalid selector';
-SKIP: {
-    skip 'SQLite unavailable', 1 unless eval { require PETSGI::App::PETSanta; 1 };
+subtest 'read-only PET Santa' => sub {
+    eval {
+        require DBI;
+        require DBD::SQLite;
+        require DBD::SQLite::Constants;
+        DBD::SQLite::Constants::SQLITE_OPEN_READONLY();
+        1;
+    } or plan skip_all => 'PET Santa needs SQLite with read-only support';
+    require PETSGI::App::PETSanta;
     my $db=tempdir(CLEANUP=>1).'/santa.sqlite';
     my $seed=PETSGI::App::Santa->new(db=>$db); $seed->initialize; $seed->seed;
     my $app=PETSGI::App::PETSanta->new(db=>$db,target=>PETSGI::Target::PET40->new(default_device=>9));
@@ -50,5 +57,5 @@ SKIP: {
     is $app->call($binding->normalize(query=>{file=>'ADD_1.PRG'}))->status,404,'no mutation view';
     is $app->call($binding->normalize(method=>'PUT',query=>{f=>'SANTA.PRG',n=>1},body=>'change'))->status,405,'write denied';
     is $seed->totals->{total},30,'seed unchanged';
-}
+};
 done_testing;

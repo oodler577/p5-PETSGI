@@ -2,6 +2,16 @@ use strict;
 use warnings;
 use Test::More;
 use File::Temp qw(tempdir);
+BEGIN {
+    eval {
+        require DBI;
+        require DBD::SQLite;
+        require DBD::SQLite::Constants;
+        DBD::SQLite::Constants::SQLITE_OPEN_READONLY();
+        1;
+    } or plan skip_all => 'PET Santa needs SQLite with read-only support';
+    plan skip_all => 'Santa forms need /dev/urandom' unless -r '/dev/urandom';
+}
 use PETSGI::App::PETSanta;
 use PETSGI::App::Santa;
 use PETSGI::Binding::PETdiskMax;

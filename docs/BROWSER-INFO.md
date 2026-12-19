@@ -39,6 +39,7 @@ Examples on the reference deployment:
 - http://89.40.31.51/cgi-bin/pet40/petdisk-max/pilot.cgi
 - http://89.40.31.51/cgi-bin/x16/serialcard/christmas.cgi
 
-PETSGI 0.001 is published at https://metacpan.org/dist/PETSGI. The
-browser helper and latest PET refinements are in the GitHub main
-development tree; they are not a new CPAN release.
+The browser helper and both PET Santa entry points are included in
+PETSGI 0.002. See [PET setup](PET-APPS.md) for read-only and writable
+configurations and [MetaCPAN](https://metacpan.org/dist/PETSGI) for
+published releases.

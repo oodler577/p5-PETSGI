@@ -114,7 +114,7 @@ renderers exercised by the Perl fixtures.
 =head1 READERS
 
   use PETSGI::Reader qw(reader section preformatted reader_screen
-                         reader_menu clean_text);
+                         reader_menu deck_screen clean_text);
 
 The document and section constructors describe content independently
 of display and transport. The shipped reader applications use the X16
@@ -244,8 +244,9 @@ Validate every request on the server, including hidden fields.
 
 C<PETSGI::Form> and the application database logic are independent of the
 screen size and access method. The supplied form renderer and POST ABI
-are X16 serial-card only. A PET form renderer and PETdisk MAX mapping are
-not implemented.
+are X16 serial-card only. The PET Santa example implements its own
+BASIC 4.0 input screens and a PETdisk MAX sequential write to
+C<PETFORM.SEQ>. See F<docs/PET-APPS.md> for its opt-in setup.
 
 =head2 progress
 

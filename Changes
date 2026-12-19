@@ -1,6 +1,10 @@
 Revision history for PETSGI
 
-Unreleased
+0.002  2026-12-18
+    - Include the writable PET Santa CGI in the distribution and check the
+      complete set of CGI entry points in the packaged test suite.
+    - Test the offline PET quick start and preserve local Perl libraries
+      in CGI tests. Keep SQLite optional for the base installation.
     - Add opt-in writable PET Santa using native sequential firmware PUTs, shared
       SQLite mutations, revision and duplicate-receipt checks, and a separate CGI.
     - Add twin PET Christmas trees, native 6522 Jingle Bells, and safe PET BASIC
@@ -11,7 +15,7 @@ Unreleased
       LOAD chaining, typed filename selectors, 40-column reverse video and pagination.
     - Add Christmas Guestbook with native cursor list, forms and bounded SQLite storage.
     - Separately MIT-license all distributed CGI entry points; retain library license.
-    - Explain loader payload and multi-file package limits in synchronized 29-slide talk.
+    - Explain loader payload and multi-file package limits in the 39-slide conference talk.
     - Add application-specific X16 welcome pages and shared build profiles; Enter, URL edit and Quit.
     - Add native X16 code highlighting for annotated Perl and BASIC deck blocks.
     - Add the text-only conference talk and reusable slide-deck reader.
@@ -34,7 +38,7 @@ Unreleased
       and a full-screen X16 directory adapter.
     - Add developer and agent documentation, extension recipes, and PRG validation.
 
-0.001
+0.001  2026-12-11
     - Prepare the first CPAN release with keyword, cookbook, and deployment manuals.
     - Use the full 80×60 text screen in all three X16 readers.
     - Add X16 Wikipedia, POD, and Readings CGIs and a shared reader DSL.

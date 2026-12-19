@@ -4,6 +4,7 @@ use Test::More;
 use File::Temp qw(tempdir);
 BEGIN {
     eval { require DBI; require DBD::SQLite; 1 } or plan skip_all => 'SQLite optional';
+    plan skip_all => 'Guestbook forms need /dev/urandom' unless -r '/dev/urandom';
 }
 use PETSGI::App::Guestbook;
 use PETSGI::Target::X16::Guestbook;

@@ -14,9 +14,9 @@ If your provider enables the cPanel Perl Modules interface, install
 the required CPAN modules there. Use the include path that cPanel
 shows for your account. With shell access and C<cpanm> available,
 you can install an extracted PETSGI distribution and its dependencies
-into your own Perl library.
+into your own Perl library. From the extracted distribution directory run
 
-  cpanm --local-lib="$HOME/perl5" ./PETSGI-0.001
+  cpanm --local-lib="$HOME/perl5" .
 
 For that layout, put an absolute include path near the top of your
 CGI, before C<use PETSGI>. Substitute your account name.
@@ -129,7 +129,7 @@ device 8 directory and start the R49 serial-card emulator there.
 
   x16emu -rom rom.bin -serialcard -fsroot . -prg PETSGI-X16.PRG -run
 
-Enter your CGI URL at the prompt. Use a server you trust because
+Press U at the welcome screen to edit the CGI URL, then Return to connect. Use a server you trust because
 the loader runs the program it receives. See the distribution's
 F<client/x16/serialcard/README.md> for building the loader and the
 L<project wiki|https://github.com/oodler577/p5-PETSGI/wiki> for
@@ -147,8 +147,12 @@ metadata, links and deployment example. If copying an example to a
 different host, update its client download location and device mapping.
 
 For PET 4032, F<docs/PET-APPS.md> documents the network disk, pilot,
-read-only SQLite Santa application and native sound demonstration.
-The latter use the VICE PETdisk MAX firmware-backed beta for development.
+native sound demonstration and both SQLite Santa entry points.
+Unit 9 uses F<santa.cgi> for read-only access. The separate
+F<santa-write.cgi> uses the same unit with the write-enabled configuration
+and modified VICE PETdisk MAX beta 2. Use a different private cache
+directory for each CGI. The write path uses sequential OPEN, PRINT#
+and CLOSE with a receipt PRG. General BASIC SAVE is unsupported.
 
 =head1 SEE ALSO
 
@@ -185,7 +189,10 @@ to preserve lengths vary by provider.
 =head1 SANTA GOOD LIST
 
 The optional Santa example requires DBI and DBD::SQLite in addition to
-the base dependencies. Use the shared-host Perl installer or cpanm.
+the base dependencies. PET read-only connections require
+C<DBD::SQLite::Constants::SQLITE_OPEN_READONLY>. Writable Santa and
+guestbook forms need a readable F</dev/urandom> on the CGI host to
+generate submission tokens. Use the shared-host Perl installer or cpanm.
 Create the database in a private directory writable by the CGI account,
 outside the document root. Set PETSGI_SANTA_DB to its path. Initialize and
 seed it using the command in F<docs/SANTA.md>. This is a public demo with
