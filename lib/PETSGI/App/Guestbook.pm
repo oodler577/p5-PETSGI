@@ -1,7 +1,6 @@
 package PETSGI::App::Guestbook;
 use strict;
 use warnings;
-use DBI;
 use Digest::SHA qw(sha256_hex);
 use PETSGI::Form qw(form field submit cancel);
 use constant PER_PAGE => 8;
@@ -9,6 +8,7 @@ use constant MAX_ENTRIES => 250;
 
 sub new {
     my ($class,%o)=@_;
+    require DBI;
     my $db=DBI->connect('dbi:SQLite:dbname='.$o{db},'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
     $db->sqlite_busy_timeout(5000);
     return bless {db=>$db},$class;

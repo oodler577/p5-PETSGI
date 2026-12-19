@@ -1,6 +1,9 @@
 use strict;
 use warnings;
 use Test::More;
+use File::Temp qw(tempdir);
+use File::Spec;
+use Config;
 use PETSGI::BrowserInfo qw(browser_request);
 my %normal=(REQUEST_METHOD=>'GET',HTTP_ACCEPT=>'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8');
 ok browser_request(\%normal),'browser navigation';
@@ -54,5 +57,26 @@ for my $delta (
     like $html,qr{cgi-bin/web/guestbook\.cgi},'guestbook live browser view';
     like $html,qr{cgi-bin/x16/serialcard/guestbook\.cgi},'X16 alternate client';
     unlike $html,qr{PETSGI-SANTA-WRITE\.bat},'dedicated Guestbook setup';
+}
+# The HTML setup page must not need SQLite (or a configured database).
+{
+    my $blocked=tempdir(CLEANUP=>1);
+    open my $f,'>',File::Spec->catfile($blocked,'DBI.pm') or die $!;
+    print {$f} "die 'DBI intentionally unavailable';\n";close $f or die $!;
+    local $ENV{PERL5LIB}=join($Config{path_sep},$blocked,grep {defined && length} $ENV{PERL5LIB});
+    for my $path (qw(
+        cgi-bin/pet40/petdisk-max/santa.cgi
+        cgi-bin/pet40/petdisk-max/santa-write.cgi
+        cgi-bin/pet40/petdisk-max/guestbook.cgi
+        cgi-bin/x16/serialcard/santa.cgi
+        cgi-bin/x16/serialcard/guestbook.cgi
+    )) {
+        local %ENV=(%ENV,%normal,HTTP_HOST=>'89.40.31.51',SCRIPT_NAME=>"/$path");
+        delete @ENV{qw(QUERY_STRING HTTP_X_PETSGI_LOADER PATH_INFO)};
+        open my $fh,'-|',$^X,$path or die $!;
+        my $html=do {local $/; <$fh>};
+        ok close($fh), "$path HTML works without DBI";
+        like $html,qr{Content-Type: text/html}i,"$path serves setup HTML without DBI";
+    }
 }
 done_testing;

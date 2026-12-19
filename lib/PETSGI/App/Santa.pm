@@ -1,7 +1,6 @@
 package PETSGI::App::Santa;
 use strict;
 use warnings;
-use DBI;
 use Digest::SHA qw(sha256_hex);
 use PETSGI::Form qw(form field submit cancel);
 use PETSGI::Widget qw(progress);
@@ -9,6 +8,7 @@ use constant PER_PAGE => 12;
 use constant MAX_CHILDREN => 250;
 sub new {
     my ($class,%o)=@_;
+    require DBI;
     my %flags;
     if ($o{read_only}) {
         require DBD::SQLite::Constants;
