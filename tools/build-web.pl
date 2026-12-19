@@ -63,7 +63,7 @@ for my $p (@{$data->{platforms}}) {
 }
 $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><div class="grid">
 <article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16 or write-enabled PET client.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a></div></article>
-<article class="card"><h3>Christmas Guestbook</h3><p>Read messages from the community. Sign from the X16 or PET.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a class="button secondary" href="cgi-bin/x16/serialcard/guestbook.cgi">Sign Guest Book on X16</a><a class="button secondary" href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign Guest Book on PET</a></div></article>
+<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16 or write-enabled PET client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a></div></article>
 </div></section><section><h2>All applications by platform</h2>};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};

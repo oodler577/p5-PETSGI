@@ -22,8 +22,8 @@ for my $file (qw(dist.ini cpanfile MANIFEST.SKIP AGENTS.md docs/ARCHITECTURE.md 
     ok -f $file,"$file included";
 }
 like slurp("$out/index.html"),qr{cgi-bin/web/santa\.cgi},"Santa live view";
-like slurp("$out/index.html"),qr{cgi-bin/x16/serialcard/guestbook\.cgi[^>]*>Sign Guest Book},"sign links to native instructions";
-like slurp("$out/index.html"),qr{cgi-bin/pet40/petdisk-max/guestbook\.cgi[^>]*>Sign Guest Book on PET},'PET sign links to instructions';
+like slurp("$out/index.html"),qr{<a href="cgi-bin/x16/serialcard/guestbook\.cgi">Sign on X16</a>},"sign links to native instructions";
+like slurp("$out/index.html"),qr{<a href="cgi-bin/pet40/petdisk-max/guestbook\.cgi">Sign on PET</a>},'PET sign links to instructions';
 my $cfg=slurp("$out/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG");
 like $cfg,qr{^8,[^\n]+/guestbook\.cgi$}m,'Guestbook substitutes unit 8';
 like $cfg,qr{^9,[^\n]+/santa-write\.cgi$}m,'Guestbook preserves writable Santa';
