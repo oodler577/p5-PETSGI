@@ -26,6 +26,7 @@ use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
 use PETSGI::BrowserInfo qw(browser_info);
 exit if browser_info(
+    view => 'santa',
     title => 'Santa\'s Good List',
     description => 'A Christmas-themed SQLite application for fictional child records, toys and two-list checks.',
     platform => 'x16',

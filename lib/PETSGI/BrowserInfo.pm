@@ -40,12 +40,33 @@ sub browser_info {
     my $path=$ENV{SCRIPT_NAME}//'';
     $path='' unless $path =~ m{\A/[A-Za-z0-9_./-]+\z};
     my $url=_escape("http://$host$path");
+    my $base=$path;
+    $base =~ s{/cgi-bin/.*\z}{};
+    $base='' unless $base =~ m{\A(?:/[A-Za-z0-9_-]+)*\z};
+    $base=_escape($base);
+    my $guide=$info{platform} eq 'x16' ? 'x16/serialcard'
+        : $info{platform} eq 'pet40' ? 'pet40/petdisk-max' : 'x16/meatloaf';
+    my $view='';
+    if (($info{view}//'') eq 'santa') {
+        $view=qq{<p><a class="button" href="$base/cgi-bin/web/santa.cgi">View Santa's List</a></p>};
+    } elsif (($info{view}//'') eq 'guestbook') {
+        $view=qq{<p><a class="button" href="$base/cgi-bin/web/guestbook.cgi">View Guest Book</a></p>};
+    }
     my ($instructions,$platform);
     if ($info{platform} eq 'pet40') {
         my $unit=$info{device};
         my $start=_escape($info{program});
         $platform='Commodore PET 4032 / PETdisk MAX';
-        if ($info{writable}) {
+        if ($info{file_service}) {
+            $instructions=qq{
+<p>This public disk is read-only. <a href="https://github.com/bitfixer/petdisk-max/blob/main/www/petdisk.php">Original Bitfixer PHP service</a>.</p>
+<p>Set this mapping in PETDISK.CFG:</p><pre>$unit,@{[_escape($host.$path)]}</pre>
+<pre>LOAD"\$",$unit
+LIST
+LOAD"$start",$unit
+RUN</pre>
+<p><a href="$url?file=$start.PRG">Download the generated example PRG</a>. For a private disk, configure PETSGI_PETDISK_ROOT and explicitly enable writes on your own server. See the platform guide.</p>};
+        } elsif ($info{writable}) {
             $instructions=qq{
 <p><a class="button" href="https://github.com/oodler577/vice-petdisk-max/releases/download/petdisk-max-0.1.0-beta.2/VICE-PETdisk-MAX-win64.zip">Download VICE PETdisk MAX write beta for Windows</a></p>
 <ol><li>Extract the ZIP in a writable folder.</li><li>Start <code>PETSGI-SANTA-WRITE.bat</code>. It uses <code>PETDISK-WRITE.CFG</code> and maps device 9 to this CGI (write-enabled), device 10 to Conference Disk, and device 11 to Christmas Pilot.</li><li>At the PET READY prompt type:</li></ol>
@@ -66,8 +87,10 @@ RUN</pre>
         my $client=_escape($info{client});
         my $download=_escape($info{download});
         $platform='Commander X16 / serialcard';
+        my $prg=$download;
+        $prg =~ s{[^/]+\z}{$client};
         $instructions=qq{
-<p><a class="button" href="$download">Download the $client client bundle</a></p>
+<p><a class="button" href="$download">Download the $client client bundle</a> &middot; <a href="$prg" download>PRG</a> &middot; <a href="$base/downloads/x16net.bin" download>x16net.bin</a></p>
 <ol><li>Use <a href="https://github.com/retrodores/x16-for-all-time/releases">X16 For All Time</a> with the R49 serial/network overlay (<code>-serialcard</code>), 8 MHz 65C02, and 2 MB banked RAM.</li>
 <li>Extract the client ZIP to a fresh writable folder. Keep <code>$client</code> and <code>x16net.bin</code> together.</li>
 <li>Run the PRG. Press Return to connect to its displayed URL. If necessary press U to set this HTTP URL:</li></ol>
@@ -92,7 +115,10 @@ pre,code{font-family:ui-monospace,Consolas,monospace}pre{padding:14px;background
 .platform{color:var(--green);font-family:monospace}footer{margin-top:32px;border-top:1px solid #45614b;padding-top:16px;color:var(--muted)}
 </style></head><body><main><header><div class="platform">PETSGI &middot; $platform</div><h1>$title</h1><p>$description</p></header>
 <p>This Perl CGI generates native Commodore programs rather than a browser application. Open it from the appropriate Commodore emulator or network disk instead.</p>
+$view
 <h2>How to run it</h2>$instructions
+<p>Direct CGI URL</p><pre>$url</pre>
+<p><a href="$base/$guide/index.html">Platform connection guide</a> &middot; <a href="$base/index.html">All applications</a></p>
 <footer><strong>Learn about PETSGI</strong><p><a href="https://metacpan.org/dist/PETSGI">PETSGI on CPAN</a> &middot; <a href="https://github.com/oodler577/p5-PETSGI">Source on GitHub</a> &middot; <a href="https://github.com/oodler577/p5-PETSGI/wiki">Documentation and examples</a></p></footer>
 </main></body></html>};
     CGI::Tiny::cgi {

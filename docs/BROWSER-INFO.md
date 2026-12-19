@@ -43,3 +43,11 @@ The browser helper and both PET Santa entry points are included in
 PETSGI 0.002. See [PET setup](PET-APPS.md) for read-only and writable
 configurations and [MetaCPAN](https://metacpan.org/dist/PETSGI) for
 published releases.
+
+## Application directory and live data
+
+The [demo homepage](http://89.40.31.51/) groups the native CGI links by
+platform and interface. The native Santa and guestbook information pages
+link to separately implemented, read-only HTML database views; their
+edit/sign links point back to the native connection information.
+See [WEB-PORTAL.md](WEB-PORTAL.md).

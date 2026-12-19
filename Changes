@@ -1,6 +1,12 @@
 Revision history for PETSGI
 
 0.002  2026-12-18
+    - Add a generated application directory, per-interface connection guides,
+      full CFG examples and read-only HTML Santa and Guestbook views.
+    - Add an independent PETdisk MAX PHP-protocol file service with private
+      opt-in PUT, upstream comparison and dedicated unit 8 sample disk.
+    - Include the portal, templates, release ingredients and agent handoff
+      in the CPAN source kit; preserve the legacy flat CGI URLs.
     - Include the writable PET Santa CGI in the distribution and check the
       complete set of CGI entry points in the packaged test suite.
     - Test the offline PET quick start and preserve local Perl libraries

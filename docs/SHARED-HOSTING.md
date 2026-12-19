@@ -107,3 +107,14 @@ Common causes of an HTTP 500 response are:
 
 Check the cPanel Errors page or the account's Apache error log. Run the script
 from the shell with a minimal CGI environment when possible.
+
+## Deploying the complete application directory
+
+See [WEB-PORTAL.md](WEB-PORTAL.md) for the generated static directory,
+per-platform guides and database views, and [PETDISK-FILE-SERVICE.md](PETDISK-FILE-SERVICE.md)
+for the dedicated read-only file server and upstream comparison. Keep SQLite,
+caches and the PETdisk file root outside publicly served directories.
+The public browser views need the optional DBI/DBD::SQLite modules, but
+the base install does not. A reusable shared-hosting deployment utility
+is planned after 0.002; the current steps are manual. See the
+[release handoff](RELEASE-HANDOFF.md) for the implementation scope.

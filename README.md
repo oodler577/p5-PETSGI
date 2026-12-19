@@ -25,6 +25,15 @@ Deployment manuals for the DSL, recipes and hosting instructions.
 The CGI scripts, supporting data and client sources are in the source
 archive. Installing the modules does not deploy those files to a server.
 
+## Live application directory
+
+Visit [the demo server](http://89.40.31.51/) for all available CGI URLs,
+per-interface instructions, ZIP and PRG downloads, and read-only browser
+views of Santa and the guestbook. Signing or editing is done on native clients.
+See [portal sources and deployment](docs/WEB-PORTAL.md), the
+[PETdisk MAX file service](docs/PETDISK-FILE-SERVICE.md) and the
+[release handoff](docs/RELEASE-HANDOFF.md).
+
 ## Post-conference examples
 
 - [PET 4032](docs/PET-APPS.md) includes the pilot, read-only Santa and

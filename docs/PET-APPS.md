@@ -134,3 +134,12 @@ keyword. The cursor renderer, pilot input and player use it. No new
 emulator build is required. Audio was recorded in Linux VICE and its
 note fundamentals matched the intended C4, D4, E4, F4 and G4. Native
 PET audio is deliberately monophonic, not X16 PSG audio.
+
+## Full demo configuration and upstream file service
+
+The [PET / PETdisk MAX guide](http://89.40.31.51/pet40/petdisk-max/) has
+downloadable complete CFG examples for read-only and writable Santa,
+with Wi-Fi placeholders for physical hardware (ignored by the modified VICE).
+Unit 8 now hosts an independent file service. See
+[PETDISK-FILE-SERVICE.md](PETDISK-FILE-SERVICE.md) for commands and comparison
+with the original PHP. The existing unit 9–11 mappings are unchanged.

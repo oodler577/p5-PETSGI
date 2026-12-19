@@ -126,3 +126,12 @@ For a human-readable browser entry point, see docs/BROWSER-INFO.md.
 Use explicit browser Accept negotiation; never replace native PRG/data
 responses or treat GET/STAT as writes. For stateless PET BASIC 4.0
 program chaining, see the PET40 prepare_chained helper in docs/PET-APPS.md.
+
+## Post-conference release
+
+Use [docs/RELEASE-HANDOFF.md](docs/RELEASE-HANDOFF.md) for the release
+boundary, packaging and deployment checklist. Keep the portal inventory
+in web/applications.json in sync with tested CGI profiles; regenerate
+rather than hand-edit HTML. Do not mutate existing live SQLite data in
+tests. Preserve the read-only public file service. Future shared-hosting
+automation is a separate deliverable.

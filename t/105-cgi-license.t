@@ -5,8 +5,10 @@ use Test::More;
 my @cgi;
 find(sub {push @cgi,$File::Find::name if /\.cgi\z/ && -f $_},qw(cgi-bin examples));
 my @expected = (
-    (map { "cgi-bin/pet40/petdisk-max/$_.cgi" } qw(conference pilot santa santa-write)),
+    (map { "cgi-bin/pet40/petdisk-max/$_.cgi" } qw(conference pilot santa santa-write petdisk)),
     'cgi-bin/x16/meatloaf/conference.cgi',
+    (map { "cgi-bin/$_.cgi" } qw(hello hello-world catalog x16files)),
+    (map { "cgi-bin/web/$_.cgi" } qw(santa guestbook)),
     (map { "cgi-bin/x16/serialcard/$_.cgi" }
         qw(catalog christmas conference guestbook hello-world pod readings santa talk wikipedia x16files)),
     (map { "examples/$_.cgi" } qw(meatloaf pcc-demo-c64 pcc-demo-pet petdisk-max)),

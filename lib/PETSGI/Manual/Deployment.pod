@@ -36,6 +36,23 @@ with C<chmod 755>. Keep application data outside the public
 document root. The CGI user needs read access to the application
 and write access to any cache directory the application uses.
 
+=head1 APPLICATION DIRECTORY
+
+The source distribution includes F<web/applications.json>, the HTML
+templates and static output, and F<tools/build-web.pl> to regenerate
+the portal for a different origin. The live reference is
+L<http://89.40.31.51/>. Deploy static files into the document root
+without deleting existing downloads. Deploy the CGI and Perl libraries
+with their source-relative layout.
+
+F<cgi-bin/web/santa.cgi> and F<cgi-bin/web/guestbook.cgi> show private
+demo SQLite databases read-only in the browser. Their native application
+links provide connection and download instructions. Do not use demo
+databases for sensitive personal data. F<cgi-bin/pet40/petdisk-max/petdisk.cgi>
+implements a dedicated file service, read-only by default, with an
+explicitly configured private PUT option. See the source docs
+F<WEB-PORTAL.md>, F<PETDISK-FILE-SERVICE.md> and F<SHARED-HOSTING.md>.
+
 =head1 PERL MODULES
 
 =over 4

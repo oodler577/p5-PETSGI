@@ -26,6 +26,7 @@ use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
 use PETSGI::BrowserInfo qw(browser_info);
 exit if browser_info(
+    view => 'guestbook',
     title => 'Christmas Guestbook',
     description => 'A Christmas-themed guestbook powered by Perl and SQLite.',
     platform => 'x16',
