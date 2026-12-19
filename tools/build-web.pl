@@ -63,7 +63,7 @@ for my $p (@{$data->{platforms}}) {
 }
 $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><div class="grid">
 <article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16 or write-enabled PET client.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a></div></article>
-<article class="card"><h3>Christmas Guestbook</h3><p>Read messages from the community. Sign from your Commodore client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a class="button secondary" href="cgi-bin/x16/serialcard/guestbook.cgi">Sign Guest Book</a></div></article>
+<article class="card"><h3>Christmas Guestbook</h3><p>Read messages from the community. Sign from the X16 or PET.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a class="button secondary" href="cgi-bin/x16/serialcard/guestbook.cgi">Sign Guest Book on X16</a><a class="button secondary" href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign Guest Book on PET</a></div></article>
 </div></section><section><h2>All applications by platform</h2>};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -85,6 +85,11 @@ for my $p (@{$data->{platforms}}) {
         my $cfg="8,$host/cgi-bin/pet40/petdisk-max/petdisk.cgi\n9,$host/cgi-bin/pet40/petdisk-max/santa.cgi\n10,$host/cgi-bin/pet40/petdisk-max/conference.cgi\n11,$host/cgi-bin/pet40/petdisk-max/pilot.cgi\nssid,Your2.4GHzNetwork\npassword,YourWifiPassword\n";
         (my $write=$cfg)=~s{/santa\.cgi}{/santa-write.cgi};
         write_text("$p->{id}/PETDISK.CFG.example",$cfg);write_text("$p->{id}/PETDISK-WRITE.CFG.example",$write);
+        (my $guestbook=$write)=~s{/petdisk\.cgi}{/guestbook.cgi};
+        write_text("$p->{id}/PETDISK-GUESTBOOK.CFG",$guestbook);
+        write_text("$p->{id}/PETSGI-GUESTBOOK.bat",join("\r\n",
+          '@echo off','cd /d "%~dp0"',
+          'start "" xpet.exe -default -model 4032 -directory "." -logfile PETSGI-GUESTBOOK.log -petdiskmaxcfg PETDISK-GUESTBOOK.CFG -petdiskmaxwrite8 -petdiskmaxwrite9',''));
         $body.=q{<h2>Hardware and emulator</h2><p>Connect PETdisk MAX to a Commodore PET with IEEE-488. Follow <a href="https://github.com/bitfixer/petdisk-max">Bitfixer's original hardware, power and microSD setup</a>. Use a 40-column BASIC 4.0 PET for these generated demos. The modified VICE PET 4032 emulator integrates the device firmware.</p>
 <div class="actions"><a class="button" href="https://github.com/oodler577/vice-petdisk-max/releases/download/petdisk-max-0.1.0-beta.2/VICE-PETdisk-MAX-win64.zip">Download VICE beta 2 (Windows)</a><a href="https://github.com/oodler577/vice-petdisk-max/wiki">VICE PETdisk MAX instructions</a></div>
 <h2>Configure your network disks</h2><p>Save the following as PETDISK.CFG in the firmware's configuration location. Replace the Wi-Fi placeholders on real hardware. VICE ignores those entries. Network lines omit the http:// prefix. Keep your actual credentials private. VICE supports network units 8–11. The sample uses unit 8 for the file service; on physical hardware replace that line with 8,SD0 to use the local SD card instead.</p>}.
@@ -104,6 +109,13 @@ LOAD"$",8
 LIST
 LOAD"HELLO",8
 RUN</pre><p class="notice">VICE beta 2 supports the opt-in OPEN/PRINT#/CLOSE sequential form transaction. General BASIC SAVE and physical write interoperability are not certified by this demo.</p>
+<h2>Sign the Christmas Guestbook on PET</h2>
+<p>Read and sign the same guestbook as the X16. Since VICE supports units 8–11, the Guestbook configuration replaces the read-only file service on unit 8 and retains Santa (write-enabled), conference and pilot on 9–11. Use the beta 2 emulator downloaded above. Save both files into its extracted directory, then run PETSGI-GUESTBOOK.bat.</p>
+<div class="actions"><a class="button" href="../../downloads/PETSGI-PET-GUESTBOOK.zip">PET setup ZIP</a><a href="PETSGI-GUESTBOOK.bat" download>Guestbook Windows launcher</a><a href="PETDISK-GUESTBOOK.CFG" download>Guestbook CFG</a><a href="../../cgi-bin/pet40/petdisk-max/guestbook.cgi">Guestbook connection guide</a><a href="../../cgi-bin/web/guestbook.cgi">View Guest Book</a></div>
+<pre>LOAD"GUESTBOOK",8
+RUN</pre>
+<p>Up/down and Return read a greeting; A signs, N/P page, R reloads, Q quits. Enter a nickname and one or two greeting lines, then Y to sign. DEL erases and left-arrow cancels. The screen confirms a server receipt. Keep your real Wi-Fi credentials private on physical hardware.</p>
+<figure><img class="shot" src="../../assets/pet-guestbook.png" alt="PET 4032 guestbook receipt confirming a greeting was saved" width="640" height="400"><figcaption>Verified firmware-backed VICE signing with a disposable demo database.</figcaption></figure>
 <h2>Use Perl in place of petdisk.php</h2><p>The <a href="https://github.com/bitfixer/petdisk-max/blob/main/www/petdisk.php">original PHP service</a> by Bitfixer serves network files. PETSGI includes a Perl CGI work-alike for PRG, SEQ and D64 access, directory and size queries, ranged reads, TIME and writes. The public unit 8 is read-only. For your own installation point PETSGI_PETDISK_ROOT at a dedicated private file directory; explicit private write configuration is documented in the project wiki. The PHP and Perl implementations have different security checks and error handling.</p>};
     } else {
         $body.=q{<h2>Experimental access</h2><p>Use a Meatloaf-compatible IEC network device. See the <a href="https://github.com/oodler577/p5-PETSGI/wiki/Platforms-and-Access">project access-method notes</a>. The Perl service supports directory and file requests. This page intentionally lists only the existing conference endpoint. No working emulator setup or physical interoperability is claimed.</p>};

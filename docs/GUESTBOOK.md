@@ -60,3 +60,11 @@ loader are specific to serialcard, and other targets are not tested.
 
 Build: make -C client/x16 guestbook. The profile in configure-loader.pl
 sets the welcome text, palette and default URL. Package the paired driver.
+
+## Commodore PET 4032
+
+The [PET Guestbook](PET-GUESTBOOK.md) shares the X16 database, validation,
+capacity and nonce rules. Use the [PET connection guide](http://89.40.31.51/cgi-bin/pet40/petdisk-max/guestbook.cgi)
+and the dedicated Guestbook CFG and launcher to sign through unit 8.
+The [browser guestbook](http://89.40.31.51/cgi-bin/web/guestbook.cgi) offers
+both PET and X16 native connection links; it does not accept HTML writes.

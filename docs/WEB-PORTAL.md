@@ -18,3 +18,10 @@ To regenerate and stage the static files:
     perl tools/build-web.pl --origin http://your-host.example --output /tmp/petsgi-public
 
 Use a root-level web deployment with /cgi-bin and /downloads, or adapt the paths for your host. The static site's CSS, image and template are included. Keep the CGI and matching libraries at the same relative layout as the source. Existing ZIP and PRG bundles must be placed in the web document root's downloads directory separately; the Perl distribution contains client build sources, not all externally distributed emulator binaries or demo archives. Copy the staged files into the document root without deleting the downloads directory. BrowserInfo derives the CGI's base URL from the actual request. See [Shared hosting](SHARED-HOSTING.md).
+
+The homepage and read-only guestbook now link to both native signing clients.
+The PET guide additionally provides a Guestbook CFG and Windows launcher,
+the generated PRG and a separate downloadable setup ZIP. See
+[PET-GUESTBOOK.md](PET-GUESTBOOK.md) and the client README for its packaging.
+The existing generic unit 8 file service is still available using the
+original configuration.

@@ -42,6 +42,7 @@ like $html,qr/WILL/,'later page';
 like $h,qr/Status: 200/,'Guestbook status';
 like $html,qr/&lt;B&gt;/,'escaped alias';like $html,qr/&lt;&amp;&quot;/,'escaped message';unlike $html,qr/<B>/,'no raw alias';
 like $html,qr{href="../x16/serialcard/guestbook.cgi">Sign Guest Book},'sign goes to native connection instructions';
+like $html,qr{href="../pet40/petdisk-max/guestbook.cgi">Sign Guest Book on PET},'PET sign goes to native instructions';
 ($h,$html)=request('guestbook','HEAD','',$g);
 like $h,qr/Status: 200/,'HEAD status';is $html,'','HEAD has no body';
 ($h)=request('guestbook','POST','',$g);like $h,qr/Status: 405/,'no browser signing';

@@ -18,3 +18,9 @@ The release stabilizes the demonstrated X16 serialcard and PET 4032 PETdisk MAX 
 ## Next release
 
 Implement a shared-hosting deployment tool, with a dry-run plan, configurable home/document/CGI roots, Perl interpreter detection, dependency checks, safe non-overwrite defaults for data, generated per-host guides, and smoke checks. Add future machine/interface catalog entries only after repeatable native tests. Keep physical PETdisk MAX writes marked unverified. The CPAN maintainer chooses when to upload this release.
+
+The additional PET Guestbook uses the shared X16 model, a native input editor,
+sequential firmware PUT and a receipt PRG. Include its client sources,
+CFG, launcher, live navigation and optional emulator proof. Its setup ZIP
+is a separately deployed convenience bundle. The 0.002 candidate remains
+unpublished pending the maintainer's CPAN upload.

@@ -43,4 +43,16 @@ for my $delta (
     like $out,qr{LOAD"SANTA",9},'write BASIC commands';
     unlike $out,qr{PETSGI-FIRMWARE\.bat},'no read-only startup instructions';
 }
+{
+    local %ENV=(%ENV,%normal,HTTP_HOST=>'89.40.31.51',SCRIPT_NAME=>'/cgi-bin/pet40/petdisk-max/guestbook.cgi');
+    delete @ENV{qw(QUERY_STRING HTTP_X_PETSGI_LOADER PATH_INFO)};
+    open my $fh,'-|',$^X,'cgi-bin/pet40/petdisk-max/guestbook.cgi' or die $!;
+    my $html=do {local $/; <$fh>};close $fh;
+    like $html,qr{PETSGI-GUESTBOOK\.bat},'PET Guestbook launcher';
+    like $html,qr{PETDISK-GUESTBOOK\.CFG},'PET Guestbook config';
+    like $html,qr{LOAD"GUESTBOOK",8},'guestbook BASIC instructions';
+    like $html,qr{cgi-bin/web/guestbook\.cgi},'guestbook live browser view';
+    like $html,qr{cgi-bin/x16/serialcard/guestbook\.cgi},'X16 alternate client';
+    unlike $html,qr{PETSGI-SANTA-WRITE\.bat},'dedicated Guestbook setup';
+}
 done_testing;

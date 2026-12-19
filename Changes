@@ -1,6 +1,9 @@
 Revision history for PETSGI
 
 0.002  2026-12-18
+    - Add a native PET 4032 Christmas Guestbook using shared SQLite,
+      bounded PETSCII input, idempotent sequential PUT and saved receipts.
+      Include a guestbook launcher, full CFG and cross-platform browser links.
     - Add a generated application directory, per-interface connection guides,
       full CFG examples and read-only HTML Santa and Guestbook views.
     - Add an independent PETdisk MAX PHP-protocol file service with private

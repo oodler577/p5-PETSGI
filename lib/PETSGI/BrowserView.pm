@@ -65,8 +65,8 @@ sub _guestbook {
     my $list=$db->selectall_arrayref(
         'SELECT alias,message1,message2,created FROM entry ORDER BY id DESC LIMIT 24 OFFSET ?',
         {Slice=>{}},24*($page-1));
-    my $html=qq{<p class="lede">Greetings from the 8-bit world. Read entries here and sign using the native Commodore application.</p><div class="actions"><a class="button" href="../x16/serialcard/guestbook.cgi">Sign Guest Book</a><a href="../../downloads/PETSGI-GUESTBOOK.zip">ZIP</a><a href="../../downloads/PETSGI-GUESTBOOK.PRG">PRG</a></div><p class="muted">$count greetings &middot; newest first</p>};
-    $html.='<p>No greetings yet. Connect from the X16 to write the first one.</p>' unless @$list;
+    my $html=qq{<p class="lede">Greetings from the 8-bit world. Read entries here and sign from a Commander X16 or Commodore PET.</p><div class="actions"><a class="button" href="../x16/serialcard/guestbook.cgi">Sign Guest Book on X16</a><a class="button secondary" href="../pet40/petdisk-max/guestbook.cgi">Sign Guest Book on PET</a><a href="../../downloads/PETSGI-GUESTBOOK.zip">X16 ZIP</a><a href="../../downloads/PETSGI-GUESTBOOK.PRG" download>X16 PRG</a><a href="../../downloads/PETSGI-PET-GUESTBOOK.zip">PET setup ZIP</a></div><p class="muted">$count greetings &middot; newest first</p>};
+    $html.='<p>No greetings yet. Connect from the X16 or PET to write the first one.</p>' unless @$list;
     for my $r (@$list) {
         $html.='<article class="entry"><h3>'.escape_html($r->{alias}).'</h3><p>'.escape_html(join("\n",grep {defined && length} @$r{qw(message1 message2)})).'</p><small>'.escape_html($r->{created}).' UTC</small></article>';
     }

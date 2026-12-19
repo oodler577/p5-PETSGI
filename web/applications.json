@@ -180,6 +180,16 @@
       "program": "HELLO"
     },
     {
+      "platform": "pet40/petdisk-max",
+      "id": "guestbook",
+      "title": "Christmas Guestbook",
+      "description": "Browse and sign the shared X16/PET ledger using native sequential writes. Guestbook CFG replaces the file service on unit 8.",
+      "cgi": "pet40/petdisk-max/guestbook.cgi",
+      "view": "guestbook",
+      "unit": 8,
+      "program": "GUESTBOOK"
+    },
+    {
       "platform": "x16/meatloaf",
       "id": "conference",
       "title": "Conference Disk",

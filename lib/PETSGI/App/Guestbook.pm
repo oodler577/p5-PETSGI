@@ -30,6 +30,14 @@ sub nonce {
 sub entry {
     $_[0]{db}->selectrow_hashref('SELECT * FROM entry WHERE id=?',undef,$_[1]);
 }
+# A filename-safe 48-bit prefix identifies a successful PET write receipt.
+# Reject ambiguous matches rather than selecting an arbitrary entry.
+sub receipt_entry {
+    my ($s,$prefix)=@_;
+    return unless defined $prefix && $prefix =~ /\A[a-f0-9]{12}\z/;
+    my $ids=$s->{db}->selectcol_arrayref('SELECT id FROM entry WHERE substr(nonce,1,12)=? LIMIT 2',undef,$prefix);
+    return @$ids==1 ? $ids->[0] : undef;
+}
 sub listing {
     my ($s,$page)=@_; my $db=$s->{db};
     my ($total)=$db->selectrow_array('SELECT COUNT(*) FROM entry');
@@ -37,6 +45,7 @@ sub listing {
     $page=1 if $page<1; $page=$pages if $page>$pages;
     my $rows=$db->selectall_arrayref('SELECT * FROM entry ORDER BY id DESC LIMIT ? OFFSET ?',{Slice=>{}},PER_PAGE,($page-1)*PER_PAGE);
     return {kind=>'list',title=>'CHRISTMAS GUESTBOOK',subtitle=>'GREETINGS FROM THE 8-BIT WORLD',
+        records=>$rows,page=>$page,pages=>$pages,total=>$total,
         rows=>[map {{label=>sprintf('%-10s  %-24s  %-24s',substr($_->{created},0,10),$_->{alias},$_->{message1}),to=>join('_','entry',$_->{id},$page)}} @$rows],
         message=>sprintf('%d GREETINGS    PAGE %d/%d    NEWEST FIRST',$total,$page,$pages),
         actions=>{A=>"sign_$page",R=>"list_$page",($page>1?(P=>'list_'.($page-1)):()),($page<$pages?(N=>'list_'.($page+1)):())},

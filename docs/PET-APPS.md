@@ -143,3 +143,11 @@ with Wi-Fi placeholders for physical hardware (ignored by the modified VICE).
 Unit 8 now hosts an independent file service. See
 [PETDISK-FILE-SERVICE.md](PETDISK-FILE-SERVICE.md) for commands and comparison
 with the original PHP. The existing unit 9–11 mappings are unchanged.
+
+## Native Guestbook
+
+Choose the [Guestbook setup](http://89.40.31.51/cgi-bin/pet40/petdisk-max/guestbook.cgi)
+to sign and read the same public greetings as the X16 client. The dedicated
+CFG maps Guestbook to unit 8 instead of the generic file service, with
+writable Santa retained on unit 9. See [PET-GUESTBOOK.md](PET-GUESTBOOK.md).
+The original configurations remain available.
