@@ -24,6 +24,8 @@ a web server, emulator or SQLite. See the installed Keywords, Cookbook and
 Deployment manuals for the DSL, recipes and hosting instructions.
 The CGI scripts, supporting data and client sources are in the source
 archive. Installing the modules does not deploy those files to a server.
+For experimental IEC/HTTP development, see the
+[Meatloaf CGI manual](lib/PETSGI/Manual/Meatloaf.pod).
 
 ## Live application directory
 

@@ -123,6 +123,10 @@ The page, navigation and reader keyword reference.
 
 Recipes for executable BASIC pages, menus and readers.
 
+=item L<PETSGI::Manual::Meatloaf>
+
+Experimental Meatloaf wire protocol, CGI development, fixtures and forms.
+
 =item L<PETSGI::Manual::Deployment>
 
 Module requirements and setup on shared hosting and Apache.

@@ -6,7 +6,7 @@ my @cgi;
 find(sub {push @cgi,$File::Find::name if /\.cgi\z/ && -f $_},qw(cgi-bin examples));
 my @expected = (
     (map { "cgi-bin/pet40/petdisk-max/$_.cgi" } qw(conference pilot santa santa-write petdisk guestbook)),
-    'cgi-bin/x16/meatloaf/conference.cgi',
+    (map { "cgi-bin/x16/meatloaf/$_.cgi" } qw(conference echo)),
     (map { "cgi-bin/$_.cgi" } qw(hello hello-world catalog x16files)),
     (map { "cgi-bin/web/$_.cgi" } qw(santa guestbook)),
     (map { "cgi-bin/x16/serialcard/$_.cgi" }

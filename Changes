@@ -1,5 +1,12 @@
 Revision history for PETSGI
 
+Unreleased (Meatloaf integration)
+    - On the Meatloaf integration branch, restrict explicit query operations
+      to appropriate HTTP methods, reject ambiguous/truncated requests, and
+      return 405 for read-only Meatloaf file writes.
+    - Add a bounded, non-persistent HTTP echo CGI, protocol fixtures and
+      a Meatloaf CGI development manual covering file and form transports.
+
 0.002  2026-12-18
     - Load optional DBI only when opening the database, so native CGI
       setup pages work without SQLite; guard all optional database tests.

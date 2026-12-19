@@ -23,3 +23,14 @@ The additional PET Guestbook uses the shared X16 model, a native input editor,
 sequential firmware PUT and a receipt PRG. Include its client sources,
 CFG, launcher, live navigation and optional emulator proof. Its complete Windows runtime ZIP is deployed separately from the CPAN archive. Use tools/make-pet-guestbook-zip.py with the pinned upstream release archive. The 0.002 candidate remains
 unpublished pending the maintainer's CPAN upload.
+
+## X16 Meatloaf integration branch
+
+Phase 1/2 adds the pinned-firmware developer guide, bounded stateless echo
+CGI, and CGI/binding protocol fixtures. Do not promote to stable until the
+shared IEC bus and native Meatloaf client are verified. Santa and Guestbook
+will share the existing serialcard SQLite files and model classes.
+Use temporary copies for mutation tests. The upcoming IEC form transport
+must preserve case, nonce, revision and bounded program validation.
+The firmware-runtime experiment is separate from the native emulation
+release path. See the Meatloaf POD and the development checkpoint.
