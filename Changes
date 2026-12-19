@@ -6,6 +6,11 @@ Unreleased (Meatloaf integration)
       return 405 for read-only Meatloaf file writes.
     - Add a bounded, non-persistent HTTP echo CGI, protocol fixtures and
       a Meatloaf CGI development manual covering file and form transports.
+    - Add native X16 Meatloaf Santa and Guestbook CGI entry points sharing
+      the existing SQLite paths, validation, transactions and receipt nonces.
+    - Add R49 IEC form navigation with HTTP status, bounded binary PRG
+      validation, banked staging and a continuous KERNAL read helper; no SD
+      temporary file. Preserve serialcard ABI and test cross-transport reads.
 
 0.002  2026-12-18
     - Load optional DBI only when opening the database, so native CGI

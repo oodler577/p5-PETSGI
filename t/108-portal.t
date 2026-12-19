@@ -17,6 +17,11 @@ for my $page (@pages) {
 for my $app (@{$catalog->{apps}}) {
     ok -f "cgi-bin/$app->{cgi}", "$app->{cgi} packaged";
     like slurp("$out/index.html"),qr{\Q$app->{cgi}\E},"$app->{id} on home page";
+    if ($app->{bootstrap}) {
+        my $file="x16/meatloaf/$app->{bootstrap}";
+        is slurp("$out/$file"),slurp("web/public/$file"),"$file reproducible";
+        like slurp("$out/$file"),qr/\ALO[A]D"HTTP:\/\/[^"\n]+",10\nRUN\n\z/,"$file actual BASIC input lines";
+    }
 }
 for my $file (qw(dist.ini cpanfile MANIFEST.SKIP AGENTS.md docs/ARCHITECTURE.md docs/BINDINGS.md docs/SHARED-HOSTING.md docs/RELEASE-HANDOFF.md docs/PETDISK-FILE-SERVICE.md docs/WEB-PORTAL.md web/templates/page.html web/public/assets/petsgi.css web/public/assets/x16-santa.png web/public/pet40/petdisk-max/PETDISK.CFG.example web/public/pet40/petdisk-max/PETDISK-WRITE.CFG.example tools/make-petdisk-demo.pl tools/test-pet-guestbook-rom.py tools/make-pet-guestbook-zip.py client/pet40/petdisk-max/README.md client/pet40/petdisk-max/guestbook-bootstrap.pl docs/PET-GUESTBOOK.md web/public/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG web/public/pet40/petdisk-max/PETSGI-GUESTBOOK.bat web/public/assets/pet-guestbook.png)) {
     ok -f $file,"$file included";

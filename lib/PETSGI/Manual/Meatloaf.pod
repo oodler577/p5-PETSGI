@@ -7,11 +7,12 @@ PETSGI::Manual::Meatloaf - develop HTTP CGI applications for a Meatloaf IEC clie
 This guide assumes Perl CGI experience and familiarity with PETSGI's
 Application, Request, Response, Page and Form interfaces. It describes
 the experimental Commander X16 Meatloaf integration. The server examples
-and CGI fixtures are testable without a device. Execution of the current
-Meatloaf firmware with the X16 and the interactive IEC form loader still
-require integration testing. Serialcard form applications work through
-their existing loader; this guide does not imply those programs can
-already navigate through IEC.
+and CGI fixtures are testable without a device. The R49 native Meatloaf compatibility device and its IEC form transport
+were exercised with real guest BASIC programs at 8 MHz, including form
+submission to private SQLite database copies. Native file and HTTP writes
+were also exercised at 2 MHz. The official ESP32 firmware itself and
+physical X16 hardware have not yet been exercised with these applications.
+Serialcard applications continue to use their existing loader.
 
 The wire reference is official Meatloaf 1.4.985e6f45, S3 Pro build
 20261219.00 (source commit 985e6f4545fc98289f36b081fef7cc0890d374c8).
@@ -199,8 +200,8 @@ The first logical-file number can be any unused file number.
   30 PRINT#1,"H CONTENT-TYPE: APPLICATION/X-WWW-FORM-URLENCODED"
   40 PRINT#1,"B NAME=HOLLY&TOY1=TRAIN"
   50 PRINT#1,"S"
-  60 PRINT#1,"STATUS"
-  70 S$="":GET#1,A$:S$=S$+A$:IF ST=0 THEN 70
+  60 PRINT#1,"STATUS":S$=""
+  70 GET#1,A$:S$=S$+A$:IF ST=0 THEN 70
   80 PRINT S$
   90 PRINT#1,"R-B"
   100 GET#1,A$:IF A$<>"" THEN PRINT A$;
@@ -292,17 +293,77 @@ F<cgi-bin/x16/serialcard/guestbook.cgi> are useful worked examples:
 C<PETSGI::App::Santa> and C<PETSGI::App::Guestbook> each own get/mutate,
 input validation, SQLite transactions and duplicate receipts.
 C<PETSGI::Target::X16::Form> owns the field editor and presently
-calls the serialcard resident loader at SYS 8192. The new Meatloaf
-versions will adapt this transfer interface for IEC, with explicit
-HTTP POST and a validated next-page PRG. Do not use SYS 8192 on an
-X16 without the matching resident loader. Until that integration
-passes, the Meatloaf endpoints for Santa and Guestbook are planned,
-and their existing serialcard versions remain the working clients.
+calls the serialcard resident loader at SYS 8192. The Meatloaf entry points F<cgi-bin/x16/meatloaf/santa.cgi> and
+F<cgi-bin/x16/meatloaf/guestbook.cgi> use the same application classes,
+the same database environment variables (C<PETSGI_SANTA_DB> and
+C<PETSGI_GUESTBOOK_DB>), and the same schema as their serialcard counterparts.
+No mirroring, sync or separate SQLite file is required. The CGI adapter
+C<PETSGI::Adapter::X16FormCGI> opts into the Meatloaf route using
+C<meatloaf =E<gt> 1>; the existing serialcard loader version and forms
+headers remain mandatory on the serialcard route only.
 
-The proposed shared form ABI retains 254 encoded request bytes
-and the existing 4096-byte interactive PRG limit. A transport
-failure must preserve the entered form values and nonce. Test
-both directions across transports using one database per app.
+The Meatloaf BASIC renderer selects C<PETSGI::Target::X16::MeatloafForm>
+instead of C<Form::transfer>. Its full HTTP request uses GET for
+navigation and POST for confirmed mutations. It accepts a C<unit>
+query parameter 8-15, defaults to 10, and carries it in subsequent
+navigation. A small R49 65C02 helper at $0400 reads the binary response
+in one continuous KERNAL TALK into RAM bank 1, capped at 8192 bytes
+(including the PRG load address). The BASIC helper checks the load
+address, monotonically increasing line numbers, linked line offsets,
+terminators and exact end, then the R49 machine-code helper installs
+and runs the next screen. It uses the R49 BASIC ROM entry points and
+does not need SD or HostFS. It is not a general executable sandbox:
+only load trusted application servers. The serialcard ABI remains
+unchanged at 4096 bytes, resident SYS 8192 and its temporary PRG.
+
+The encoded form request remains limited to 254 bytes. On transmission
+failure the existing input and nonce remain on screen for R retry or
+B back. Repeating an accepted POST with the same nonce and payload
+does not duplicate the transaction. A new submission must come
+from a fresh form. Test both directions across transports using
+one isolated database per app.
+
+=head2 Deploy and call the shipped interactive applications
+
+  LOAD"HTTP://89.40.31.51/CGI-BIN/X16/MEATLOAF/SANTA.CGI",10
+  RUN
+
+  LOAD"HTTP://89.40.31.51/CGI-BIN/X16/MEATLOAF/GUESTBOOK.CGI",10
+  RUN
+
+For a device on unit 8, append C<?UNIT=8> to the URL and use 8 as
+the LOAD device. Set C<PETSGI_MEATLOAF_URL> on the CGI server to the
+canonical lowercase HTTP(S) URL of that particular application.
+Do not derive the application URL from untrusted Host headers.
+Set C<PETSGI_MEATLOAF_UNIT> if the default unit should differ.
+The first request renders the default list; GET C<?page=add_1> or
+C<?page=sign_1> renders the respective form. POST C<?page=save>
+or C<?page=sign> accepts only bounded URL-encoded form data. Santa
+also uses POST C<?page=check> for the two review operations. A
+successful response (including a model-level validation error
+screen) is a structurally checked native BASIC PRG. Transport-level
+malformed requests are HTTP 4xx with a text response.
+
+To add your own model, keep C<get> and C<mutate> callbacks, render a
+BASIC::Program with the same D$/P$ navigation/form conventions, and
+invoke MeatloafForm::transfer with the trusted URL and unit. Reserve
+lines 900-999 and RAM bank 1 / $0400-$04ff for the helper, do not
+add unrelated BASIC DATA statements (the helper uses RESTORE), and
+validate the result using C<validate_prg($bytes,'basic',5)>.
+Model field names, ASCII request strings and values must be converted
+before PRINT#; the native renderer maps ASCII lowercase to PETSCII
+$41-$5a, and ASCII uppercase to $c1-$da, preserving case after the
+firmware conversion. Its accepted field alphabet avoids arbitrary
+PETSCII punctuation; for general CGI applications URL-encode
+arbitrary values and test literal plus, ampersand, percent and NUL
+independently. Split long B/B+ commands below the BASIC string limit.
+
+The helper is intentionally R49-specific. Reassemble F<client/x16/meatloaf/replace.asm>
+with ca65 and ld65 at $0400, and regenerate the hex in MeatloafForm.pm
+if the helper changes. Confirm alternate BASIC ROM entry points before
+using a different X16 ROM. The native device implements a subset of the
+pinned firmware, not actual ESP32 execution; actual hardware and
+alternate firmware remain compatibility-test targets.
 
 =head2 Example: connect a structured HTTP submission to the Guestbook model
 
@@ -312,8 +373,7 @@ Use an already initialized test database and pass the exact path to the
 existing model. The installed serialcard renderer returns its own
 native PRG; this diagnostic example returns a JSON receipt instead.
 It is suitable for the explicit HTTP command interface without a
-resident serialcard loader. The official IEC application will reuse
-the validation and model while supplying its own native page transfer.
+resident serialcard loader. The shipped IEC application reuses the validation and model while supplying its own native page transfer.
 
   use CGI::Tiny;
   use PETSGI::App::Guestbook;

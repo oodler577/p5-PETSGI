@@ -10,7 +10,7 @@ my $color=\&PETSGI::Target::X16::Theme::color;
 my $literal=\&PETSGI::Target::X16::Theme::literal;
 my $center=\&PETSGI::Target::X16::Theme::centered;
 sub render {
-    my ($p)=@_; my $b=PETSGI::BASIC::Program->new(start=>0x0801); my $n=10;
+    my ($p,%opt)=@_; my $b=PETSGI::BASIC::Program->new(start=>0x0801); my $n=10;
     my $emit=sub {$b->line($n++,$_[0])};
     my $put=sub {my($y,$x,$fg,$bg,$text)=@_;$emit->($at->($y,$x).':'.$color->($fg,$bg).':PRINT '.$literal->($text).';')};
     my $band=sub {my($y,$fg,$bg,$text)=@_;$emit->($at->($y,2).':'.$color->($fg,$bg).':PRINT '.$center->($text,76).';')};
@@ -69,7 +69,10 @@ sub render {
         $b->line(501,qq{IF K\$="B" OR K\$=CHR\$(157) OR K\$=CHR\$(13) THEN D\$="$p->{back}":P\$="":GOTO 900});
         $b->line(502,'GOTO 500');
     }
-    PETSGI::Target::X16::Form::transfer($b,'CONTACTING THE GUESTBOOK...');
-    my $bytes=$b->prg; PETSGI::Target::X16::validate_prg($bytes,'basic',4); return $bytes;
+    if ($opt{meatloaf}) {
+        require PETSGI::Target::X16::MeatloafForm;
+        PETSGI::Target::X16::MeatloafForm::transfer($b,$opt{url},$opt{unit} // 10,'CONTACTING THE GUESTBOOK...');
+    } else { PETSGI::Target::X16::Form::transfer($b,'CONTACTING THE GUESTBOOK...'); }
+    my $bytes=$b->prg; PETSGI::Target::X16::validate_prg($bytes,'basic',$opt{meatloaf}?5:4); return $bytes;
 }
 1;

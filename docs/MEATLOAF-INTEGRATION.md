@@ -5,7 +5,7 @@ overlay 0.4.0, and launcher 1.0.14. Reference firmware is Meatloaf
 1.4.985e6f45, build 20261219.00, commit
 985e6f4545fc98289f36b081fef7cc0890d374c8.
 
-Phase 1/2 is server-side protocol preparation. The shipped conference CGI
+Historical phase 1/2 was server-side protocol preparation. The shipped conference CGI
 has already been inspected read-only over HTTP: directory 370 bytes, HELLO.PRG
 70 bytes, PCCDEMO.PRG 1292 bytes, both PRGs at $0801 with valid BASIC links.
 HEAD reports correct lengths; HTTP Range currently returns the full body.
@@ -29,7 +29,7 @@ writes, operation/method conflicts and registered resource/action handling.
 t/30-meatloaf-binding.t covers the earlier directory and file format.
 Developer instructions are installed as PETSGI::Manual::Meatloaf.
 
-## Resume with Extra High reasoning
+## Historical implementation plan
 
 1. Emulator: separate integration branch from oodler577/x16-emulator
    serial-network 0.4.0; forward-port serial-network-draft/iec-drive.
@@ -79,4 +79,45 @@ Expected production DB paths on DC VM:
 - /var/www/petsgi/santa/good-list.sqlite (PETSGI_SANTA_DB)
 - /var/www/petsgi/guestbook/guestbook.sqlite (PETSGI_GUESTBOOK_DB)
 
-Nothing in phase 1/2 requires changes to those files or public services.
+Phase 1/2 required no changes to those files or public services. Subsequent deployment preserved the database files.
+
+## Execution evidence (Dec 19, 2026)
+
+- Emulator integration branch serial-network-iec-meatloaf: independent
+  open-collector IEC endpoints; ROM-backed 1541 and native Meatloaf plus
+  serialcard/Calypso loaded distinct PRGs in the same guest at 2 and 8 MHz.
+- Native local LOAD/SAVE, HTTP LOAD/raw binary POST, full-mode POST/PUT,
+  header/body append, HTTP response status/body and read-only enforcement
+  passed stock R49 tests at 2 and 8 MHz. Native conference HELLO.PRG loaded
+  from the live CGI. A ROM-backed 1541 saved a byte-exact separate D64 at
+  2 MHz; at 8 MHz the saved file contained only its two-byte load address.
+  The writeback option now refuses a clock other than 2 MHz.
+- Santa and Guestbook: full interactive BASIC GET, entry, POST, response
+  screen and database write at unit 10/8 MHz and unit 8/2 MHz. Each was
+  exercised on consistent SQLite backups, never production writes.
+  Unit tests additionally verify cross-transport shared visibility and
+  idempotent replay; existing serial/PET/web application tests remain.
+- The IEC form page budget is 8192 bytes (the serialcard budget remains
+  4096). The 254-byte form body cap remains unchanged. The helper uses
+  RAM bank 1 and R49 65C02 BASIC entry points, replacing the temporary
+  file dependency with a continuous IEC KERNAL read and checked PRG.
+- Full-mode native compatibility uses the pinned official firmware's
+  documented protocol subset, not the ESP32 firmware binary. A firmware
+  runtime requires board/peripheral emulation and a real GPIO-to-IEC
+  timing bridge. Actual firmware and physical hardware remain untested.
+
+## Server deployment and source release
+
+The two live CGI endpoints and generated Meatloaf connection guide are
+installed on the DC VM. The existing serialcard CGIs and application database
+paths remain in service. Deployment was backed up and checked using
+Apache configuration validation, live GET/HEAD with valid native PRGs from
+both transports, the live conference PRG, and the generated BASIC bootstrap.
+All test writes were confined to private SQLite backups.
+
+The source distribution manifest includes the CGIs, native helper assembly,
+manual, bootstrap downloads and tests. The source suite and a fresh extracted distribution both passed 1,358 tests across 32 files before merge. The CPAN version and publication remain under the
+maintainer's control.
+
+Official R49 serial/network overlay:
+https://github.com/oodler577/x16-emulator/releases/tag/serial-network-v0.5.0

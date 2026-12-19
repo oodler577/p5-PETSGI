@@ -23,9 +23,9 @@
       "id": "x16/meatloaf",
       "machine": "Commander X16",
       "interface": "Meatloaf · IEC",
-      "status": "Experimental",
+      "status": "Native IEC emulator tested",
       "tag": "X16 / Meatloaf",
-      "description": "One existing conference disk service. Perl protocol fixtures pass; interactive emulator and physical IEC interoperability remain unverified.",
+      "description": "Conference network disk, Santa’s Good List and Christmas Guestbook. Native R49 IEC compatibility is tested; physical Meatloaf firmware remains experimental.",
       "guide": "meatloaf"
     }
   ],
@@ -194,7 +194,27 @@
       "id": "conference",
       "title": "Conference Disk",
       "description": "Experimental IEC network disk service.",
-      "cgi": "x16/meatloaf/conference.cgi"
+      "cgi": "x16/meatloaf/conference.cgi",
+      "bootstrap": "PETSGI-MEATLOAF-CONFERENCE.bas",
+      "resource": "HELLO.PRG"
+    },
+    {
+      "platform": "x16/meatloaf",
+      "id": "santa",
+      "title": "Santa's Good List",
+      "description": "Create, edit and check fictional letters in the shared SQLite database.",
+      "cgi": "x16/meatloaf/santa.cgi",
+      "view": "santa",
+      "bootstrap": "PETSGI-MEATLOAF-SANTA.bas"
+    },
+    {
+      "platform": "x16/meatloaf",
+      "id": "guestbook",
+      "title": "Christmas Guestbook",
+      "description": "Read and sign the same public demo guestbook as serialcard and PET.",
+      "cgi": "x16/meatloaf/guestbook.cgi",
+      "view": "guestbook",
+      "bootstrap": "PETSGI-MEATLOAF-GUESTBOOK.bas"
     }
   ],
   "legacy": [

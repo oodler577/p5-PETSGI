@@ -25,7 +25,7 @@ Deployment manuals for the DSL, recipes and hosting instructions.
 The CGI scripts, supporting data and client sources are in the source
 archive. Installing the modules does not deploy those files to a server.
 For experimental IEC/HTTP development, see the
-[Meatloaf CGI manual](lib/PETSGI/Manual/Meatloaf.pod).
+[Meatloaf CGI manual](lib/PETSGI/Manual/Meatloaf.pod). The experimental R49 Meatloaf Santa and Guestbook CGIs use the same SQLite models as serialcard and a separate native IEC form transport.
 
 ## Live application directory
 
