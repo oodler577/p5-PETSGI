@@ -18,7 +18,7 @@ for my $app (@{$catalog->{apps}}) {
     ok -f "cgi-bin/$app->{cgi}", "$app->{cgi} packaged";
     like slurp("$out/index.html"),qr{\Q$app->{cgi}\E},"$app->{id} on home page";
 }
-for my $file (qw(dist.ini cpanfile MANIFEST.SKIP AGENTS.md docs/ARCHITECTURE.md docs/BINDINGS.md docs/SHARED-HOSTING.md docs/RELEASE-HANDOFF.md docs/PETDISK-FILE-SERVICE.md docs/WEB-PORTAL.md web/templates/page.html web/public/assets/petsgi.css web/public/assets/x16-santa.png web/public/pet40/petdisk-max/PETDISK.CFG.example web/public/pet40/petdisk-max/PETDISK-WRITE.CFG.example tools/make-petdisk-demo.pl tools/test-pet-guestbook-rom.py client/pet40/petdisk-max/README.md client/pet40/petdisk-max/guestbook-bootstrap.pl docs/PET-GUESTBOOK.md web/public/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG web/public/pet40/petdisk-max/PETSGI-GUESTBOOK.bat web/public/assets/pet-guestbook.png)) {
+for my $file (qw(dist.ini cpanfile MANIFEST.SKIP AGENTS.md docs/ARCHITECTURE.md docs/BINDINGS.md docs/SHARED-HOSTING.md docs/RELEASE-HANDOFF.md docs/PETDISK-FILE-SERVICE.md docs/WEB-PORTAL.md web/templates/page.html web/public/assets/petsgi.css web/public/assets/x16-santa.png web/public/pet40/petdisk-max/PETDISK.CFG.example web/public/pet40/petdisk-max/PETDISK-WRITE.CFG.example tools/make-petdisk-demo.pl tools/test-pet-guestbook-rom.py tools/make-pet-guestbook-zip.py client/pet40/petdisk-max/README.md client/pet40/petdisk-max/guestbook-bootstrap.pl docs/PET-GUESTBOOK.md web/public/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG web/public/pet40/petdisk-max/PETSGI-GUESTBOOK.bat web/public/assets/pet-guestbook.png)) {
     ok -f $file,"$file included";
 }
 like slurp("$out/index.html"),qr{cgi-bin/web/santa\.cgi},"Santa live view";

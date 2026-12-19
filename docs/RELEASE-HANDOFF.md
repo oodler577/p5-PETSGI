@@ -21,6 +21,5 @@ Implement a shared-hosting deployment tool, with a dry-run plan, configurable ho
 
 The additional PET Guestbook uses the shared X16 model, a native input editor,
 sequential firmware PUT and a receipt PRG. Include its client sources,
-CFG, launcher, live navigation and optional emulator proof. Its setup ZIP
-is a separately deployed convenience bundle. The 0.002 candidate remains
+CFG, launcher, live navigation and optional emulator proof. Its complete Windows runtime ZIP is deployed separately from the CPAN archive. Use tools/make-pet-guestbook-zip.py with the pinned upstream release archive. The 0.002 candidate remains
 unpublished pending the maintainer's CPAN upload.

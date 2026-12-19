@@ -71,8 +71,8 @@ RUN</pre>
         } elsif ($info{guestbook}) {
             $instructions=qq{
 <p><a class="button" href="https://github.com/oodler577/vice-petdisk-max/releases/download/petdisk-max-0.1.0-beta.2/VICE-PETdisk-MAX-win64.zip">Download VICE PETdisk MAX beta 2 for Windows</a></p>
-<p><a class="button" href="$base/downloads/PETSGI-PET-GUESTBOOK.zip">PET setup ZIP</a> &middot; <a href="$base/pet40/petdisk-max/PETSGI-GUESTBOOK.bat" download>Guestbook Windows launcher</a> &middot; <a href="$base/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG" download>Complete Guestbook CFG</a> &middot; <a href="$url?file=$start.PRG" download>Generated PET PRG</a></p>
-<ol><li>Extract VICE into a writable folder. Download the launcher and CFG into that folder.</li><li>Run <code>PETSGI-GUESTBOOK.bat</code> to enable sequential writes on unit 8 for the Guestbook and unit 9 for writable Santa. The CFG replaces the file service on unit 8 but keeps the other demo mappings.</li><li>At BASIC READY type:</li></ol>
+<p><a class="button" href="$base/downloads/PETSGI-PET-GUESTBOOK.zip">Complete PET Guestbook ZIP (Windows)</a> &middot; <a href="$base/pet40/petdisk-max/PETSGI-GUESTBOOK.bat" download>Guestbook Windows launcher</a> &middot; <a href="$base/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG" download>Complete Guestbook CFG</a> &middot; <a href="$url?file=$start.PRG" download>Generated PET PRG</a></p>
+<ol><li>Extract the complete Guestbook ZIP into a writable folder. It includes the VICE PET executable, DLLs, ROMs, firmware, launcher and CFG; no separate VICE installation is needed.</li><li>Run <code>PETSGI-GUESTBOOK.bat</code> to enable sequential writes on unit 8 for the Guestbook and unit 9 for writable Santa. The CFG replaces the file service on unit 8 but keeps the other demo mappings.</li><li>At BASIC READY type:</li></ol>
 <pre>LOAD"$start",$unit
 RUN</pre>
 <p>Use up/down and Return to read a greeting, A to sign, N/P to page, R to reload and Q to quit. Enter your nickname and one or two 24-character lines; Return completes each field, DEL erases, left-arrow cancels. Press Y to confirm. The PET shows a saved greeting receipt.</p>

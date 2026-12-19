@@ -110,8 +110,8 @@ LIST
 LOAD"HELLO",8
 RUN</pre><p class="notice">VICE beta 2 supports the opt-in OPEN/PRINT#/CLOSE sequential form transaction. General BASIC SAVE and physical write interoperability are not certified by this demo.</p>
 <h2>Sign the Christmas Guestbook on PET</h2>
-<p>Read and sign the same guestbook as the X16. Since VICE supports units 8–11, the Guestbook configuration replaces the read-only file service on unit 8 and retains Santa (write-enabled), conference and pilot on 9–11. Use the beta 2 emulator downloaded above. Save both files into its extracted directory, then run PETSGI-GUESTBOOK.bat.</p>
-<div class="actions"><a class="button" href="../../downloads/PETSGI-PET-GUESTBOOK.zip">PET setup ZIP</a><a href="PETSGI-GUESTBOOK.bat" download>Guestbook Windows launcher</a><a href="PETDISK-GUESTBOOK.CFG" download>Guestbook CFG</a><a href="../../cgi-bin/pet40/petdisk-max/guestbook.cgi">Guestbook connection guide</a><a href="../../cgi-bin/web/guestbook.cgi">View Guest Book</a></div>
+<p>Read and sign the same guestbook as the X16. Since VICE supports units 8–11, the Guestbook configuration replaces the read-only file service on unit 8 and retains Santa (write-enabled), conference and pilot on 9–11. Download and extract the complete Windows Guestbook ZIP below, then run PETSGI-GUESTBOOK.bat. The ZIP includes the VICE beta 2 PET executable, DLLs, ROMs and runtime data. No separate VICE installation is required.</p>
+<div class="actions"><a class="button" href="../../downloads/PETSGI-PET-GUESTBOOK.zip">Complete PET Guestbook ZIP (Windows)</a><a href="PETSGI-GUESTBOOK.bat" download>Guestbook Windows launcher</a><a href="PETDISK-GUESTBOOK.CFG" download>Guestbook CFG</a><a href="../../cgi-bin/pet40/petdisk-max/guestbook.cgi">Guestbook connection guide</a><a href="../../cgi-bin/web/guestbook.cgi">View Guest Book</a></div>
 <pre>LOAD"GUESTBOOK",8
 RUN</pre>
 <p>Up/down and Return read a greeting; A signs, N/P page, R reloads, Q quits. Enter a nickname and one or two greeting lines, then Y to sign. DEL erases and left-arrow cancels. The screen confirms a server receipt. Keep your real Wi-Fi credentials private on physical hardware.</p>

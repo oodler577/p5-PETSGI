@@ -21,7 +21,7 @@ Use a root-level web deployment with /cgi-bin and /downloads, or adapt the paths
 
 The homepage and read-only guestbook now link to both native signing clients.
 The PET guide additionally provides a Guestbook CFG and Windows launcher,
-the generated PRG and a separate downloadable setup ZIP. See
+the generated PRG and a separate downloadable complete Windows emulator ZIP. The ZIP includes the unmodified VICE beta 2 runtime, launcher, CFG, bootstrap PRG and instructions. See
 [PET-GUESTBOOK.md](PET-GUESTBOOK.md) and the client README for its packaging.
 The existing generic unit 8 file service is still available using the
 original configuration.

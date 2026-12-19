@@ -4,11 +4,13 @@ The live application is generated as tokenized BASIC 4.0 by PETSGI::App::PETGues
 No local program or extra client driver is required. Use the PETdisk MAX firmware
 or the firmware-backed modified VICE beta 2.
 
-1. Extract [VICE beta 2](https://github.com/oodler577/vice-petdisk-max/releases/tag/petdisk-max-0.1.0-beta.2) into a writable directory.
-2. Copy PETDISK-GUESTBOOK.CFG and PETSGI-GUESTBOOK.bat there (from the PET setup ZIP or the server guide).
-3. Run PETSGI-GUESTBOOK.bat. It enables sequential writes on units 8 (Guestbook)
+1. Download [PETSGI-PET-GUESTBOOK.zip](http://89.40.31.51/downloads/PETSGI-PET-GUESTBOOK.zip) and extract the entire archive into a writable directory.
+   It includes the complete 64-bit Windows VICE PETdisk MAX beta 2 runtime:
+   xpet.exe, DLLs, ROMs, keyboard maps, firmware, documentation and licenses.
+   No separate emulator installation is necessary.
+2. Run PETSGI-GUESTBOOK.bat. It enables sequential writes on units 8 (Guestbook)
    and 9 (Santa); the configuration preserves conference and pilot on 10 and 11.
-4. At the PET READY prompt:
+3. At the PET READY prompt:
 
        LOAD"GUESTBOOK",8
        RUN

@@ -8,7 +8,7 @@ the read-only HTML view.
 - Connection guide: http://89.40.31.51/pet40/petdisk-max/
 - HTML guestbook: http://89.40.31.51/cgi-bin/web/guestbook.cgi
 
-Use the PET Guestbook setup ZIP or the matching CFG and launcher from the guide.
+Download and extract the complete Windows PET Guestbook ZIP, which includes the VICE PETdisk MAX beta 2 runtime and all its DLLs, ROMs, data and licenses. Run the included launcher. The standalone CFG and launcher from the guide also work with an existing beta 2 runtime.
 These map Guestbook to device 8 and preserve Santa on 9, conference on 10 and
 pilot on 11. Both 8 and 9 are explicitly write-enabled in the launcher. The
 existing file service is swapped out of unit 8, not removed from the server.

@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 0.002  2026-12-18
+    - Package the PET Guestbook as a self-contained Windows VICE beta 2
+      download, retaining the complete upstream runtime and license notices.
     - Add a native PET 4032 Christmas Guestbook using shared SQLite,
       bounded PETSCII input, idempotent sequential PUT and saved receipts.
       Include a guestbook launcher, full CFG and cross-platform browser links.
