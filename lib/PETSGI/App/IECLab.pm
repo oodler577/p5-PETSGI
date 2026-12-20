@@ -66,8 +66,10 @@ sub call {
     # Validate the one application action before the normal dispatcher.
     # Error paths never call the sink. Other resource/method handling stays
     # with Application, including the read-only program and unknown paths.
-    my $name = $request->resource // $request->path // '';
+    my $name = defined($request->resource) && length($request->resource)
+        ? $request->resource : ($request->path // '');
     $name =~ s{\A/+}{};
+    $name =~ s{/+\z}{};
     if (uc($name) eq 'PROBE.SEQ' && $self->resources->{'PROBE.SEQ'} &&
         $request->operation =~ /\A(?:CREATE|APPEND|UPDATE)\z/) {
         return PETSGI::Response->error(405) unless $request->operation eq 'CREATE';

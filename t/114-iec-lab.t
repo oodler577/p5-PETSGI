@@ -4,22 +4,10 @@ use Config;
 use File::Temp qw(tempdir tempfile);
 use IPC::Open3;
 use Symbol qw(gensym);
-use JSON::PP qw(decode_json);
-use Digest::SHA qw(sha256_hex);
 use Test::More;
-use PETSGI::Binding::Meatloaf;
-use PETSGI::Application;
-use PETSGI::Target::X16;
-use PETSGI::App::Conference;
-use PETSGI::Test::Meatloaf;
 use PETSGI::Target::IEC;
-use PETSGI::Page qw(page text);
 
 my $dir = tempdir(CLEANUP => 1);
-my $echo = 'cgi-bin/x16/meatloaf/echo.cgi';
-my $script = 'examples/meatloaf.cgi';
-my $conference = 'cgi-bin/x16/meatloaf/conference.cgi';
-my $raw = "\x01\x08\x00\xff\x80\r\nA";
 sub cgi_request {
     my ($file, $method, $path, $query, $body, %override) = @_;
     $body //= '';
@@ -100,6 +88,8 @@ for my $id (sort keys %address) {
         is $c,200,'valid probe accepted';is $body,'','no persisted data or arbitrary echo';
         my ($invalid)=cgi_request($p,$method,'/PROBE.SEQ','','NOT THE MARKER');
         is $invalid,400,'invalid marker refused';
+        my ($empty_file)=cgi_request($p,$method,'/PROBE.SEQ','op=create&file=','BAD');
+        is $empty_file,400,'empty explicit file cannot bypass marker validation';
         my ($big)=cgi_request($p,$method,'/PROBE.SEQ','','X'x65);
         is $big,413,'oversize body rejected before app handling';
         my ($append)=cgi_request($p,$method,'/PROBE.SEQ','append=1','PETSGI-OK');

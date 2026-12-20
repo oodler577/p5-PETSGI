@@ -96,3 +96,21 @@ should demonstrate reuse across multiple working applications first.
 
 Keep server operations bounded, transparent and easy to maintain in
 plain Perl. Preserve the existing DBI/SQLite optional test behavior.
+
+## Test checkpoint, December 20, 2026
+
+The real public shortcode X16PETSGI loaded and RUN displayed the
+conference menu in native R49 guest BASIC at 2 and 8 MHz. X16HELLO,
+status, diagnostics and the sequential OPEN/INPUT#/PRINT#/CLOSE probe
+also passed at both rates. The server observed native device GET and
+POST with HTTP 200; the read returned PETSGI-OK and the drive status
+was 0 OK. Source overlay commit 26dcefb was rebuilt on Linux with the
+R49 ROM, using a diagnostic build with warnings not promoted to errors
+because the host compiler reported a duplicate _DEFAULT_SOURCE define.
+This was not an independent Windows launcher UI or physical firmware test.
+All 20 lab/conference native CGI URLs passed HTTP GET/HEAD, load-address,
+length and browser-information checks on the live server. Each of the
+five non-persistent probes accepted correct marker POST/PUT and rejected
+invalid/oversized payloads. Existing Santa and Guestbook were read only;
+PET and serialcard connection pages remained reachable. DC VM evidence:
+/root/petsgi-checkpoints/iec-meatloaf/lab-native-evidence/.
