@@ -116,7 +116,8 @@ unchanged. The X16 conference CGI uses PCCDEMO.PRG at its root; its
 existing named files and explicit directory are still readable.
 
 C<max_body =E<gt> 64> rejects an oversized POST/PUT body with 413 before
-reading it. This bound is independent of the CGI adapter's body limit.
+passing it to the application. Small rejected bodies (up to 4096 bytes)
+are drained so CGI servers can return a response; larger bodies are not read. This bound is independent of the CGI adapter's body limit.
 See F<cgi-bin/c64/meatloaf/diagnostics.cgi> and C<PETSGI::App::IECLab>
 for a registered fixed-marker action and named SEQ read. The successful
 write returns 200 without storing or echoing the submitted data.

@@ -71,8 +71,8 @@ uses the target's load address. Application::view and ::action register
 the app; the binding controls wire representation. The opt-in
 entrypoint selects an explicit named root program without affecting
 legacy virtual disks. directory_prefix explicitly mounts a read-only
-directory where needed; max_body rejects oversized writes before reading
-them. There are no new DSL keywords. A genuinely useful new abstraction
+directory where needed; max_body rejects oversized writes before the application sees them;
+only small rejected bodies are drained for CGI response delivery. There are no new DSL keywords. A genuinely useful new abstraction
 should demonstrate reuse across multiple working applications first.
 
 ## Next experiments (not enabled here)

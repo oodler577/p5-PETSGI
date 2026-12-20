@@ -53,6 +53,14 @@ sub request_from_cgi {
             $bad_body = 1;
         } elsif (defined $self->max_body && $length > $self->max_body) {
             $too_large = 1;
+            # mod_cgid can close the connection before sending the 413
+            # if the CGI leaves a small request body unread. Drain only
+            # a fixed, small amount on this rejection path; never pass
+            # these bytes to the application or read an unbounded body.
+            if ($length <= 4096) {
+                $cgi->set_request_body_limit(4096);
+                $cgi->body;
+            }
         } else {
             $body = $cgi->body;
             $bad_body = length($body) != $length;

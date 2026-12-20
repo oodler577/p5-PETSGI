@@ -101,7 +101,7 @@ for my $id (sort keys %address) {
         my ($invalid)=cgi_request($p,$method,'/PROBE.SEQ','','NOT THE MARKER');
         is $invalid,400,'invalid marker refused';
         my ($big)=cgi_request($p,$method,'/PROBE.SEQ','','X'x65);
-        is $big,413,'oversize body rejected before decoding';
+        is $big,413,'oversize body rejected before app handling';
         my ($append)=cgi_request($p,$method,'/PROBE.SEQ','append=1','PETSGI-OK');
         is $append,405,'append not supported';
     }
