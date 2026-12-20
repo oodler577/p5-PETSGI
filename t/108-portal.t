@@ -35,4 +35,14 @@ like $cfg,qr{^9,[^\n]+/santa-write\.cgi$}m,'Guestbook preserves writable Santa';
 is scalar(grep {/^\d+,/} split /\n/,$cfg),4,'only four VICE network units';
 unlike $cfg,qr{/petdisk\.cgi},'file service not double mapped';
 like slurp("$out/pet40/petdisk-max/PETSGI-GUESTBOOK.bat"),qr{-petdiskmaxwrite8 -petdiskmaxwrite9},'enabled writes on both application disks';
+for my $shortcode (qw(X16HELLO X16PETSGI X16SANTA X16GUESTBOOK)) {
+    like slurp("$out/index.html"),qr/ML:$shortcode/,"$shortcode on portal";
+    like slurp("$out/x16/meatloaf/index.html"),qr/LOAD&quot;ML:$shortcode&quot;,10/,"$shortcode native commands";
+}
+for my $id (qw(vic20 c64 c64u c128)) {
+    my $html=slurp("$out/$id/meatloaf/index.html");
+    like $html,qr/Experimental/,"$id experimental label";
+    like $html,qr/Powered by Perl PETSGI/,"$id attribution";
+    like $html,qr{/PROBE[.]SEQ},"$id probe instructions";
+}
 done_testing;

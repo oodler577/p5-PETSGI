@@ -49,10 +49,20 @@ sub assets {
     return '' unless $a->{prg};
     return html_link($root.'downloads/'.$a->{zip},'ZIP').' '.'<a download href="'.esc($root.'downloads/'.$a->{prg}).'">PRG</a>';
 }
+sub shortcode {
+    my ($a)=@_;
+    return '' unless $a->{shortcode};
+    return '<br><small>Shortcode: <code>ML:'.esc($a->{shortcode}).'</code></small>';
+}
+sub iec_client {
+    my ($a,$root)=@_;
+    return html_link($root.'cgi-bin/'.$a->{cgi}.'?download=1','Generated PRG').
+        ($a->{bootstrap}?' · '.html_link($root.'x16/meatloaf/'.$a->{bootstrap},'BASIC bootstrap'):'');
+}
 sub app_table {
     my ($apps,$root)=@_;
     return '<div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Connect and explore</th><th scope="col">Client</th></tr></thead><tbody>'.
-        join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):$_->{bootstrap}?html_link($root.'x16/meatloaf/'.$_->{bootstrap},'BASIC bootstrap'):'IEC client').'</td></tr>' } @$apps).
+        join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
         '</tbody></table></div>';
 }
 my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="#live">View live data</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
@@ -117,10 +127,12 @@ RUN</pre>
 <p>Up/down and Return read a greeting; A signs, N/P page, R reloads, Q quits. Enter a nickname and one or two greeting lines, then Y to sign. DEL erases and left-arrow cancels. The screen confirms a server receipt. Keep your real Wi-Fi credentials private on physical hardware.</p>
 <figure><img class="shot" src="../../assets/pet-guestbook.png" alt="PET 4032 guestbook receipt confirming a greeting was saved" width="640" height="400"><figcaption>Verified firmware-backed VICE signing with a disposable demo database.</figcaption></figure>
 <h2>Use Perl in place of petdisk.php</h2><p>The <a href="https://github.com/bitfixer/petdisk-max/blob/main/www/petdisk.php">original PHP service</a> by Bitfixer serves network files. PETSGI includes a Perl CGI work-alike for PRG, SEQ and D64 access, directory and size queries, ranged reads, TIME and writes. The public unit 8 is read-only. For your own installation point PETSGI_PETDISK_ROOT at a dedicated private file directory; explicit private write configuration is documented in the project wiki. The PHP and Perl implementations have different security checks and error handling.</p>};
-    } else {
+    } elsif ($p->{guide} eq 'meatloaf') {
         $body.=q{<h2>Native IEC emulator setup</h2><p>Use the R49 serial/network overlay with native Meatloaf support. Enable <code>-meatloaf</code> (device 10 by default). The 1541 can use device 9 and SD or HostFS usually uses 8. The two serial network cards are independent. Physical Meatloaf firmware compatibility remains experimental.</p>
 <p>Download a BASIC bootstrap below and use Run once in X16 For All Time with Meatloaf enabled, or run the matching emulator command. Select device 10 for these bootstraps. No serialcard driver, SD scratch file or drive ROM is required.</p>
 <pre>x16emu -rom rom.bin -meatloaf -bas PETSGI-MEATLOAF-SANTA.bas</pre><h2>Load directly from BASIC</h2>};
+        $body.='<h3>Registered Meatloaf shortcodes</h3><pre>'.esc(join("\n\n", map {'LOAD"ML:'.$_->{shortcode}.'",10'."\nRUN"} grep {$_->{shortcode}} @apps)).'</pre>';
+        $body.='<p>These four shortcodes resolve through Meatloaf. X16HELLO uses conference.cgi/HELLO.PRG; X16PETSGI now loads the executable demo. The previous read-only directory is explicitly available at <code>conference.cgi/DISK/</code>.</p><h3>Direct CGI URLs</h3>';
         my @commands;
         for my $a (@apps) {
             my $url=$origin.'/cgi-bin/'.$a->{cgi};
@@ -130,7 +142,29 @@ RUN</pre>
             push @commands,$text;
         }
         $body.='<pre>'.esc(join("\n",@commands)).'</pre>'.q{<p>To use another unit for Santa or Guestbook, add <code>?UNIT=8</code> (or the selected unit) to the URL and use the same LOAD device. The server carries the unit through subsequent screens. Forms are submitted with explicit HTTP POST; they share the existing serialcard databases. Only use trusted application URLs.</p><p><a href="https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-CGI-Development">Developer documentation</a> · <a href="https://github.com/oodler577/x16-emulator/blob/serial-network-iec-meatloaf/IEC.md">IEC overlay options and limitations</a></p>};
+    } elsif ($p->{guide} eq 'iec') {
+        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory; C128 tests target native 40-column mode, not GO64. Use correct memory configuration before loading. No shortcodes have been registered for these platforms yet.</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. Use the displayed HTTP URL; only load executable programs from a trusted server.</p>};
+        my @commands;
+        for my $a (@apps) {
+            my $url=$origin.'/cgi-bin/'.$a->{cgi};
+            push @commands,'LOAD"'.uc($url).'",8'."\nRUN";
+        }
+        $body.='<pre>'.esc(join("\n\n",@commands)).'</pre>';
     }
-    $body.='<h2>Applications</h2>'.app_table(\@apps,$root).'<h2>Build your own application</h2><p>Install <code>cpanm PETSGI</code> and read <a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">the quick start</a>. Use the matching platform CGI source in the release archive and the <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a> to deploy it.</p>';
+    if ($p->{guide} eq 'iec' || $p->{guide} eq 'meatloaf') {
+        my ($a)=grep {$_->{id} eq 'diagnostics'} @apps;
+        my $url=$origin.'/cgi-bin/'.$a->{cgi}.'/PROBE.SEQ';
+        my $unit=$p->{guide} eq 'iec'?8:10;
+        my $prefix=uc($origin.'/cgi-bin/');
+        my $suffix=uc($a->{cgi}.'/PROBE.SEQ');
+        my $basic=join("\n",'NEW', '10 U$="'.$prefix.'"', '20 U$=U$+"'.$suffix.'"',
+            "30 OPEN 2,$unit,0,U\$", '40 INPUT#2,A$:CLOSE 2:PRINT A$',
+            "50 OPEN 2,$unit,1,U\$", '60 PRINT#2,"PETSGI-OK":CLOSE 2',
+            "70 OPEN 15,$unit,15", '80 INPUT#15,E,M$,T,S:CLOSE 15',
+            '90 PRINT E;M$', 'RUN');
+        $body.='<h2>Read/write probe (no persistence)</h2><p>LOAD and RUN the diagnostics CGI first. At READY, enter this small BASIC program to read the fixed marker and send it back using an ordinary IEC output channel (secondary address 1). It destroys only the current BASIC program with NEW. Device/firmware support for raw sequential writes varies; 0 and an OK status indicate device acceptance. Confirm HTTP status in the client trace. Nothing is persisted.</p><pre>'.esc($basic).'</pre>';
+        $body.='<p>From a modern terminal, the following checks the server separately from the IEC transport. GET must return PETSGI-OK followed by CR. POST and PUT accept only that marker (optional CR), with HTTP 200 and no stored data. A rejected marker returns 400.</p><pre>'.esc("curl -i '$url'\ncurl -i -X POST --data-binary 'PETSGI-OK' '$url'\ncurl -i -X PUT --data-binary 'PETSGI-OK' '$url'").'</pre>';
+    }
+    $body.='<h2>Applications</h2>' .app_table(\@apps,$root).'<h2>Build your own application</h2><p>Install <code>cpanm PETSGI</code> and read <a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">the quick start</a>. Use the matching platform CGI source in the release archive and the <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a> to deploy it.</p>';
     page("$p->{id}/index.html",$p->{tag},$body);
 }

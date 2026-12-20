@@ -1,6 +1,15 @@
 Revision history for PETSGI
 
 Unreleased (Meatloaf integration)
+    - Resolve X16PETSGI to executable conference BASIC; retain its read-only
+      directory at conference.cgi/DISK/ and the named program resources.
+    - Add IEC hello, conference, status and stateless read/write test apps
+      for VIC-20, C64, C64 Ultimate and native C128; add X16 hello, status
+      and diagnostics. Distinct target profiles; hardware testing pending.
+    - Add four registered X16 shortcodes, machine-specific portal guides,
+      generated PRG links, and Powered by Perl PETSGI attribution.
+    - Add opt-in executable entrypoint/directory prefix and bounded raw
+      body handling in the Meatloaf binding. No new DSL keywords.
     - On the Meatloaf integration branch, restrict explicit query operations
       to appropriate HTTP methods, reject ambiguous/truncated requests, and
       return 405 for read-only Meatloaf file writes.

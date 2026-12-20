@@ -24,6 +24,11 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => q{Santa's Good List}, description => 'View and edit the shared fictional ledger.',
+    platform => 'meatloaf', view => 'santa', shortcode => 'X16SANTA',
+);
 use PETSGI::App::Santa;
 use PETSGI::Adapter::X16FormCGI;
 use PETSGI::Target::X16::Santa;

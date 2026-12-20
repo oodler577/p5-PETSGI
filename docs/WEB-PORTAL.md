@@ -1,13 +1,14 @@
 # Application directory and live views
 
-Reference server: <http://89.40.31.51/>. The portal is a static directory generated from `web/applications.json` with `tools/build-web.pl`. It lists the actual shipped native demos, grouped by machine and interface; experimental X16 / Meatloaf is labeled as such. No C64 or other IEC machine is advertised as supported yet.
+Reference server: <http://89.40.31.51/>. The portal is a static directory generated from `web/applications.json` with `tools/build-web.pl`. It lists the actual shipped native demos, grouped by machine and interface; experimental Meatloaf entries are explicitly labeled. VIC-20, C64, C64 Ultimate and C128 test endpoints are listed separately from verified device support.
 
 | Page | Purpose |
 | --- | --- |
 | / | Application directory, live views and legacy CGI links |
 | /x16/serialcard/ | X16 card, emulator, bootstrap PRG, per-app ZIP/PRG and CGI URLs |
 | /pet40/petdisk-max/ | Physical PETdisk MAX and modified VICE, download configurations, BASIC commands, and upstream PHP link |
-| /x16/meatloaf/ | Experimental conference disk and current limits |
+| /x16/meatloaf/ | Four registered shortcodes, native applications, direct URLs and IEC probes |
+| /vic20/meatloaf/, /c64/meatloaf/, /c64u/meatloaf/, /c128/meatloaf/ | Initial hello, conference, status and diagnostics test endpoints; no hardware claim |
 | /cgi-bin/web/santa.cgi | Read-only shared Santa ledger |
 | /cgi-bin/web/guestbook.cgi | Read-only X16 guestbook |
 

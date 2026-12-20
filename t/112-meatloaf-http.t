@@ -133,4 +133,20 @@ is scalar(@written),1,'HEAD cannot run action';
 my $view=$mock->load('/HELLO.PRG');
 is unpack('v',$view),0x0801,'X16 application load address';
 PETSGI::Target::X16::validate_prg($view,'basic',4);
+# Direct executable short-code destination, preserved explicit listing.
+my ($dc, $dh, $dp) = cgi_request($conference, 'GET', '', '', '');
+is $dc, 200, 'conference root is an executable';
+ok PETSGI::Target::X16::validate_prg($dp, 'basic', 4), 'conference root valid linked BASIC';
+my (undef, undef, $named) = cgi_request($conference, 'GET', '/PCCDEMO.PRG', '', '');
+is length($dp), length($named), 'root and named program have same length';
+my ($disk, $diskeh, $diskb) = cgi_request($conference, 'GET', '/DISK/', '', '');
+is $disk, 200, 'legacy directory via explicit /DISK/';
+like $diskeh, qr/index[.]prg/i, 'directory disposition';
+is unpack('v', $diskb), 0x0401, 'directory wire header distinct from executable';
+my (undef, undef, $hello) = cgi_request($conference, 'GET', '/DISK/HELLO.PRG', '', '');
+ok PETSGI::Target::X16::validate_prg($hello, 'basic', 4), 'mounted directory resource still works';
+my ($qdir, $qh, $qb) = cgi_request($conference, 'GET', '', 'op=directory', '');
+is $qdir, 200, 'explicit directory query retained';
+is unpack('v', $qb), 0x0401, 'explicit directory query gives directory';
+
 done_testing;

@@ -69,7 +69,7 @@ sub _demo_program {
     $program->print_line(50, 'TARGET: ' . uc($target->name));
     $program->print_line(60, 'BINDING: ' . $binding);
     $program->print_line(70, 'GENERATED: ' . _timestamp());
-    $program->print_line(80, '');
+    $program->print_line(80, 'POWERED BY PERL PETSGI');
     $program->print_line(90, '1  WHAT IS PETSGI?');
     $program->print_line(100, '2  WHY PERL?');
     $program->print_line(110, '3  DEVICE COMPATIBILITY');

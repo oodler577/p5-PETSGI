@@ -24,6 +24,11 @@ use strict;
 use warnings;
 use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
+use PETSGI::BrowserInfo qw(browser_info);
+exit if browser_info(
+    title => q{Christmas Guestbook}, description => 'Read and sign the shared community guestbook.',
+    platform => 'meatloaf', view => 'guestbook', shortcode => 'X16GUESTBOOK',
+);
 use PETSGI::App::Guestbook;
 use PETSGI::Adapter::X16FormCGI;
 use PETSGI::Target::X16::Guestbook;

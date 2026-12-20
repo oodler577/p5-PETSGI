@@ -10,6 +10,9 @@ use Util::H2O::More qw(baptise);
 sub new {
     my ($class, %args) = @_;
     my %self = (
+        entrypoint             => $args{entrypoint},
+        directory_prefix       => $args{directory_prefix},
+        max_body               => $args{max_body},
         target                 => $args{target} || 'c64',
         header                 => substr($args{header} || 'PETSGI ARCHIVE', 0, 16),
         base_path              => defined $args{base_path} ? $args{base_path} : '',
@@ -21,7 +24,7 @@ sub new {
             : 1,
     );
     return baptise \%self, $class,
-        qw(target header base_path directory_load_address include_server_info);
+        qw(target header base_path directory_load_address include_server_info entrypoint directory_prefix max_body);
 }
 
 sub request_from_cgi {
@@ -42,11 +45,14 @@ sub request_from_cgi {
 
     my $body = '';
     my $bad_body = 0;
+    my $too_large = 0;
     if ($cgi->method =~ /\A(?:POST|PUT)\z/) {
         my $length = $cgi->content_length;
         $length = 0 unless defined $length && length $length;
         if ($length !~ /\A[0-9]+\z/) {
             $bad_body = 1;
+        } elsif (defined $self->max_body && $length > $self->max_body) {
+            $too_large = 1;
         } else {
             $body = $cgi->body;
             $bad_body = length($body) != $length;
@@ -57,6 +63,7 @@ sub request_from_cgi {
         method    => $cgi->method,
         duplicate_query => $duplicate,
         bad_body => $bad_body,
+        too_large => $too_large,
         query     => \%query,
         body      => $body,
         path      => $path,
@@ -86,10 +93,20 @@ sub normalize {
     $path =~ s{\A/+}{};
     $path =~ s{/+\z}{} unless $path eq '';
 
+    # The opt-in executable root and an explicit directory namespace
+    # disambiguate a direct program LOAD from mounting a virtual disk.
+    my $disk = 0;
+    my $prefix = $self->directory_prefix;
+    if (defined $prefix && $path =~ s{\A\Q$prefix\E(?:/|\z)}{}i) {
+        $disk = 1;
+    }
     my ($operation, $resource, $start, $end, $fresh);
 
     if ($method !~ /\A(?:GET|HEAD|POST|PUT)\z/) {
         $operation = 'METHOD_NOT_ALLOWED';
+    }
+    elsif ($args{too_large} || (defined $self->max_body && length($args{body} // '') > $self->max_body)) {
+        $operation = 'PAYLOAD_TOO_LARGE';
     }
     elsif ($args{duplicate_query} || $args{bad_body}) {
         $operation = 'BAD_REQUEST';
@@ -111,14 +128,10 @@ sub normalize {
         $end = _unsigned($query->{e}, undef);
         $fresh = $operation =~ /\A(?:READ|RESOLVE|STAT)\z/ ? 1 : 0;
     }
-    elsif ($method eq 'GET') {
-        $operation = 'RESOLVE';
-        $resource = $path;
-        $fresh = 1;
-    }
-    elsif ($method eq 'HEAD') {
-        $operation = 'RESOLVE';
-        $resource = $path;
+    elsif ($method eq 'GET' || $method eq 'HEAD') {
+        $operation = $disk && !length($path) ? 'DIRECTORY' : 'RESOLVE';
+        $resource = !length($path) && !$disk && defined $self->entrypoint
+            ? $self->entrypoint : $path;
         $fresh = 1;
     }
     elsif ($method eq 'PUT' || $method eq 'POST') {

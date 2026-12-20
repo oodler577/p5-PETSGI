@@ -95,3 +95,8 @@ Every distributed .cgi script in cgi-bin/ and examples/ is separately
 licensed under MIT (full notice in each file) for convenient application
 reuse. The PETSGI Perl distribution retains its Perl_5 license; original
 third-party programs, music, and assets retain their own licenses.
+
+The experimental [Meatloaf IEC test bench](docs/IEC-LAB.md) provides
+additional target profiles, shortcode and direct LOAD instructions, and
+bounded non-persistent read/write tests. Browse the live [application
+directory](http://89.40.31.51/).
