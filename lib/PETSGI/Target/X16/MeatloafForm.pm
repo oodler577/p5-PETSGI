@@ -23,38 +23,45 @@ sub transfer {
     $b->line(902,'RESTORE:FOR ZI=0 TO '.($#hex).':READ ZC:POKE 1024+ZI,ZC:NEXT ZI');
     # PETSGI descriptors hold ASCII strings, not physical PETSCII input.
     # Preserve ASCII case in submitted URI/body by explicitly converting.
-    $b->line(903,'ZU$="'.uc($url).'?UNIT='.$unit.'&PAGE=":FOR ZI=1 TO LEN(D$):ZC=ASC(MID$(D$,ZI,1)):IF ZC>=97 AND ZC<=122 THEN ZC=ZC-32');
-    $b->line(904,'ZU$=ZU$+CHR$(ZC):NEXT ZI');
-    $b->line(905,"OPEN 2,$unit,2,ZU\$:IF ST THEN 970");
-    $b->line(906,'IF P$="" THEN PRINT#2,"M GET":GOTO 920');
-    $b->line(907,'PRINT#2,"M POST":PRINT#2,"H CONTENT-TYPE: APPLICATION/X-WWW-FORM-URLENCODED"');
-    $b->line(908,'ZP$="":FOR ZI=1 TO LEN(P$):ZC=ASC(MID$(P$,ZI,1)):IF ZC>=97 AND ZC<=122 THEN ZC=ZC-32:GOTO 910');
-    $b->line(909,'IF ZC>=65 AND ZC<=90 THEN ZC=ZC+128');
-    $b->line(910,'ZP$=ZP$+CHR$(ZC):NEXT ZI');
-    $b->line(911,'PRINT#2,"B ";LEFT$(ZP$,200):IF LEN(ZP$)>200 THEN PRINT#2,"B+ ";MID$(ZP$,201)');
-    $b->line(920,'PRINT#2,"S":PRINT#2,"STATUS":ZS$=""');
-    $b->line(921,'GET#2,ZA$:ZT=ST:ZS$=ZS$+ZA$:IF (ZT AND 191) OR LEN(ZS$)>8 THEN 970');
-    $b->line(922,'IF (ZT AND 64)=0 THEN 921');
-    $b->line(923,'IF LEFT$(ZS$,3)<>"200" THEN 970');
-    $b->line(924,'PRINT#2,"R-B":SYS 1024:ZL=PEEK(1274)+256*PEEK(1275):CLOSE 2');
-    $b->line(925,'IF PEEK(1278) OR ZL<8 OR PEEK(40960)<>1 OR PEEK(40961)<>8 THEN 980');
+    $b->lines(sprintf <<'ENDBASIC',
+    903 ZU$="%s?UNIT=%s&PAGE=":FOR ZI=1 TO LEN(D$):ZC=ASC(MID$(D$,ZI,1)):IF ZC>=97 AND ZC<=122 THEN ZC=ZC-32
+    904 ZU$=ZU$+CHR$(ZC):NEXT ZI
+    905 OPEN 2,%s,2,ZU$:IF ST THEN 970
+    906 IF P$="" THEN PRINT#2,"M GET":GOTO 920
+    907 PRINT#2,"M POST":PRINT#2,"H CONTENT-TYPE: APPLICATION/X-WWW-FORM-URLENCODED"
+    908 ZP$="":FOR ZI=1 TO LEN(P$):ZC=ASC(MID$(P$,ZI,1)):IF ZC>=97 AND ZC<=122 THEN ZC=ZC-32:GOTO 910
+    909 IF ZC>=65 AND ZC<=90 THEN ZC=ZC+128
+    910 ZP$=ZP$+CHR$(ZC):NEXT ZI
+    911 PRINT#2,"B ";LEFT$(ZP$,200):IF LEN(ZP$)>200 THEN PRINT#2,"B+ ";MID$(ZP$,201)
+    920 PRINT#2,"S":PRINT#2,"STATUS":ZS$=""
+    921 GET#2,ZA$:ZT=ST:ZS$=ZS$+ZA$:IF (ZT AND 191) OR LEN(ZS$)>8 THEN 970
+    922 IF (ZT AND 64)=0 THEN 921
+    923 IF LEFT$(ZS$,3)<>"200" THEN 970
+    924 PRINT#2,"R-B":SYS 1024:ZL=PEEK(1274)+256*PEEK(1275):CLOSE 2
+    925 IF PEEK(1278) OR ZL<8 OR PEEK(40960)<>1 OR PEEK(40961)<>8 THEN 980
+ENDBASIC
+        uc($url), $unit, # 903
+        $unit); # 905
     # The same linked-program checks as Target::X16::validate_prg.
-    $b->line(930,'ZO=2:ZQ=-1');
-    $b->line(931,'IF ZO+2>ZL THEN 980');
-    $b->line(932,'ZV=PEEK(40960+ZO)+256*PEEK(40961+ZO):IF ZV=0 THEN 940');
-    $b->line(933,'ZN=ZV-2047:IF ZN<ZO+6 OR ZN+2>ZL THEN 980');
-    $b->line(934,'ZR=PEEK(40962+ZO)+256*PEEK(40963+ZO):IF ZR<=ZQ OR ZR>63999 THEN 980');
-    $b->line(935,'FOR ZI=ZO+4 TO ZN-2:IF PEEK(40960+ZI)=0 THEN 980');
-    $b->line(936,'NEXT ZI:IF PEEK(40959+ZN)<>0 THEN 980');
-    $b->line(937,'ZQ=ZR:ZO=ZN:GOTO 931');
-    $b->line(940,'IF ZQ<0 OR ZO+2<>ZL THEN 980');
-    $b->line(942,'ZV=2047+ZL:POKE 1276,ZV AND 255:POKE 1277,INT(ZV/256):SYS 1152');
-    $b->line(943,'END');
-    $b->line(970,'CLOSE 2');
-    $b->line(980,$at->(52,3).':'.$color->(2,0).':PRINT "HTTP OR PRG ERROR: R RETRY / B BACK";');
-    $b->line(981,'GET K$:IF K$="R" THEN 900');
-    $b->line(982,'IF K$="B" OR K$=CHR$(157) THEN GOTO 500');
-    $b->line(983,'GOTO 981');
+    $b->lines(sprintf <<'ENDBASIC',
+    930 ZO=2:ZQ=-1
+    931 IF ZO+2>ZL THEN 980
+    932 ZV=PEEK(40960+ZO)+256*PEEK(40961+ZO):IF ZV=0 THEN 940
+    933 ZN=ZV-2047:IF ZN<ZO+6 OR ZN+2>ZL THEN 980
+    934 ZR=PEEK(40962+ZO)+256*PEEK(40963+ZO):IF ZR<=ZQ OR ZR>63999 THEN 980
+    935 FOR ZI=ZO+4 TO ZN-2:IF PEEK(40960+ZI)=0 THEN 980
+    936 NEXT ZI:IF PEEK(40959+ZN)<>0 THEN 980
+    937 ZQ=ZR:ZO=ZN:GOTO 931
+    940 IF ZQ<0 OR ZO+2<>ZL THEN 980
+    942 ZV=2047+ZL:POKE 1276,ZV AND 255:POKE 1277,INT(ZV/256):SYS 1152
+    943 END
+    970 CLOSE 2
+    980 %s:%s:PRINT "HTTP OR PRG ERROR: R RETRY / B BACK";
+    981 GET K$:IF K$="R" THEN 900
+    982 IF K$="B" OR K$=CHR$(157) THEN GOTO 500
+    983 GOTO 981
+ENDBASIC
+        $at->(52,3), $color->(2,0)); # 980
     my $n=990;
     while(@hex){my @chunk=splice(@hex,0,15);$b->line($n++,'DATA '.join(',',@chunk))}
 }

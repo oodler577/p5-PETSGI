@@ -98,21 +98,27 @@ sub _program {
     } else {
         _screen($p, 10, $target->columns, @header, '1 WHAT IS PETSGI?', '2 HOW DOES IT WORK?',
             '3 WHY PERL?', 'Q QUIT', '', @credit);
-        $p->line(200, 'GET K$:IF K$="" THEN 200');
-        $p->line(210, 'IF K$="1" THEN 300');
-        $p->line(220, 'IF K$="2" THEN 500');
-        $p->line(230, 'IF K$="3" THEN 700');
-        $p->line(240, 'IF K$="Q" THEN END');
-        $p->line(250, 'GOTO 200');
+        $p->lines(<<'ENDBASIC');
+        200 GET K$:IF K$="" THEN 200
+        210 IF K$="1" THEN 300
+        220 IF K$="2" THEN 500
+        230 IF K$="3" THEN 700
+        240 IF K$="Q" THEN END
+        250 GOTO 200
+ENDBASIC
         _screen($p, 300, $target->columns, 'WHAT IS PETSGI?', '', 'COMPUTERS LOAD BASIC',
             'PROGRAMS FROM A SERVER.', 'PERL GENERATES THEM.', '', 'ANY KEY: BACK');
         _screen($p, 500, $target->columns, 'HOW DOES IT WORK?', '', 'IEC DISK REQUESTS',
             'BECOME HTTP REQUESTS.', 'GET READS PROGRAMS.', 'POST OR PUT WRITES.', '', 'ANY KEY: BACK');
         _screen($p, 700, $target->columns, 'WHY PERL?', '', 'PERL CGI ON A SERVER',
             'CAN SHARE APP LOGIC', 'ACROSS COMPUTERS.', '', @credit, 'ANY KEY: BACK');
-        $p->line($_, 'GOTO 900') for (490,690,890);
-        $p->line(900, 'GET K$:IF K$="" THEN 900');
-        $p->line(910, 'GOTO 10');
+        $p->lines(<<'ENDBASIC');
+        490 GOTO 900
+        690 GOTO 900
+        890 GOTO 900
+        900 GET K$:IF K$="" THEN 900
+        910 GOTO 10
+ENDBASIC
         return $p;
     }
     $p->line(200, 'END');

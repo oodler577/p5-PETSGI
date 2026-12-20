@@ -1,6 +1,11 @@
 Revision history for PETSGI
 
-Unreleased (Meatloaf integration)
+0.003 (Unreleased)
+    - Add BASIC::Program->lines for heredocs and multiline numbered BASIC
+      source, retaining getter and array-reference setter compatibility.
+      Validate blocks atomically, preserve BASIC spacing and reuse line().
+    - Convert consecutive BASIC line calls throughout the shipped renderers
+      and countdown generator; verify 33 pre-refactor PRG fingerprints.
     - Add a reviewed, single-file pure-Perl X16 starter CGI, upload-only
       hosting guide, browser and CLI checks, and explicit HTTP/TLS limitations.
     - Suppress reference Meatloaf shortcodes on private portals and require

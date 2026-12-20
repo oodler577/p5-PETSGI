@@ -55,11 +55,16 @@ sub render {
         $b->line(500,'GET K$:IF K$="" THEN 500');
         $b->line(501,'IF K$="Q" THEN END');
         if ($count) {
-            $b->line(502,'IF K$=CHR$(145) AND M>1 THEN R=M:M=M-1:GOSUB 700:R=M:GOSUB 700:GOTO 500');
-            $b->line(503,"IF K\$=CHR\$(17) AND M<$count THEN R=M:M=M+1:GOSUB 700:R=M:GOSUB 700:GOTO 500");
-            $b->line(504,'IF K$=CHR$(13) THEN D$=U$(M):P$="":GOTO 900');
-            $b->line(700,$at->('15+2*R',4).':'.$color->(1,5).':P1$="  ":IF R=M THEN P1$="> ":'.$color->(0,7));
-            $b->line(701,'PRINT P1$;LEFT$(L$(R)+"        ",70);:'.$color->(1,0).':RETURN');
+            $b->lines(sprintf <<'ENDBASIC',
+            502 IF K$=CHR$(145) AND M>1 THEN R=M:M=M-1:GOSUB 700:R=M:GOSUB 700:GOTO 500
+            503 IF K$=CHR$(17) AND M<%s THEN R=M:M=M+1:GOSUB 700:R=M:GOSUB 700:GOTO 500
+            504 IF K$=CHR$(13) THEN D$=U$(M):P$="":GOTO 900
+            700 %s:%s:P1$="  ":IF R=M THEN P1$="> ":%s
+            701 PRINT P1$;LEFT$(L$(R)+"        ",70);:%s:RETURN
+ENDBASIC
+                $count, # 503
+                $at->('15+2*R',4), $color->(1,5), $color->(0,7), # 700
+                $color->(1,0)); # 701
         }
         my $k=510;
         for my $key(sort keys %{$p->{actions}}){$b->line($k++,qq{IF K\$="$key" THEN D\$="$p->{actions}{$key}":P\$="":GOTO 900})}
@@ -90,9 +95,11 @@ sub render {
         $put->(42,18+$filled,2,2,' ' x (40-$filled)) if $filled<40;
         $put->(46,18,7,0,($total-$t->{ready}).' LETTERS STILL NEED CHECKING.');
         $emit->('GOTO 500');
-        $b->line(500,'GET K$:IF K$="" THEN 500');
-        $b->line(501,'IF K$="B" OR K$=CHR$(157) OR K$=CHR$(13) THEN D$="list_1":P$="":GOTO 900');
-        $b->line(502,'GOTO 500');
+        $b->lines(<<'ENDBASIC');
+        500 GET K$:IF K$="" THEN 500
+        501 IF K$="B" OR K$=CHR$(157) OR K$=CHR$(13) THEN D$="list_1":P$="":GOTO 900
+        502 GOTO 500
+ENDBASIC
     } else {_choices($b,$emit,$p->{choices},42)}
     if ($opt{meatloaf}) {
         require PETSGI::Target::X16::MeatloafForm;
@@ -110,12 +117,17 @@ sub _choices {
         $b->line(520,qq{IF K\$=CHR\$(157) THEN D\$=U\$($i):P\$="":GOTO 900}) if $key eq 'B';
     }
     $emit->("FOR R=1 TO $count:GOSUB 700:NEXT R:GOTO 500");
-    $b->line(500,'GET K$:IF K$="" THEN 500');
-    $b->line(501,'IF K$=CHR$(145) AND M>1 THEN R=M:M=M-1:GOSUB 700:R=M:GOSUB 700:GOTO 500');
-    $b->line(502,"IF K\$=CHR\$(17) AND M<$count THEN R=M:M=M+1:GOSUB 700:R=M:GOSUB 700:GOTO 500");
-    $b->line(503,'IF K$=CHR$(13) THEN D$=U$(M):P$="":GOTO 900');
-    $b->line(525,'GOTO 500');
-    $b->line(700,$at->("$start+2*(R-1)",18).':'.$color->(1,0).':IF R=M THEN '.$color->(0,7));
-    $b->line(701,'PRINT LEFT$(L$(R)+"                                         ",40);:'.$color->(1,0).':RETURN');
+    $b->lines(sprintf <<'ENDBASIC',
+    500 GET K$:IF K$="" THEN 500
+    501 IF K$=CHR$(145) AND M>1 THEN R=M:M=M-1:GOSUB 700:R=M:GOSUB 700:GOTO 500
+    502 IF K$=CHR$(17) AND M<%s THEN R=M:M=M+1:GOSUB 700:R=M:GOSUB 700:GOTO 500
+    503 IF K$=CHR$(13) THEN D$=U$(M):P$="":GOTO 900
+    525 GOTO 500
+    700 %s:%s:IF R=M THEN %s
+    701 PRINT LEFT$(L$(R)+"                                         ",40);:%s:RETURN
+ENDBASIC
+        $count, # 502
+        $at->("$start+2*(R-1)",18), $color->(1,0), $color->(0,7), # 700
+        $color->(1,0)); # 701
 }
 1;

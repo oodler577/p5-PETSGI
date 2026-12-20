@@ -10,6 +10,10 @@ expected data, and hosting account constraints. Require a small plan
 and review the resulting source. Have it verify emulator behavior,
 byte lengths and content, and generate a deployment checklist.
 The programmer chooses the design and accepts the result.
+Use C<lines> with a single-quoted heredoc for consecutive numbered BASIC
+statements; use explicit C<sprintf> arguments for validated dynamic
+values. Keep Page DSL views when they are sufficient. Verify identical
+PRG bytes when converting existing renderers without behavior changes.
 
 =head1 EXAMPLE PROMPTS
 

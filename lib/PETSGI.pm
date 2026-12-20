@@ -3,7 +3,7 @@ package PETSGI;
 use strict;
 use warnings;
 
-our $VERSION = '0.002';
+our $VERSION = '0.003';
 
 sub run {
     my ($class, %args) = @_;
@@ -57,7 +57,7 @@ locally. The example below is a CGI for the X16 serial card.
 
 =head1 BETA STATUS
 
-PETSGI 0.002 is a beta release. Keywords may be added, renamed, or removed.
+PETSGI 0.003 is a beta release. Keywords may be added, renamed, or removed.
 Their meaning and the steps for setting up an application may change from
 release to release. Check F<Changes> and the documentation for the version
 you install.

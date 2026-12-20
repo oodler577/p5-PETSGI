@@ -63,3 +63,15 @@ still the maintainer's decision.
   is a separate reference download.
 - Pause for the account owner's shared-hosting walkthrough. Do not configure
   HTTPS, force redirects, advance the HTML subset, or publish to CPAN yet.
+
+
+## 0.003 numbered BASIC source
+
+Use BASIC::Program->lines with a single-quoted heredoc (available in
+0.003). It accepts LF/CRLF and validates records atomically; ordinary line
+insertion and dialect limitations remain unchanged. Dynamic templates use
+sprintf and trusted arguments. Converted the consecutive call sites and
+captured pre-refactor golden SHA-256 fingerprints across PET, IEC, X16
+serial/Meatloaf and the countdown generator. See t/116 and t/117.
+The release version is prepared but CPAN upload remains the maintainer's
+decision.

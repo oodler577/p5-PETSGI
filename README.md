@@ -27,6 +27,23 @@ archive. Installing the modules does not deploy those files to a server.
 For experimental IEC/HTTP development, see the
 [Meatloaf CGI manual](lib/PETSGI/Manual/Meatloaf.pod). The experimental R49 Meatloaf Santa and Guestbook CGIs use the same SQLite models as serialcard and a separate native IEC form transport.
 
+## Write native BASIC
+
+Use the Page DSL for portable text pages or the lower-level BASIC builder
+when you need native machine-specific behavior:
+
+```perl
+$p->lines(<<'ENDBASIC');
+10 PRINT "HELLO FROM PERL"
+20 GET K$:IF K$="" THEN 20
+30 END
+ENDBASIC
+```
+
+In 0.003 (under development) this appends numbered source, preserves the
+existing `line()` and `lines()` accessor APIs, and emits the same tokenized
+BASIC. See the Keywords POD for validation and dynamic templates.
+
 ## Host your first CGI
 
 [Shared-hosting quick start](http://petsgi.org/shared-hosting/) provides a
