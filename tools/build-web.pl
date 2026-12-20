@@ -10,15 +10,18 @@ use Getopt::Long qw(GetOptions);
 use JSON::PP qw(decode_json);
 
 my $web = "$Bin/../web";
+my $demo_shortcodes;
 my ($out,$origin) = ("$web/public", undef);
-GetOptions('output=s'=>\$out,'origin=s'=>\$origin) or die "Invalid options\n";
+GetOptions('output=s'=>\$out,'origin=s'=>\$origin,'demo-shortcodes!'=>\$demo_shortcodes) or die "Invalid options\n";
 sub read_file {
     my ($file,$mode)=@_;
     open my $fh,$mode,$file or die "$file: $!";
     local $/; return <$fh>;
 }
 my $data=decode_json(read_file("$web/applications.json",'<:raw'));
+$demo_shortcodes //= !defined($origin) || $origin eq $data->{origin};
 $origin //= $data->{origin};
+delete $_->{shortcode} for grep { !$demo_shortcodes } @{$data->{apps}};
 $origin =~ s{/$}{};
 die "Expected an HTTP origin, optionally with a site path\n"
     unless $origin =~ m{\Ahttp://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:/[A-Za-z0-9_-]+)*\z};
@@ -65,7 +68,7 @@ sub app_table {
         join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
         '</tbody></table></div>';
 }
-my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="#live">View live data</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
+my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
 <section id="applications"><h2>Choose your machine and connection</h2><div class="grid">};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -82,6 +85,15 @@ for my $p (@{$data->{platforms}}) {
 $home.='<h2>Legacy and diagnostic URLs</h2><p class="muted">Kept for older clients. Use the platform-specific URLs for new applications.</p><ul>'.
  join('',map {'<li>'.html_link('cgi-bin/'.$_->{cgi},$_->{title}).'</li>'} @{$data->{legacy}}).'</ul></section>';
 page('index.html','Application directory',$home);
+my $starter=q{<p class="kicker">Shared hosting · No shell or CPAN required</p><h1>Run your first PETSGI CGI</h1><p class="lede">Upload one Perl file to a web host that supports CGI, check its output in your browser, then LOAD and RUN it on your Commander X16.</p>
+<div class="actions"><a class="button" href="http://petsgi.org/downloads/PETSGI-HELLO-CGI.zip">Download starter ZIP</a><a class="button secondary" href="http://petsgi.org/cgi-bin/starter/hello.cgi?setup=1">Try the reference setup page</a><a href="http://petsgi.org/downloads/hello.cgi.txt" download="hello.cgi">Standalone CGI source</a></div>
+<h2>Upload and check</h2><ol><li>Confirm your hosting provider supports Perl CGI and standard Perl 5.16 or later. Extract the ZIP locally.</li><li>Open the hosting File Manager. Upload <code>hello.cgi</code> to your site's CGI-enabled directory, often <code>public_html/cgi-bin</code>.</li><li>Set permissions to 755: owner read/write/execute, group and others read/execute. Do not use 777. Retain Unix LF line endings; change the first line only if your host specifies another Perl interpreter.</li><li>Open your own <code>http://YOUR-DOMAIN/cgi-bin/hello.cgi?setup=1</code> in a browser. Click Run connection check. It checks HTTP status, binary Content-Type, exact lengths, compression and X16 BASIC links. No CPAN or database is required.</li><li>Enable native Meatloaf in X16 For All Time. At READY, type the LOAD and RUN commands displayed on your setup page, adjusting unit 10 if needed.</li></ol>
+<pre>LOAD"HTTP://YOUR-DOMAIN/CGI-BIN/HELLO.CGI",10
+RUN</pre><p>Expected: HELLO FROM YOUR OWN WEB HOST! and POWERED BY PERL PETSGI. The serialcard loader also accepts the plain HTTP CGI URL via its URL editor.</p>
+<h2>HTTP versus HTTPS</h2><p class="notice">The petsgi.org reference service is HTTP-only today. HTTP has no encryption or authenticated server identity; use it only for public, non-sensitive demos. HTTPS protects connections when certificates are validated. The serialcard loader requires HTTP, PETdisk MAX examples use HTTP, and Meatloaf TLS support depends on the device and firmware. Do not force HTTPS redirects until the actual client has been tested. Never enter sensitive or personal information into the HTTP demo.</p>
+<h2>Troubleshooting</h2><ul><li>Raw Perl source: remove the script and ask your host to enable CGI.</li><li>403/500: check CGI support, 755 permissions, Perl path/version and the host's error log.</li><li>Browser works, LOAD fails: verify binary output, Content-Length, redirects, DNS, protocol and IEC unit. A browser pass is not an emulator or hardware pass.</li></ul>
+<h2>For application authors</h2><p>Edit the two text lines in <code>sub greeting</code> near the end of the script; leave the embedded modules intact. For larger applications install PETSGI in a local Perl library. The starter packer is scoped to this pure-Perl application, not every CGI or SQLite. See the <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/SHARED-HOSTING.md">complete shared-hosting guide</a> and <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a>.</p>};
+page('shared-hosting/index.html','Host your own CGI',$starter);
 
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -131,8 +143,11 @@ RUN</pre>
         $body.=q{<h2>Native IEC emulator setup</h2><p>Use the R49 serial/network overlay with native Meatloaf support. Enable <code>-meatloaf</code> (device 10 by default). The 1541 can use device 9 and SD or HostFS usually uses 8. The two serial network cards are independent. Physical Meatloaf firmware compatibility remains experimental.</p>
 <p>Download a BASIC bootstrap below and use Run once in X16 For All Time with Meatloaf enabled, or run the matching emulator command. Select device 10 for these bootstraps. No serialcard driver, SD scratch file or drive ROM is required.</p>
 <pre>x16emu -rom rom.bin -meatloaf -bas PETSGI-MEATLOAF-SANTA.bas</pre><h2>Load directly from BASIC</h2>};
+        if ($demo_shortcodes) {
         $body.='<h3>Registered Meatloaf shortcodes</h3><pre>'.esc(join("\n\n", map {'LOAD"ML:'.$_->{shortcode}.'",10'."\nRUN"} grep {$_->{shortcode}} @apps)).'</pre>';
-        $body.='<p>These four shortcodes resolve through Meatloaf. X16HELLO uses conference.cgi/HELLO.PRG; X16PETSGI now loads the executable demo. The previous read-only directory is explicitly available at <code>conference.cgi/DISK/</code>.</p><h3>Direct CGI URLs</h3>';
+        $body.='<p>These four shortcodes resolve through Meatloaf. X16HELLO uses conference.cgi/HELLO.PRG; X16PETSGI now loads the executable demo. The previous read-only directory is explicitly available at <code>conference.cgi/DISK/</code>.</p>';
+        }
+        $body.='<h3>Direct CGI URLs</h3>';
         my @commands;
         for my $a (@apps) {
             my $url=$origin.'/cgi-bin/'.$a->{cgi};

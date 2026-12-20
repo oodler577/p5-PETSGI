@@ -10,7 +10,7 @@ sub slurp {
 my $catalog=decode_json(slurp('web/applications.json'));
 my $out=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--output',$out),0,'generate site from catalog';
-my @pages=('index.html',map {"$_->{id}/index.html"} @{$catalog->{platforms}});
+my @pages=('index.html','shared-hosting/index.html',map {"$_->{id}/index.html"} @{$catalog->{platforms}});
 for my $page (@pages) {
     is slurp("$out/$page"),slurp("web/public/$page"),"$page reproducible";
 }
@@ -45,4 +45,9 @@ for my $id (qw(vic20 c64 c64u c128)) {
     like $html,qr/Powered by Perl PETSGI/,"$id attribution";
     like $html,qr{/PROBE[.]SEQ},"$id probe instructions";
 }
+my $custom=tempdir(CLEANUP=>1);
+is system($^X,'tools/build-web.pl','--origin','http://example.test','--output',$custom),0,'custom-host guide generated';
+unlike slurp("$custom/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom portal omits demo shortcodes';
+unlike slurp("$custom/x16/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom guide omits demo shortcodes';
+like slurp("$custom/x16/meatloaf/PETSGI-MEATLOAF-HELLO.bas"),qr/HTTP:\/\/EXAMPLE[.]TEST/,'custom host in bootstrap';
 done_testing;

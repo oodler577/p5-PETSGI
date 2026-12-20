@@ -43,7 +43,12 @@ Report exactly which layer fails.
 
 Prepare a user-local Perl CGI installation for my shared host. Identify
 dependencies, interpreter, executable permissions, private data roots,
-cache permissions and HTTP smoke tests. Avoid requiring root.
+cache permissions and HTTP smoke tests. Avoid requiring root. For a first
+read-only X16 app, start from F<examples/hello.cgi>, use the reviewed
+F<tools/pack-hello.pl> closure and test with only core Perl available.
+Do not assume a fatpacked app can embed XS or database drivers. Preserve
+licenses and provide a browser checker plus actual emulator evidence.
+Avoid private data and forced TLS redirects on legacy HTTP endpoints.
 
 =back
 

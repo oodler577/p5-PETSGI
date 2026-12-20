@@ -113,7 +113,7 @@ RUN</pre>
         my $machine = _escape($info{machine} // 'Commander X16');
         my $unit = $info{device} // 10;
         my $direct = uc $url;
-        my $shortcode = _escape($info{shortcode});
+        my $shortcode = $ENV{PETSGI_DEMO_SHORTCODES} ? _escape($info{shortcode}) : '';
         my $command = $shortcode ? qq{<p>Meatloaf shortcode:</p><pre>LOAD"ML:$shortcode",$unit
 RUN</pre>} : '';
         $platform="$machine / Meatloaf";

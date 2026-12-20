@@ -14,5 +14,5 @@
 ^server/x16/apps/x16files/(?!(?:app\.pl|(?:prepare|refresh)-x16files\.pl|(?:audited|reviewed)-direct\.json|x16files-details\.tt)$)
 ^server/x16/apps/christmas/(?!(?:app\.pl|prepare-package\.pl)$)
 ^server/x16/apps/talk/(?!(?:slides\.json)$)
-^tools/(?!(?:build-web\.pl|compare-petdisk-php\.py|make-petdisk-demo\.pl|test-pet-santa-rom\.py|test-pet-guestbook-rom\.py|make-pet-guestbook-zip\.py)$)
-^web/(?!(?:applications\.json|templates/page\.html|public/(?:index\.html|assets/(?:petsgi\.css|x16-santa\.png|pet-guestbook\.png)|(?:x16/(?:serialcard|meatloaf)|pet40/petdisk-max|(?:vic20|c64|c64u|c128)/meatloaf)/index\.html|x16/meatloaf/PETSGI-MEATLOAF-(?:CONFERENCE|SANTA|GUESTBOOK|HELLO|STATUS|DIAGNOSTICS)\.bas|pet40/petdisk-max/(?:PETDISK(?:-WRITE)?\.CFG\.example|PETDISK-GUESTBOOK\.CFG|PETSGI-GUESTBOOK\.bat)))$)
+^tools/(?!(?:build-web\.pl|pack-hello\.pl|check-hosting\.pl|compare-petdisk-php\.py|make-petdisk-demo\.pl|test-pet-santa-rom\.py|test-pet-guestbook-rom\.py|make-pet-guestbook-zip\.py)$)
+^web/(?!(?:applications\.json|templates/page\.html|public/(?:index\.html|shared-hosting/index\.html|assets/(?:petsgi\.css|x16-santa\.png|pet-guestbook\.png)|(?:x16/(?:serialcard|meatloaf)|pet40/petdisk-max|(?:vic20|c64|c64u|c128)/meatloaf)/index\.html|x16/meatloaf/PETSGI-MEATLOAF-(?:CONFERENCE|SANTA|GUESTBOOK|HELLO|STATUS|DIAGNOSTICS)\.bas|pet40/petdisk-max/(?:PETDISK(?:-WRITE)?\.CFG\.example|PETDISK-GUESTBOOK\.CFG|PETSGI-GUESTBOOK\.bat)))$)

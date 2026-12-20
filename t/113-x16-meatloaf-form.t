@@ -65,6 +65,13 @@ sub valid_prg {
     ok eval { PETSGI::Target::X16::validate_prg($prg,'basic',5) },'linked BASIC PRG';
 }
 for my $app (qw(santa guestbook)) {
+    my ($unconfigured,undef,$message)=request($app,'meatloaf','GET','','',PETSGI_MEATLOAF_URL=>'');
+    is $unconfigured,503,'no default public follow-up URL';
+    like $message,qr/needs its private database and canonical URL configured/,'helpful configuration response';
+    my ($missing_db)=request($app,'meatloaf','GET','','',PETSGI_SANTA_DB=>'',PETSGI_GUESTBOOK_DB=>'');
+    is $missing_db,503,'private database required';
+    my ($invalid)=request($app,'meatloaf','GET','','',PETSGI_MEATLOAF_URL=>'http://example.test/unsafe?url=bad');
+    is $invalid,503,'invalid URL rejected before reading or mutation';
     my @r=request($app,'meatloaf','GET','unit=8','');
     valid_prg(@r,"$app GET");
     like $r[2],qr/\?UNIT=8&PAGE=/,'selected device carried in navigation URL';

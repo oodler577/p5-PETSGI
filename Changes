@@ -1,6 +1,10 @@
 Revision history for PETSGI
 
 Unreleased (Meatloaf integration)
+    - Add a reviewed, single-file pure-Perl X16 starter CGI, upload-only
+      hosting guide, browser and CLI checks, and explicit HTTP/TLS limitations.
+    - Suppress reference Meatloaf shortcodes on private portals and require
+      explicitly configured URLs and private DB paths for native IEC forms.
     - Resolve X16PETSGI to executable conference BASIC; retain its read-only
       directory at conference.cgi/DISK/ and the named program resources.
     - Add IEC hello, conference, status and stateless read/write test apps

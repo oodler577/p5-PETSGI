@@ -27,9 +27,17 @@ archive. Installing the modules does not deploy those files to a server.
 For experimental IEC/HTTP development, see the
 [Meatloaf CGI manual](lib/PETSGI/Manual/Meatloaf.pod). The experimental R49 Meatloaf Santa and Guestbook CGIs use the same SQLite models as serialcard and a separate native IEC form transport.
 
+## Host your first CGI
+
+[Shared-hosting quick start](http://petsgi.org/shared-hosting/) provides a
+single-file X16 Hello World CGI with bundled pure-Perl dependencies and a
+browser connection check. No shell access or CPAN installation is required on
+the hosting account. Read [the deployment guide](docs/SHARED-HOSTING.md) for
+permissions, HTTP limitations, advanced module installation, and file services.
+
 ## Live application directory
 
-Visit [the demo server](http://89.40.31.51/) for all available CGI URLs,
+Visit [the demo server](http://petsgi.org/) for all available CGI URLs,
 per-interface instructions, ZIP and PRG downloads, and read-only browser
 views of Santa and the guestbook. Signing or editing is done on native clients.
 See [portal sources and deployment](docs/WEB-PORTAL.md), the

@@ -8,10 +8,14 @@ use PETSGI::Target::X16 ();
 my $copy_hex = 'a5014864019cfa049cfb049cfe04a90185009c2d04a9a08d2e04a20220c6ffb03320cfff4820b7ff8dff04688d00a0ee2d04d003ee2e04eefa04d003eefb04adff0429bfd00eadff042940d00cadfb04c92090cda9018dfe0420ccff68850160eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaa9018500a9028502a9a08503a9018504a9088505b2029204e602d002e603e604d002e605a504cdfc04d0e9a505cdfd04d0e2a5048de103a5058de203a90485012060ca4c21cc';
 my $at=\&PETSGI::Target::X16::Theme::at;
 my $color=\&PETSGI::Target::X16::Theme::color;
+sub valid_url {
+    my ($url)=@_;
+    return defined($url) && $url =~ m{\Ahttps?://[a-z0-9.:\-]+/[a-z0-9._/\-]+\z} && length($url)<150;
+}
 sub transfer {
     my ($b,$url,$unit,$message)=@_;
     die "invalid Meatloaf unit" unless $unit =~ /\A(?:8|9|1[0-5])\z/;
-    die "invalid Meatloaf application URL" unless $url =~ m{\Ahttps?://[a-z0-9.:\-]+/[a-z0-9._/\-]+\z} && length($url)<150;
+    die "invalid Meatloaf application URL" unless valid_url($url);
     $message //= 'CONTACTING NORTH POLE...';
     $b->line(900,$at->(52,3).':'.$color->(7,0).':PRINT "'.$message.'";');
     $b->line(901,'IF LEN(P$)>254 THEN PRINT "FORM TOO LONG":GOTO 500');

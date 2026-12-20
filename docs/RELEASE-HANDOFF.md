@@ -17,7 +17,7 @@ The release stabilizes the demonstrated X16 serialcard and PET 4032 PETdisk MAX 
 
 ## Next release
 
-Implement a shared-hosting deployment tool, with a dry-run plan, configurable home/document/CGI roots, Perl interpreter detection, dependency checks, safe non-overwrite defaults for data, generated per-host guides, and smoke checks. Add future machine/interface catalog entries only after repeatable native tests. Keep physical PETdisk MAX writes marked unverified. The CPAN maintainer chooses when to upload this release.
+After the upload-only starter walkthrough, evaluate a generalized shared-hosting deployment tool, with a dry-run plan, configurable home/document/CGI roots, Perl interpreter detection, dependency checks, safe non-overwrite defaults for data, generated per-host guides, and smoke checks. Add future machine/interface catalog entries only after repeatable native tests. Keep physical PETdisk MAX writes marked unverified. The CPAN maintainer chooses when to upload this release.
 
 The additional PET Guestbook uses the shared X16 model, a native input editor,
 sequential firmware PUT and a receipt PRG. Include its client sources,
@@ -40,3 +40,26 @@ across 32 files. The reference server serves the new CGIs, portal and BASIC
 bootstraps. Actual firmware runtime, physical-hardware tests, and reliable
 ROM-backed 1541 writeback above 2 MHz remain future work. CPAN publication is
 still the maintainer's decision.
+
+
+## Shared-hosting first run (phases 1–3)
+
+- Reference domain: http://petsgi.org/; IP access preserved. HTTP only.
+- Upload-only guide: http://petsgi.org/shared-hosting/. Standalone CGI:
+  http://petsgi.org/cgi-bin/starter/hello.cgi?setup=1. ZIP:
+  http://petsgi.org/downloads/PETSGI-HELLO-CGI.zip.
+- Build from examples/hello.cgi with tools/pack-hello.pl --output /path/hello.cgi
+  using the reviewed versions in docs/SHARED-HOSTING.md; do not bundle all
+  installed modules or XS indiscriminately. Preserve STARTER-LICENSES.md.
+- Test the packed output with PETSGI_TEST_PACKED=/absolute/path/hello.cgi
+  prove -l t/115-standalone-hello.t and tools/check-hosting.pl against the
+  deployed HTTP URL. The browser checker was also exercised using its actual
+  JavaScript and live GET/HEAD requests; R49 native Meatloaf device 10 ran the
+  live CGI and displayed the expected greeting.
+- The Apache site explicitly sets PETSGI_DEMO_SHORTCODES=1 and each native
+  Meatloaf form endpoint's canonical URL and existing private database path.
+  Do not use these demo values on another host. The source tree and CPAN
+  distribution provide the builder and editable example; the generated ZIP
+  is a separate reference download.
+- Pause for the account owner's shared-hosting walkthrough. Do not configure
+  HTTPS, force redirects, advance the HTML subset, or publish to CPAN yet.

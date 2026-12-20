@@ -32,9 +32,21 @@ exit if browser_info(
 use PETSGI::App::Santa;
 use PETSGI::Adapter::X16FormCGI;
 use PETSGI::Target::X16::Santa;
-my $db=$ENV{PETSGI_SANTA_DB}//"$FindBin::RealBin/../../../santa/good-list.sqlite";
+use PETSGI::Target::X16::MeatloafForm ();
+# Explicit, administrator-selected destination and existing private database.
+# Never construct a follow-up URL from the incoming Host header.
+my $db=$ENV{PETSGI_SANTA_DB};
+my $url=$ENV{PETSGI_MEATLOAF_URL};
+unless (defined $db && $db =~ m{\A/} && -f $db &&
+        PETSGI::Target::X16::MeatloafForm::valid_url($url)) {
+    CGI::Tiny::cgi {
+        $_->set_response_status(503);
+        $_->set_response_type('text/plain');
+        $_->render(text => 'PETSGI application needs its private database and canonical URL configured.');
+    };
+    exit;
+}
 my $app=PETSGI::App::Santa->new(db=>$db);
-my $url=$ENV{PETSGI_MEATLOAF_URL} // "http://89.40.31.51/cgi-bin/x16/meatloaf/santa.cgi";
 my $unit=$ENV{PETSGI_MEATLOAF_UNIT} // 10;
 PETSGI::Adapter::X16FormCGI->run(
     meatloaf=>1,unit=>$unit,

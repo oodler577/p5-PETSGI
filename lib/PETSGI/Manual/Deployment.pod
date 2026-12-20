@@ -2,6 +2,22 @@
 
 PETSGI::Manual::Deployment - run PETSGI under Apache or shared-hosting CGI
 
+=head1 FIRST CGI WITHOUT CPAN
+
+L<http://petsgi.org/shared-hosting/> provides an upload-only X16 starter
+CGI and a browser setup checker. Extract the ZIP and upload hello.cgi to
+the CGI-enabled directory (often public_html/cgi-bin), set permission 755,
+and open its URL with C<?setup=1>. The checker verifies binary GET and HEAD,
+lengths and BASIC links. Follow the displayed Meatloaf LOAD and RUN commands.
+The starter bundles reviewed pure-Perl dependencies, not SQLite or arbitrary
+applications. Source and build tool are F<examples/hello.cgi> and
+F<tools/pack-hello.pl>. See F<docs/SHARED-HOSTING.md>.
+
+HTTP is unencrypted and unauthenticated: public demo data only. Legacy
+serialcard loaders require HTTP. PETdisk MAX examples use HTTP. Meatloaf
+TLS support varies by device; verify certificate validation and protocol on
+the target before enabling redirects. The reference site is HTTP-only.
+
 =head1 SHARED HOSTING
 
 Use an account with Perl CGI enabled. Find the CGI directory and Perl
@@ -41,7 +57,7 @@ and write access to any cache directory the application uses.
 The source distribution includes F<web/applications.json>, the HTML
 templates and static output, and F<tools/build-web.pl> to regenerate
 the portal for a different origin. The live reference is
-L<http://89.40.31.51/>. Deploy static files into the document root
+L<http://petsgi.org/>. Deploy static files into the document root
 without deleting existing downloads. Deploy the CGI and Perl libraries
 with their source-relative layout.
 

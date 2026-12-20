@@ -12,7 +12,7 @@ my @expected = (
     (map { "cgi-bin/web/$_.cgi" } qw(santa guestbook)),
     (map { "cgi-bin/x16/serialcard/$_.cgi" }
         qw(catalog christmas conference guestbook hello-world pod readings santa talk wikipedia x16files)),
-    (map { "examples/$_.cgi" } qw(meatloaf pcc-demo-c64 pcc-demo-pet petdisk-max)),
+    (map { "examples/$_.cgi" } qw(hello meatloaf pcc-demo-c64 pcc-demo-pet petdisk-max)),
 );
 is_deeply [sort @cgi], [sort @expected], 'all supported CGI drivers are present';
 for my $f (sort @cgi) {
