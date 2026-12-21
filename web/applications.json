@@ -8,7 +8,8 @@
       "status": "Emulator tested",
       "tag": "X16 / serialcard",
       "description": "Native BASIC pages, menus and forms delivered over x16net. Use the R49 serial-network overlay or the physical serial card. Hardware interoperability is still being validated.",
-      "guide": "x16"
+      "guide": "x16",
+      "device": "x16-serialcard"
     },
     {
       "id": "pet40/petdisk-max",
@@ -17,7 +18,8 @@
       "status": "Firmware-backed VICE tested",
       "tag": "PET 4032 / PETdisk MAX",
       "description": "Load tokenized BASIC from a remote virtual disk. Read-only applications and opt-in sequential form writes use separate configurations.",
-      "guide": "pet"
+      "guide": "pet",
+      "device": "petdisk-max"
     },
     {
       "id": "x16/meatloaf",
@@ -26,7 +28,8 @@
       "status": "Native IEC emulator tested",
       "tag": "X16 / Meatloaf",
       "description": "Native BASIC over IEC: conference, Hello World, shared Santa and Guestbook, plus live status and non-persistent read/write probes. Physical firmware remains experimental.",
-      "guide": "meatloaf"
+      "guide": "meatloaf",
+      "device": "meatloaf"
     },
     {
       "id": "vic20/meatloaf",
@@ -35,7 +38,8 @@
       "status": "Experimental · HTTP/PRG tests only",
       "tag": "Commodore VIC-20 / Meatloaf",
       "description": "Unexpanded VIC-20 (BASIC 2, 22 columns, $1001); expanded configurations are not yet qualified. Hardware and emulator interoperability not yet verified.",
-      "guide": "iec"
+      "guide": "iec",
+      "device": "meatloaf"
     },
     {
       "id": "c64/meatloaf",
@@ -44,7 +48,8 @@
       "status": "Experimental · HTTP/PRG tests only",
       "tag": "Commodore 64 / Meatloaf",
       "description": "Native C64 BASIC 2, 40 columns, $0801. Hardware and emulator interoperability not yet verified.",
-      "guide": "iec"
+      "guide": "iec",
+      "device": "meatloaf"
     },
     {
       "id": "c64u/meatloaf",
@@ -53,7 +58,8 @@
       "status": "Experimental · HTTP/PRG tests only",
       "tag": "Commodore 64 Ultimate / Meatloaf",
       "description": "C64-compatible BASIC mode, 40 columns, $0801; distinct hardware test target. Hardware and emulator interoperability not yet verified.",
-      "guide": "iec"
+      "guide": "iec",
+      "device": "meatloaf"
     },
     {
       "id": "c128/meatloaf",
@@ -62,7 +68,8 @@
       "status": "Experimental · HTTP/PRG tests only",
       "tag": "Commodore 128 / Meatloaf",
       "description": "Native C128 BASIC 7 in 40-column mode, $1C01; not C64 compatibility mode. Hardware and emulator interoperability not yet verified.",
-      "guide": "iec"
+      "guide": "iec",
+      "device": "meatloaf"
     }
   ],
   "apps": [

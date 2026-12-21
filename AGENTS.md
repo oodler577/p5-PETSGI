@@ -120,8 +120,9 @@ For a small append-only shared application, use App::Guestbook,
 Target::X16::Guestbook and guestbook.cgi as the example. Reuse Form and
 X16FormCGI for bounded POST, validated fields, transactional writes and
 idempotent requests. Never treat user text as BASIC source or HTML; input
-is restricted to the documented form alphabet. No authentication,
-moderation or other transport is implemented. Keep the private database
+is restricted to the documented form alphabet. The public demos provide no authentication or moderation.
+The PETdisk MAX and native X16 Meatloaf variants use the same model
+with separate transport-specific form handlers. Keep the private database
 outside the web root. See docs/GUESTBOOK.md. All distributed CGI entry
 points have their own MIT notice; preserve it in new examples without
 changing the library/third-party asset licenses.

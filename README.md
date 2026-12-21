@@ -2,8 +2,10 @@
 
 PETSGI turns Perl views into executable Commodore BASIC programs. A PET
 4032 can load a program by name from a virtual disk. A Commander X16 with
-a serial network card can fetch the next page from a CGI. The server runs
-the Perl code. The client runs the BASIC it receives.
+a serial network card or native Meatloaf IEC device can fetch executable
+pages from a CGI. The server runs the Perl code; the client runs the BASIC
+it receives. Additional experimental Meatloaf targets include VIC-20, C64,
+C64 Ultimate and C128. See the wiki for tested configurations and limits.
 
 - [Quick start and project wiki](https://github.com/oodler577/p5-PETSGI/wiki)
 - [X16 loader and build](client/x16/serialcard/README.md)
@@ -40,7 +42,7 @@ $p->lines(<<'ENDBASIC');
 ENDBASIC
 ```
 
-In 0.003 (under development) this appends numbered source, preserves the
+Since 0.003, this accepts numbered source, preserves the
 existing `line()` and `lines()` accessor APIs, and emits the same tokenized
 BASIC. See the Keywords POD for validation and dynamic templates.
 
@@ -51,8 +53,9 @@ single-file X16 Hello World CGI with bundled pure-Perl dependencies and a
 browser connection check. The [single-file example catalog](docs/STANDALONE-EXAMPLES.md)
 includes the two PHP-protocol file services and other curated applications.
 Build them from the extracted distribution using tools/pack-examples.pl.
-A general-purpose packager is planned, not released. No shell access or CPAN installation is required on
-the hosting account. Read [the deployment guide](docs/SHARED-HOSTING.md) for
+A general-purpose packager is planned, not released. No shell access or
+CPAN installation is required on the hosting account for these examples.
+Read [the deployment guide](docs/SHARED-HOSTING.md) for
 permissions, HTTP limitations, advanced module installation, and file services.
 
 ## Live application directory
@@ -60,6 +63,9 @@ permissions, HTTP limitations, advanced module installation, and file services.
 Visit [the demo server](http://petsgi.org/) for all available CGI URLs,
 per-interface instructions, ZIP and PRG downloads, and read-only browser
 views of Santa and the guestbook. Signing or editing is done on native clients.
+The [network device directory](http://petsgi.org/devices/) provides
+shareable PETdisk MAX, Meatloaf and X16 serialcard overviews, including
+upstream links, protocol mapping and the detailed technical wiki.
 See [portal sources and deployment](docs/WEB-PORTAL.md), the
 [PETdisk MAX file service](docs/PETDISK-FILE-SERVICE.md) and the
 [release handoff](docs/RELEASE-HANDOFF.md).

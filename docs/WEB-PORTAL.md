@@ -1,10 +1,12 @@
 # Application directory and live views
 
-Reference server: <http://petsgi.org/> (HTTP only). The portal is a static directory generated from `web/applications.json` with `tools/build-web.pl`. It lists the actual shipped native demos, grouped by machine and interface; experimental Meatloaf entries are explicitly labeled. VIC-20, C64, C64 Ultimate and C128 test endpoints are listed separately from verified device support.
+Reference server: <http://petsgi.org/> (HTTP only). The portal is a static directory generated from `web/applications.json` and `web/devices.json` with `tools/build-web.pl`. It lists the actual shipped native demos, grouped by machine and interface; experimental Meatloaf entries are explicitly labeled. VIC-20, C64, C64 Ultimate and C128 test endpoints are listed separately from verified device support.
 
 | Page | Purpose |
 | --- | --- |
 | / | Application directory, live views and legacy CGI links |
+| /devices/ | Device directory and shareable upstream/maintainer overviews |
+| /devices/petdisk-max/, /devices/meatloaf/, /devices/x16-serialcard/ | Device-specific I/O mapping, evidence, upstream and technical wiki links |
 | /shared-hosting/ | Upload-only first CGI, download and connection checker |
 | /x16/serialcard/ | X16 card, emulator, bootstrap PRG, per-app ZIP/PRG and CGI URLs |
 | /pet40/petdisk-max/ | Physical PETdisk MAX and modified VICE, download configurations, BASIC commands, and upstream PHP link |
@@ -27,3 +29,5 @@ the generated PRG and a separate downloadable complete Windows emulator ZIP. The
 [PET-GUESTBOOK.md](PET-GUESTBOOK.md) and the client README for its packaging.
 The existing generic unit 8 file service is still available using the
 original configuration.
+
+The device catalog is maintained separately from the machine/application inventory. Each platform declares its device ID. Device pages link back to every associated machine guide and to the deeper [Network Devices wiki](https://github.com/oodler577/p5-PETSGI/wiki/Network-Devices). Keep device capabilities and emulator/physical evidence aligned in both places.

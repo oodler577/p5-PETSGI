@@ -107,7 +107,7 @@ For the PET-specific implementation see PETDISK-FILE-SERVICE.md.
 
 ## Advanced: generate from the CPAN source distribution
 
-Extract PETSGI-0.003.tar.gz (when released) and change to its top directory.
+Extract PETSGI-0.003.tar.gz and change to its top directory.
 The build script uses the explicitly reviewed dependency versions. Install
 these on the **build machine**, not the upload-only account:
 

@@ -19,6 +19,8 @@ sub read_file {
     local $/; return <$fh>;
 }
 my $data=decode_json(read_file("$web/applications.json",'<:raw'));
+my $devices=decode_json(read_file("$web/devices.json",'<:raw'));
+my %device=map { $_->{id} => $_ } @$devices;
 my $standalone=decode_json(read_file("$web/standalone-examples.json",'<:raw'));
 my %by_app=map { $_->{app} => $_ } grep {$_->{app}} @$standalone;
 my $reference=$data->{origin};
@@ -44,6 +46,11 @@ sub page {
     my %v=(title=>esc($title),root=>$root,body=>$body);
     (my $html=$template)=~s/\{\{(\w+)\}\}/$v{$1}/ge;
     write_text($name,$html);
+}
+sub device_link {
+    my ($p,$root)=@_;
+    my $d=$device{$p->{device}} or die "Unknown device for $p->{id}\n";
+    return html_link($root.'devices/'.$d->{id}.'/index.html','About '.$d->{title});
 }
 sub connect_link { my ($a,$root)=@_;return html_link($root.'cgi-bin/'.$a->{cgi},'Connect / CGI','button') }
 sub view_link {
@@ -82,7 +89,11 @@ my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Na
 <section id="applications"><h2>Choose your machine and connection</h2><div class="grid">};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
-    $home.='<article class="card"><p class="status">'.esc($p->{status}).'</p><h3>'.esc($p->{machine}).'</h3><strong>'.esc($p->{interface}).'</strong><p>'.esc($p->{description}).'</p>'.html_link("$p->{id}/index.html",scalar(@apps).(@apps==1?' application':' applications').' & setup','button').'</article>';
+    $home.='<article class="card"><p class="status">'.esc($p->{status}).'</p><h3>'.esc($p->{machine}).'</h3><strong>'.esc($p->{interface}).'</strong><p>'.esc($p->{description}).'</p>'.html_link("$p->{id}/index.html",scalar(@apps).(@apps==1?' application':' applications').' & setup','button').'<p>'.device_link($p,'').'</p></article>';
+}
+$home.='</div></section><section id="devices"><h2>Network devices</h2><p>Learn how PETSGI connects Commodore disk and network operations to HTTP applications, with upstream project links and test evidence.</p><div class="grid">';
+for my $d (@$devices) {
+    $home.='<article class="card"><h3>'.esc($d->{title}).'</h3><p>'.esc($d->{interface}).'</p><p>'.esc($d->{summary}).'</p>'.html_link("devices/$d->{id}/index.html",'Device overview','button').'</article>';
 }
 $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><div class="grid">
 <article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16 or write-enabled PET client.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a></div></article>
@@ -95,6 +106,45 @@ for my $p (@{$data->{platforms}}) {
 $home.='<h2>Legacy and diagnostic URLs</h2><p class="muted">Kept for older clients. Use the platform-specific URLs for new applications.</p><ul>'.
  join('',map {'<li>'.html_link('cgi-bin/'.$_->{cgi},$_->{title}).'</li>'} @{$data->{legacy}}).'</ul></section>';
 page('index.html','Application directory',$home);
+
+my $device_home=q{<h1>Network devices</h1><p class="lede">PETSGI began with PETdisk MAX and Meatloaf: familiar Commodore disk commands become HTTP requests, and a Perl CGI answers with a native program or data. The X16 serialcard uses an explicit HTTP loader instead. The devices are independent of the machine's BASIC rendering target.</p><div class="grid">};
+my $wiki='https://github.com/oodler577/p5-PETSGI/wiki/';
+for my $d (@$devices) {
+    my @platforms=grep {$_->{device} eq $d->{id}} @{$data->{platforms}};
+    die "No platform for $d->{id}" unless @platforms;
+    $device_home.='<article class="card"><h2>'.esc($d->{title}).'</h2><p>'.esc($d->{summary}).'</p>'.html_link("$d->{id}/index.html",'Device details','button').' '.html_link($wiki.$d->{wiki},'Technical wiki').'</article>';
+    my $root='../../';
+    my $body='<p>'.html_link('../index.html','All network devices').'</p><p class="kicker">'.esc($d->{interface}).'</p><h1>'.esc($d->{title}).'</h1><p class="lede">'.esc($d->{summary}).'</p><div class="actions">'.
+        html_link($wiki.$d->{wiki},'Technical wiki and maintainer notes','button').' '.html_link($root.$d->{demo},'Try a live CGI','button secondary').'</div>'.
+        '<h2>Why PETSGI uses this device</h2><p>'.esc($d->{why}).'</p><pre>'.esc($d->{flow}).'</pre>'.
+        '<h2>What crosses the HTTP boundary</h2><div class="table-wrap"><table><thead><tr><th>Client operation</th><th>HTTP request</th><th>Response</th></tr></thead><tbody>';
+    for my $row (@{$d->{operations}}) {
+        $body.='<tr>'.join('',map {'<td>'.esc($_).'</td>'} @$row).'</tr>';
+    }
+    $body.='</tbody></table></div><h2>Try it</h2><p>'.esc($d->{setup}).'</p>';
+    # ML: registration belongs to the reference origin, never a custom portal.
+    my $commands=$d->{commands};
+    if ($d->{id} eq 'meatloaf') {
+        my $direct='LOAD"'.uc($origin.'/cgi-bin/x16/meatloaf/hello.cgi').'",10'."\nRUN";
+        $commands=$demo_shortcodes ? "$commands\n\n$direct" : $direct;
+    }
+    $body.='<pre>'.esc($commands).'</pre><h3>Machine-specific setup and applications</h3><ul>';
+    for my $p (@platforms) {
+        $body.='<li>'.html_link($root.$p->{id}.'/index.html',$p->{machine}).' — '.esc($p->{status}).'</li>';
+    }
+    $body.='</ul><h2>What has been verified</h2><p class="notice">'.esc($d->{evidence}).'</p><h2>Run your own CGI</h2><p>'.html_link("$reference/downloads/standalone/$d->{download}.cgi",$d->{download_name},'button').' '.html_link($root.'shared-hosting/index.html#examples','Deployment instructions').' '.html_link("$reference/cgi-bin/standalone/$d->{download}.cgi",'Live standalone information').'</p>';
+    if ($d->{id} ne 'x16-serialcard') {
+        $body.='<p>The single-file file service uses a dedicated directory and defaults to read-only. It is an independent Perl implementation of the device-facing protocol, not a public shared disk or the original PHP code.</p>';
+    }
+    $body.='<h2>Upstream and developer resources</h2><ul>';
+    for my $l (@{$d->{links}}) {
+        $body.='<li>'.html_link($l->[1],$l->[0]).'</li>';
+    }
+    $body.='<li>'.html_link($wiki.$d->{wiki},'PETSGI technical wiki, protocol and test notes').'</li></ul>';
+    page("devices/$d->{id}/index.html",$d->{title},$body);
+}
+$device_home.='</div><p>These are the three current device integrations. Calypsocard is a future access method, not a supported device in this release.</p>';
+page('devices/index.html','Network devices',$device_home);
 my $starter=q{<p class="kicker">Shared hosting · No shell or CPAN required</p><h1>Run your first PETSGI CGI</h1><p class="lede">Upload one Perl file to a web host that supports CGI, check its output in your browser, then LOAD and RUN it on your Commander X16.</p>
 <div class="actions"><a class="button" href="http://petsgi.org/downloads/PETSGI-HELLO-CGI.zip">Download starter ZIP</a><a class="button secondary" href="http://petsgi.org/cgi-bin/starter/hello.cgi?setup=1">Try the reference setup page</a><a href="http://petsgi.org/downloads/hello.cgi.txt" download="hello.cgi">Standalone CGI source</a></div>
 <h2>Upload and check</h2><ol><li>Confirm your hosting provider supports Perl CGI and standard Perl 5.16 or later. Extract the ZIP locally.</li><li>Open the hosting File Manager. Upload <code>hello.cgi</code> to your site's CGI-enabled directory, often <code>public_html/cgi-bin</code>.</li><li>Set permissions to 755: owner read/write/execute, group and others read/execute. Do not use 777. Retain Unix LF line endings; change the first line only if your host specifies another Perl interpreter.</li><li>Open your own <code>http://YOUR-DOMAIN/cgi-bin/hello.cgi?setup=1</code> in a browser. Click Run connection check. It checks HTTP status, binary Content-Type, exact lengths, compression and X16 BASIC links. No CPAN or database is required.</li><li>Enable native Meatloaf in X16 For All Time. At READY, type the LOAD and RUN commands displayed on your setup page, adjusting unit 10 if needed.</li></ol>
@@ -112,12 +162,13 @@ for my $e (@$standalone) {
 }
 $starter.='</tbody></table></div><h3>Run your uploaded application</h3><p>Upload the downloaded .cgi with permission 755; open its URL in a browser for machine-specific instructions. Meatloaf: LOAD the exact CGI URL, then RUN. Serialcard: use the matching client PRG and its URL editor. PETdisk MAX: map the CGI in PETDISK.CFG and LOAD the named program on its configured device. Use HTTP for clients that do not support TLS.</p><h3>PHP-protocol file services</h3><p>Download meatloaf-files.cgi or petdisk-files.cgi. In File Manager create an administrator-controlled directory outside the public web root, place only approved files in it, then edit the CGI configuration at the end: replace <code>/home/ACCOUNT/petsgi-files</code> with your absolute directory path. Keep <code>$allow_write = 0</code> for public use. On the PET map unit 8 and use LOAD "$",8; on Meatloaf use a directory URL ending in / or the full URL of a named PRG. Never point the service at your whole account or enable writes on public endpoints. <a href="https://github.com/oodler577/p5-PETSGI/wiki/Shared-Hosting">Full configuration and upstream protocol details</a>.</p></section>';
 $starter.='<section id="advanced"><h2>Advanced: build these examples</h2><p>From the extracted PETSGI 0.003 CPAN source archive, install the reviewed build-only dependencies listed in <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/STANDALONE-EXAMPLES.md">the build guide</a>. Run:</p><pre>perl tools/pack-examples.pl --output ./standalone</pre><p>The command builds only the curated examples. A general-purpose tool to generate single-file PETSGI applications is planned, but has not yet been released. SQLite/XS, remote readers, and arbitrary application data are not embedded by this example builder.</p></section>';
+$starter.='<p>'.html_link('../devices/index.html','Choose a network device and access method').'</p>';
 page('shared-hosting/index.html','Host your own CGI',$starter);
 
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
     my $root='../../';
-    my $body='<p class="kicker">'.esc($p->{interface}).'</p><h1>'.esc($p->{machine}).'</h1><p class="lede">'.esc($p->{description}).'</p><p class="status">'.esc($p->{status}).'</p>';
+    my $body='<p class="kicker">'.esc($p->{interface}).'</p><h1>'.esc($p->{machine}).'</h1><p class="lede">'.esc($p->{description}).'</p><p class="status">'.esc($p->{status}).'</p><p>'.device_link($p,$root).'</p>';
     if ($p->{guide} eq 'x16') {
         $body.=q{<h2>Hardware and emulator</h2><p>Use the physical Serial &amp; ESP32 Network Card, or the R49 serial-network overlay in <a href="https://github.com/retrodores/x16-for-all-time/releases">X16 For All Time</a>. Select the serial card, 8 MHz 65C02 and 2 MB banked RAM. Emulator testing covers the demo applications; physical card testing is separate.</p>
 <div class="actions"><a class="button" href="../../downloads/PETSGI-X16-ALL.zip">All X16 demo clients</a><a href="../../downloads/x16net.bin">x16net.bin driver</a><a href="https://github.com/oodler577/x16-emulator/releases/tag/serial-network-v0.2.1">R49 serial-network overlay</a><a href="https://github.com/retrodores/x16net">x16net project</a></div>

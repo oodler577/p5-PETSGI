@@ -1,6 +1,9 @@
 Revision history for PETSGI
 
 0.003 (Unreleased)
+    - Add a shareable network-device directory with PETdisk MAX, Meatloaf
+      and X16 serialcard pages, upstream and technical wiki links, and
+      explicit protocol mappings and test-evidence boundaries.
     - Provide 28 curated single-file deployable CGI examples, including
       PETdisk MAX and Meatloaf file-service work-alikes. Embed reviewed
       Perl dependencies and static reading/talk assets; file-service roots
@@ -28,7 +31,7 @@ Revision history for PETSGI
       generated PRG links, and Powered by Perl PETSGI attribution.
     - Add opt-in executable entrypoint/directory prefix and bounded raw
       body handling in the Meatloaf binding. No new DSL keywords.
-    - On the Meatloaf integration branch, restrict explicit query operations
+    - Restrict explicit Meatloaf query operations
       to appropriate HTTP methods, reject ambiguous/truncated requests, and
       return 405 for read-only Meatloaf file writes.
     - Add a bounded, non-persistent HTTP echo CGI, protocol fixtures and
@@ -100,6 +103,7 @@ Revision history for PETSGI
     - Show audited download status and keep verified PRGs runnable from the menu.
 
 0.02_001  2026-11-12
+    - Pre-CPAN development snapshot (not a CPAN release).
     - Redux around CGI::Tiny, Dispatch::Fu, and shared-hosting deployment.
     - Separate PETdisk MAX and Meatloaf bindings over one normalized core.
     - PETdisk PHP work-alike with directory/stat/range/PUT support.
@@ -110,4 +114,4 @@ Revision history for PETSGI
     - Device mocks, unit tests, and GitHub Actions CI.
 
 0.01  2026-08-30
-    - Initial PETSGI prototype.
+    - Initial PETSGI prototype (pre-CPAN, not a CPAN release).

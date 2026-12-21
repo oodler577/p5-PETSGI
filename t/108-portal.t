@@ -10,9 +10,31 @@ sub slurp {
 my $catalog=decode_json(slurp('web/applications.json'));
 my $out=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--output',$out),0,'generate site from catalog';
-my @pages=('index.html','shared-hosting/index.html',map {"$_->{id}/index.html"} @{$catalog->{platforms}});
+my $devices=decode_json(slurp('web/devices.json'));
+my @pages=('index.html','shared-hosting/index.html','devices/index.html',
+    (map {"devices/$_->{id}/index.html"} @$devices),map {"$_->{id}/index.html"} @{$catalog->{platforms}});
 for my $page (@pages) {
     is slurp("$out/$page"),slurp("web/public/$page"),"$page reproducible";
+}
+my %device=map { $_->{id} => $_ } @$devices;
+is scalar(keys %device),3,'three current device integrations';
+for my $d (@$devices) {
+    my $path="devices/$d->{id}/index.html";
+    my $html=slurp("$out/$path");
+    like slurp("$out/index.html"),qr{href="\Q$path\E"}, "$d->{id} on homepage";
+    like slurp("$out/devices/index.html"),qr{href="\Q$d->{id}\E/index[.]html"}, "$d->{id} in directory";
+    like $html,qr{https://github[.]com/oodler577/p5-PETSGI/wiki/\Q$d->{wiki}\E"}, "$d->{id} links to technical wiki";
+    like $html,qr{href="../../\Q$d->{demo}\E"}, "$d->{id} live CGI link";
+    like $html,qr{downloads/standalone/\Q$d->{download}\E[.]cgi}, "$d->{id} standalone download";
+    like $html,qr{What has been verified}, "$d->{id} evidence section";
+    for my $link (@{$d->{links}}) {
+        like $html,qr{\Q$link->[1]\E}, "$d->{id} upstream resource";
+    }
+}
+for my $p (@{$catalog->{platforms}}) {
+    ok exists($device{$p->{device}}), "$p->{id} has a known network device";
+    like slurp("$out/$p->{id}/index.html"),qr{href="../../devices/\Q$p->{device}\E/index[.]html"}, "$p->{id} links device page";
+    like slurp("$out/devices/$p->{device}/index.html"),qr{href="../../\Q$p->{id}\E/index[.]html"}, "$p->{id} linked back from device";
 }
 for my $app (@{$catalog->{apps}}) {
     ok -f "cgi-bin/$app->{cgi}", "$app->{cgi} packaged";
@@ -58,5 +80,7 @@ my $custom=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--origin','http://example.test','--output',$custom),0,'custom-host guide generated';
 unlike slurp("$custom/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom portal omits demo shortcodes';
 unlike slurp("$custom/x16/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom guide omits demo shortcodes';
+unlike slurp("$custom/devices/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom device page omits reference shortcodes';
+like slurp("$custom/devices/meatloaf/index.html"),qr{HTTP://EXAMPLE[.]TEST/CGI-BIN/X16/MEATLOAF/HELLO[.]CGI}, 'custom device page uses direct URL';
 like slurp("$custom/x16/meatloaf/PETSGI-MEATLOAF-HELLO.bas"),qr/HTTP:\/\/EXAMPLE[.]TEST/,'custom host in bootstrap';
 done_testing;
