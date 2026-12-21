@@ -11,11 +11,17 @@ my $catalog=decode_json(slurp('web/applications.json'));
 my $out=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--output',$out),0,'generate site from catalog';
 my $devices=decode_json(slurp('web/devices.json'));
-my @pages=('index.html','shared-hosting/index.html','devices/index.html',
+my @pages=('index.html','about-for-ai.md','llms.txt','shared-hosting/index.html','devices/index.html',
     (map {"devices/$_->{id}/index.html"} @$devices),map {"$_->{id}/index.html"} @{$catalog->{platforms}});
 for my $page (@pages) {
     is slurp("$out/$page"),slurp("web/public/$page"),"$page reproducible";
 }
+like slurp("$out/llms.txt"),qr{http://petsgi[.]org/about-for-ai[.]md},'llms.txt points to canonical guide';
+like slurp("$out/about-for-ai.md"),qr{PETSGI[.]pm},'AI guide links main POD';
+like slurp("$out/about-for-ai.md"),qr{standalone/meatloaf-files[.]cgi},'AI guide links bundled Meatloaf CGI';
+like slurp("$out/about-for-ai.md"),qr{standalone/petdisk-files[.]cgi},'AI guide links bundled PETdisk CGI';
+like slurp("$out/index.html"),qr{href="about-for-ai[.]md"},'AI guide discoverable on homepage';
+like slurp("$out/devices/meatloaf/index.html"),qr{href="../../about-for-ai[.]md"},'AI guide linked on device pages';
 my %device=map { $_->{id} => $_ } @$devices;
 is scalar(keys %device),3,'three current device integrations';
 for my $d (@$devices) {

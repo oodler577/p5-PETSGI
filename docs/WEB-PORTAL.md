@@ -5,6 +5,7 @@ Reference server: <http://petsgi.org/> (HTTP only). The portal is a static direc
 | Page | Purpose |
 | --- | --- |
 | / | Application directory, live views and legacy CGI links |
+| /about-for-ai.md, /llms.txt | Canonical machine-readable Markdown overview and short resource index |
 | /devices/ | Device directory and shareable upstream/maintainer overviews |
 | /devices/petdisk-max/, /devices/meatloaf/, /devices/x16-serialcard/ | Device-specific I/O mapping, evidence, upstream and technical wiki links |
 | /shared-hosting/ | Upload-only first CGI, download and connection checker |
@@ -31,3 +32,7 @@ The existing generic unit 8 file service is still available using the
 original configuration.
 
 The device catalog is maintained separately from the machine/application inventory. Each platform declares its device ID. Device pages link back to every associated machine guide and to the deeper [Network Devices wiki](https://github.com/oodler577/p5-PETSGI/wiki/Network-Devices). Keep device capabilities and emulator/physical evidence aligned in both places.
+
+The static Markdown guides in web/public/about-for-ai.md and
+web/public/llms.txt are copied into alternate portal output roots. Maintain
+links and capability evidence alongside the POD and device catalog.

@@ -40,6 +40,11 @@ sub write_text {
     open my $fh,'>:encoding(UTF-8)',$path or die "$path: $!";
     print {$fh} $content; close $fh or die "$path: $!";
 }
+# The canonical machine-readable guides are static Markdown, not generated
+# from the application catalog. Include them in alternate output roots.
+for my $guide (qw(about-for-ai.md llms.txt)) {
+    write_text($guide,read_file("$web/public/$guide",'<:encoding(UTF-8)'));
+}
 sub page {
     my ($name,$title,$body)=@_;
     my $root='../' x (()=$name =~ m{/}g);

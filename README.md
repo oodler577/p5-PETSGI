@@ -7,6 +7,7 @@ pages from a CGI. The server runs the Perl code; the client runs the BASIC
 it receives. Additional experimental Meatloaf targets include VIC-20, C64,
 C64 Ultimate and C128. See the wiki for tested configurations and limits.
 
+- [About PETSGI for AI](http://petsgi.org/about-for-ai.md) — a self-contained Markdown overview, links, commands and source/API map.
 - [Quick start and project wiki](https://github.com/oodler577/p5-PETSGI/wiki)
 - [X16 loader and build](client/x16/serialcard/README.md)
 - [CGI and example pages](cgi-bin/x16/serialcard/hello-world.cgi)
