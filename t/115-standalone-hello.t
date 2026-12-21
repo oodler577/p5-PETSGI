@@ -50,7 +50,8 @@ for my $entry (@cases) {
         like $htmlh,qr/Content-Type: text\/html/i,'browser mode';
         like $html,qr/Run connection check/,'checker available';
         like $html,qr/Download HELLO.PRG/,'native download';
-        unlike $html,qr/89\.40\.31\.51|ML:X16HELLO|petsgi\.org/,'no demo dependencies';
+        unlike $html,qr/89\.40\.31\.51|ML:X16HELLO/,'no demo routing dependencies';
+        like $html,qr{petsgi\.org/downloads/standalone/hello\.cgi},'published source download';
         my (undef,$explicit)=request($file,$isolated,'GET','*/*','setup=1');
         is $explicit,$html,'explicit browser setup URL';
         my (undef,$download)=request($file,$isolated,'GET','text/html','download=1');

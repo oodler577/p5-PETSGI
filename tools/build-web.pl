@@ -19,6 +19,9 @@ sub read_file {
     local $/; return <$fh>;
 }
 my $data=decode_json(read_file("$web/applications.json",'<:raw'));
+my $standalone=decode_json(read_file("$web/standalone-examples.json",'<:raw'));
+my %by_app=map { $_->{app} => $_ } grep {$_->{app}} @$standalone;
+my $reference=$data->{origin};
 $demo_shortcodes //= !defined($origin) || $origin eq $data->{origin};
 $origin //= $data->{origin};
 delete $_->{shortcode} for grep { !$demo_shortcodes } @{$data->{apps}};
@@ -62,10 +65,17 @@ sub iec_client {
     return html_link($root.'cgi-bin/'.$a->{cgi}.'?download=1','Generated PRG').
         ($a->{bootstrap}?' · '.html_link($root.'x16/meatloaf/'.$a->{bootstrap},'BASIC bootstrap'):'');
 }
+sub standalone_link {
+    my ($a,$root)=@_;
+    my $e=$by_app{$a->{cgi}} or return '';
+    return '<br><small>'.html_link("$reference/downloads/standalone/$e->{id}.cgi",'Single-file CGI download').
+        ' · '.html_link($root.'shared-hosting/index.html#examples','Deploy it').
+        ($e->{configure_directory}?' (directory required)':$e->{id} eq 'x16-conference'?' (intro only)':$e->{id} eq 'x16-serial-music'?' (music only)':'').'</small>';
+}
 sub app_table {
     my ($apps,$root)=@_;
     return '<div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Connect and explore</th><th scope="col">Client</th></tr></thead><tbody>'.
-        join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
+        join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).standalone_link($_,$root).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
         '</tbody></table></div>';
 }
 my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
@@ -90,9 +100,18 @@ my $starter=q{<p class="kicker">Shared hosting · No shell or CPAN required</p><
 <h2>Upload and check</h2><ol><li>Confirm your hosting provider supports Perl CGI and standard Perl 5.16 or later. Extract the ZIP locally.</li><li>Open the hosting File Manager. Upload <code>hello.cgi</code> to your site's CGI-enabled directory, often <code>public_html/cgi-bin</code>.</li><li>Set permissions to 755: owner read/write/execute, group and others read/execute. Do not use 777. Retain Unix LF line endings; change the first line only if your host specifies another Perl interpreter.</li><li>Open your own <code>http://YOUR-DOMAIN/cgi-bin/hello.cgi?setup=1</code> in a browser. Click Run connection check. It checks HTTP status, binary Content-Type, exact lengths, compression and X16 BASIC links. No CPAN or database is required.</li><li>Enable native Meatloaf in X16 For All Time. At READY, type the LOAD and RUN commands displayed on your setup page, adjusting unit 10 if needed.</li></ol>
 <pre>LOAD"HTTP://YOUR-DOMAIN/CGI-BIN/HELLO.CGI",10
 RUN</pre><p>Expected: HELLO FROM YOUR OWN WEB HOST! and POWERED BY PERL PETSGI. The serialcard loader also accepts the plain HTTP CGI URL via its URL editor.</p>
-<h2>HTTP versus HTTPS</h2><p class="notice">The petsgi.org reference service is HTTP-only today. HTTP has no encryption or authenticated server identity; use it only for public, non-sensitive demos. HTTPS protects connections when certificates are validated. The serialcard loader requires HTTP, PETdisk MAX examples use HTTP, and Meatloaf TLS support depends on the device and firmware. Do not force HTTPS redirects until the actual client has been tested. Never enter sensitive or personal information into the HTTP demo.</p>
+<h2>HTTP versus HTTPS</h2><p class="notice">The petsgi.org reference service is HTTP-only today. HTTP has no encryption or authenticated server identity; use it only for public, non-sensitive demos. HTTPS protects connections when certificates are validated. The serialcard loader requires HTTP, PETdisk MAX examples use HTTP, and Meatloaf TLS support depends on the device and firmware. The X16 emulator successfully loaded the standalone starter from an independent HTTPS shared host (x16files.com). Do not force HTTPS redirects until the actual client has been tested. Never enter sensitive or personal information into the HTTP demo.</p>
 <h2>Troubleshooting</h2><ul><li>Raw Perl source: remove the script and ask your host to enable CGI.</li><li>403/500: check CGI support, 755 permissions, Perl path/version and the host's error log.</li><li>Browser works, LOAD fails: verify binary output, Content-Length, redirects, DNS, protocol and IEC unit. A browser pass is not an emulator or hardware pass.</li></ul>
-<h2>For application authors</h2><p>Edit the two text lines in <code>sub greeting</code> near the end of the script; leave the embedded modules intact. For larger applications install PETSGI in a local Perl library. The starter packer is scoped to this pure-Perl application, not every CGI or SQLite. See the <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/SHARED-HOSTING.md">complete shared-hosting guide</a> and <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a>.</p>};
+<h2>For application authors</h2><p>Edit the two text lines in <code>sub greeting</code> near the end of the script; leave the embedded modules intact. For larger applications install PETSGI in a local Perl library. The curated build tool generates only the published examples. A general-purpose single-file application generator is planned but has not yet been released. See the <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/SHARED-HOSTING.md">complete shared-hosting guide</a> and <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a>.</p>};
+$starter.='<section id="examples"><h2>Single-file CGI examples</h2><p>Choose a prebuilt CGI for your target. Each download contains the application and its reviewed pure-Perl dependencies. No additional Perl modules are required at runtime on a standard supported Perl. The two file services require a directory of approved files. These are server CGIs, not emulator/client ZIPs.</p><div class="table-wrap"><table><thead><tr><th>Machine / interface</th><th>Application</th><th>Download</th></tr></thead><tbody>';
+for my $e (@$standalone) {
+    $starter.='<tr><td>'.esc($e->{platform}).'</td><td><strong>'.esc($e->{title}).'</strong>'.
+        ($e->{notes}?'<br><small>'.esc($e->{notes}).'</small>':'').'</td><td>'.
+        html_link("$reference/downloads/standalone/$e->{id}.cgi","$e->{id}.cgi",'button').
+        ' '.html_link("$reference/cgi-bin/standalone/$e->{id}.cgi",'Try / instructions').'</td></tr>';
+}
+$starter.='</tbody></table></div><h3>Run your uploaded application</h3><p>Upload the downloaded .cgi with permission 755; open its URL in a browser for machine-specific instructions. Meatloaf: LOAD the exact CGI URL, then RUN. Serialcard: use the matching client PRG and its URL editor. PETdisk MAX: map the CGI in PETDISK.CFG and LOAD the named program on its configured device. Use HTTP for clients that do not support TLS.</p><h3>PHP-protocol file services</h3><p>Download meatloaf-files.cgi or petdisk-files.cgi. In File Manager create an administrator-controlled directory outside the public web root, place only approved files in it, then edit the CGI configuration at the end: replace <code>/home/ACCOUNT/petsgi-files</code> with your absolute directory path. Keep <code>$allow_write = 0</code> for public use. On the PET map unit 8 and use LOAD "$",8; on Meatloaf use a directory URL ending in / or the full URL of a named PRG. Never point the service at your whole account or enable writes on public endpoints. <a href="https://github.com/oodler577/p5-PETSGI/wiki/Shared-Hosting">Full configuration and upstream protocol details</a>.</p></section>';
+$starter.='<section id="advanced"><h2>Advanced: build these examples</h2><p>From the extracted PETSGI 0.003 CPAN source archive, install the reviewed build-only dependencies listed in <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/STANDALONE-EXAMPLES.md">the build guide</a>. Run:</p><pre>perl tools/pack-examples.pl --output ./standalone</pre><p>The command builds only the curated examples. A general-purpose tool to generate single-file PETSGI applications is planned, but has not yet been released. SQLite/XS, remote readers, and arbitrary application data are not embedded by this example builder.</p></section>';
 page('shared-hosting/index.html','Host your own CGI',$starter);
 
 for my $p (@{$data->{platforms}}) {
@@ -180,6 +199,10 @@ RUN</pre>
         $body.='<h2>Read/write probe (no persistence)</h2><p>LOAD and RUN the diagnostics CGI first. At READY, enter this small BASIC program to read the fixed marker and send it back using an ordinary IEC output channel (secondary address 1). It destroys only the current BASIC program with NEW. Device/firmware support for raw sequential writes varies; 0 and an OK status indicate device acceptance. Confirm HTTP status in the client trace. Nothing is persisted.</p><pre>'.esc($basic).'</pre>';
         $body.='<p>From a modern terminal, the following checks the server separately from the IEC transport. GET must return PETSGI-OK followed by CR. POST and PUT accept only that marker (optional CR), with HTTP 200 and no stored data. A rejected marker returns 400.</p><pre>'.esc("curl -i '$url'\ncurl -i -X POST --data-binary 'PETSGI-OK' '$url'\ncurl -i -X PUT --data-binary 'PETSGI-OK' '$url'").'</pre>';
     }
-    $body.='<h2>Applications</h2>' .app_table(\@apps,$root).'<h2>Build your own application</h2><p>Install <code>cpanm PETSGI</code> and read <a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">the quick start</a>. Use the matching platform CGI source in the release archive and the <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a> to deploy it.</p>';
+    $body.='<h2>Applications</h2>' .app_table(\@apps,$root);
+    if ($p->{guide} eq 'iec' || $p->{guide} eq 'meatloaf') {
+        $body.='<p>'.html_link("$reference/downloads/standalone/meatloaf-files.cgi",'Download the Meatloaf single-file CGI file service').' · '.html_link($root.'shared-hosting/index.html#examples','Deployment instructions').' (dedicated directory required).</p>';
+    }
+    $body.='<h2>Build your own application</h2><p>Install <code>cpanm PETSGI</code> and read <a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">the quick start</a>. Use the matching platform CGI source in the release archive and the <a href="https://github.com/oodler577/p5-PETSGI/wiki">wiki</a> to deploy it.</p>';
     page("$p->{id}/index.html",$p->{tag},$body);
 }

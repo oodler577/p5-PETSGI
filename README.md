@@ -48,7 +48,10 @@ BASIC. See the Keywords POD for validation and dynamic templates.
 
 [Shared-hosting quick start](http://petsgi.org/shared-hosting/) provides a
 single-file X16 Hello World CGI with bundled pure-Perl dependencies and a
-browser connection check. No shell access or CPAN installation is required on
+browser connection check. The [single-file example catalog](docs/STANDALONE-EXAMPLES.md)
+includes the two PHP-protocol file services and other curated applications.
+Build them from the extracted distribution using tools/pack-examples.pl.
+A general-purpose packager is planned, not released. No shell access or CPAN installation is required on
 the hosting account. Read [the deployment guide](docs/SHARED-HOSTING.md) for
 permissions, HTTP limitations, advanced module installation, and file services.
 

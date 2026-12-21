@@ -75,3 +75,14 @@ captured pre-refactor golden SHA-256 fingerprints across PET, IEC, X16
 serial/Meatloaf and the countdown generator. See t/116 and t/117.
 The release version is prepared but CPAN upload remains the maintainer's
 decision.
+
+## 0.003 curated standalone examples
+
+The source kit includes web/standalone-examples.json, tools/pack-examples.pl,
+all driver and embedded text sources, licensing notices and t/118. Build
+on a standard Perl with reviewed versions listed in STANDALONE-EXAMPLES.md.
+Publish only unconfigured build outputs as static attachment downloads;
+do not expose the installed CGI source. Reference runtime copies live under
+/cgi-bin/standalone; only the two file services need a dedicated approved
+file root. The generic packager remains planned, not released. Author
+independently verified HTTPS X16 LOAD/RUN at x16files.com/cgi-bin/hello.cgi.

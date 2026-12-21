@@ -1,6 +1,15 @@
 Revision history for PETSGI
 
 0.003 (Unreleased)
+    - Provide 28 curated single-file deployable CGI examples, including
+      PETdisk MAX and Meatloaf file-service work-alikes. Embed reviewed
+      Perl dependencies and static reading/talk assets; file-service roots
+      require explicit configuration and are read-only by default.
+    - Generate curated examples from the CPAN source distribution. Publish
+      per-app CGI download links, setup guides and ?download=cgi redirects
+      to public unconfigured copies; retain ?download=1 PRG downloads.
+    - Record author-verified native X16 Meatloaf HTTPS LOAD/RUN of the
+      standalone Hello World on an independent shared-hosting account.
     - Add BASIC::Program->lines for heredocs and multiline numbered BASIC
       source, retaining getter and array-reference setter compatibility.
       Validate blocks atomically, preserve BASIC spacing and reuse line().

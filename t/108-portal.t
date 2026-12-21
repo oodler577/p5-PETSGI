@@ -45,6 +45,15 @@ for my $id (qw(vic20 c64 c64u c128)) {
     like $html,qr/Powered by Perl PETSGI/,"$id attribution";
     like $html,qr{/PROBE[.]SEQ},"$id probe instructions";
 }
+my $standalone=decode_json(slurp('web/standalone-examples.json'));
+for my $e (@$standalone) {
+    like slurp("$out/shared-hosting/index.html"),qr{downloads/standalone/\Q$e->{id}\E\.cgi}, "$e->{id} downloadable";
+    if ($e->{app}) {
+        like slurp("$out/index.html"),qr{downloads/standalone/\Q$e->{id}\E\.cgi}, "$e->{id} homepage link";
+        like slurp("$out/$e->{platform}/index.html"),qr{downloads/standalone/\Q$e->{id}\E\.cgi}, "$e->{id} platform link";
+    }
+}
+like slurp("$out/shared-hosting/index.html"),qr{general-purpose.*planned but has not yet been released},'advanced packager status';
 my $custom=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--origin','http://example.test','--output',$custom),0,'custom-host guide generated';
 unlike slurp("$custom/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom portal omits demo shortcodes';

@@ -58,7 +58,9 @@ depends on device/firmware or emulator support and certificate validation.
 Do not force HTTP-to-HTTPS redirection for legacy endpoints without testing
 the actual client. The reference site at petsgi.org is HTTP-only at present.
 No real credentials, personal data or sensitive submissions should be sent
-over HTTP. Host TLS setup and testing is a separate administrative step.
+over HTTP. Host TLS setup and testing is a separate administrative step. The author
+independently verified an HTTPS native X16 Meatloaf LOAD/RUN at
+https://x16files.com/cgi-bin/hello.cgi.
 
 ### Troubleshooting
 
@@ -78,18 +80,20 @@ over HTTP. Host TLS setup and testing is a separate administrative step.
 
 ## Advanced author or account with shell access
 
-The source is `examples/hello.cgi`. To create the same standalone CGI from
-the checkout, install the pinned build dependency and runtime modules in the
-build environment (not on the final hosting account):
+Choose any of the [single-file CGI examples](STANDALONE-EXAMPLES.md)
+or download them from [the portal](http://petsgi.org/shared-hosting/index.html#examples).
+To build all curated examples from the extracted CPAN source archive:
 
-    cpanm --installdeps .
     cpanm CGI::Tiny@1.003 Dispatch::Fu@1.07 Util::H2O@0.24 Util::H2O::More@0.4.6 App::FatPacker@0.010008
-    perl tools/pack-hello.pl --output /path/to/hello.cgi
+    perl tools/pack-examples.pl --output ./standalone
 
-The builder selects the documented versions, includes all needed pure-Perl
-modules and preserves their licenses (see STARTER-LICENSES.md). Only this
-starter's dependency closure is supported; XS/SQLite cannot be made portable
-merely by fatpacking. A general application packer is future work.
+Install these build-only modules on the build machine. No modules beyond
+standard Perl are required at runtime by the curated CGIs. A generic
+single-file application generator is planned but not yet released;
+tools/pack-examples.pl accepts only the reviewed shipped examples.
+The standalone file services require a dedicated data directory, and
+the full SQLite apps require additional modules/configuration.
+See STANDALONE-EXAMPLES.md for individual downloads and instructions.
 Optional CLI server check (core HTTP::Tiny; HTTPS requires suitable TLS modules):
 
     perl tools/check-hosting.pl http://YOUR-DOMAIN/cgi-bin/hello.cgi

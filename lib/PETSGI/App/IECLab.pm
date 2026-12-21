@@ -27,7 +27,7 @@ sub run_cgi {
     die "unknown lab application\n" unless exists $title{$kind};
     my $target = PETSGI::Target::IEC->new(id => $id);
     return if browser_info(
-        title => $title{$kind}, description => $description{$kind},
+        title => $title{$kind}, description => $description{$kind}, standalone_id => "$id-$kind",
         platform => 'meatloaf', machine => $target->name, target_id => $id,
         device => $id eq 'x16' ? 10 : 8,
         ($id eq 'x16' && $kind eq 'hello' ? (shortcode => 'X16HELLO') : ()),

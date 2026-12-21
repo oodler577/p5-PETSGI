@@ -26,6 +26,7 @@ use FindBin ();
 use lib "$FindBin::RealBin/../../../lib";
 use PETSGI::BrowserInfo qw(browser_info);
 exit if browser_info(
+    standalone_id=>'x16-conference', standalone_note=>'Self-contained introduction only; no live DISK/ archive.',
     title => 'PETSGI Conference Demo',
     shortcode => 'X16PETSGI',
     description => 'Load the executable conference demo. The read-only directory is available at /DISK/.',

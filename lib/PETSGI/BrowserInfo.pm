@@ -3,7 +3,8 @@ use strict;
 use warnings;
 use CGI::Tiny ();
 use Exporter 'import';
-our @EXPORT_OK=qw(browser_request browser_info);
+our @EXPORT_OK=qw(browser_request browser_info cgi_download);
+our $standalone;
 
 # Only opt in for ordinary HTML navigation. No UA sniffing and no changes
 # to protocol operations, query URLs, writes or requests from X16 loaders.
@@ -30,8 +31,24 @@ sub _escape {
     return $s;
 }
 
+# Always direct the user to the curated public release copy. Never read
+# or return the installed script (which may contain private settings).
+sub cgi_download {
+    my ($id)=@_;
+    return 0 unless defined $id && $id =~ /\A[a-z0-9-]+\z/ &&
+        ($ENV{REQUEST_METHOD}//'') =~ /\A(?:GET|HEAD)\z/ &&
+        ($ENV{QUERY_STRING}//'') eq 'download=cgi' && !length($ENV{PATH_INFO}//'');
+    CGI::Tiny::cgi {
+        $_->set_response_status(302);
+        $_->add_response_header('Location'=>"http://petsgi.org/downloads/standalone/$id.cgi");
+        $_->render(text=>'Download the published PETSGI example.');
+    };
+    return 1;
+}
+
 sub browser_info {
     my (%info)=@_;
+    return 1 if cgi_download($info{standalone_id});
     return 0 unless browser_request();
     my $title=_escape($info{title});
     my $description=_escape($info{description});
@@ -39,11 +56,12 @@ sub browser_info {
     $host='' unless $host =~ /\A[A-Za-z0-9.-]+(?::[0-9]{1,5})?\z/;
     my $path=$ENV{SCRIPT_NAME}//'';
     $path='' unless $path =~ m{\A/[A-Za-z0-9_./-]+\z};
-    my $url=_escape("http://$host$path");
+    my $scheme=$info{platform} eq 'meatloaf' && ($ENV{HTTPS}//'') =~ /\A(?:on|1)\z/i ? 'https' : 'http';
+    my $url=_escape("$scheme://$host$path");
     my $base=$path;
     $base =~ s{/cgi-bin/.*\z}{};
     $base='' unless $base =~ m{\A(?:/[A-Za-z0-9_-]+)*\z};
-    $base=_escape($base);
+    $base=$standalone ? 'http://petsgi.org' : _escape($base);
     my $guide=$info{platform} eq 'x16' ? 'x16/serialcard'
         : $info{platform} eq 'pet40' ? 'pet40/petdisk-max' : 'x16/meatloaf';
     if (($info{target_id}//'') =~ /\A(?:vic20|c64|c64u|c128|x16)\z/ && $info{platform} eq 'meatloaf') {
@@ -100,6 +118,7 @@ RUN</pre>
     } elsif ($info{platform} eq 'x16') {
         my $client=_escape($info{client});
         my $download=_escape($info{download});
+        $download="http://petsgi.org$download" if $standalone && $download =~ m{\A/downloads/};
         $platform='Commander X16 / serialcard';
         my $prg=$download;
         $prg =~ s{[^/]+\z}{$client};
@@ -113,7 +132,8 @@ RUN</pre>
         my $machine = _escape($info{machine} // 'Commander X16');
         my $unit = $info{device} // 10;
         my $direct = uc $url;
-        my $shortcode = $ENV{PETSGI_DEMO_SHORTCODES} ? _escape($info{shortcode}) : '';
+        $direct .= '/' if $info{disk_service};
+        my $shortcode = !$standalone && $ENV{PETSGI_DEMO_SHORTCODES} ? _escape($info{shortcode}) : '';
         my $command = $shortcode ? qq{<p>Meatloaf shortcode:</p><pre>LOAD"ML:$shortcode",$unit
 RUN</pre>} : '';
         $platform="$machine / Meatloaf";
@@ -123,10 +143,19 @@ $command<p>Direct URL:</p><pre>LOAD"$direct",$unit
 RUN</pre>
 <p><a href="$url?download=1" download>Download generated PRG</a> &middot; <a href="$base/$guide/index.html">Machine-specific setup and test instructions</a>.</p>
 <p>Physical hardware interoperability is not confirmed. Only load executable programs from trusted endpoints.</p>};
+        if ($info{disk_service}) {
+            $instructions=qq{<p>Configure a dedicated approved file directory. Mount this URL as a directory with a trailing slash using your Meatloaf device. To check a known file, load its full URL. See the deployment guide.</p><pre>$url/</pre><p>Example direct file URL: <code>$url/HELLO.PRG</code>. Read-only by default.</p>};
+        }
         if ($info{diagnostics}) {
             $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands.</p>};
         }
     } else { die "unknown browser info platform\n" }
+    my $selfhost='';
+    if (($info{standalone_id}//'') =~ /\A[a-z0-9-]+\z/) {
+        my $id=_escape($info{standalone_id});
+        my $note=_escape($info{standalone_note}//'Upload a single CGI file to your own Perl CGI host.');
+        $selfhost=qq{<h2>Host your own copy</h2><p>$note</p><p><a class="button" href="http://petsgi.org/downloads/standalone/$id.cgi" download="$id.cgi">Download single-file CGI</a> &middot; <a href="http://petsgi.org/shared-hosting/index.html#examples">Deployment instructions</a></p>};
+    }
     my $html=qq{<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$title | PETSGI</title><style>
@@ -142,6 +171,7 @@ pre,code{font-family:ui-monospace,Consolas,monospace}pre{padding:14px;background
 <p>This Perl CGI generates native Commodore programs rather than a browser application. Open it from the appropriate Commodore emulator or network disk instead.</p>
 $view
 <h2>How to run it</h2>$instructions
+$selfhost
 <p>Direct CGI URL</p><pre>$url</pre>
 <p><a href="$base/$guide/index.html">Platform connection guide</a> &middot; <a href="$base/index.html">All applications</a></p>
 <footer><strong>Powered by Perl PETSGI</strong><p><a href="https://metacpan.org/dist/PETSGI">PETSGI on CPAN</a> &middot; <a href="https://github.com/oodler577/p5-PETSGI">Source on GitHub</a> &middot; <a href="https://github.com/oodler577/p5-PETSGI/wiki">Documentation and examples</a></p></footer>

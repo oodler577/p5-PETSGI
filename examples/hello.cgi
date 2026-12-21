@@ -26,7 +26,7 @@ use warnings;
 use CGI::Tiny;
 use PETSGI;
 use PETSGI::Page qw(page text);
-use PETSGI::BrowserInfo qw(browser_request);
+use PETSGI::BrowserInfo qw(browser_request cgi_download);
 
 # The editable application is here, below the generated FatPacker block.
 # Only use single-line printable text in this example.
@@ -36,6 +36,8 @@ sub greeting {
         text 'POWERED BY PERL PETSGI';
     };
 }
+
+exit if cgi_download('hello');
 
 if (browser_request() ||
     (($ENV{REQUEST_METHOD}//'') =~ /\A(?:GET|HEAD)\z/ &&
@@ -60,6 +62,7 @@ RUN</pre>
 <h2>HTTP and HTTPS</h2>
 <p>This read-only example contains no personal data. HTTP is unencrypted; use it only for public content on a trusted server. HTTPS provides encryption and server authentication when certificates are validated. A modern browser may support HTTPS while a Commodore network device or loader requires plain HTTP. Forced HTTPS redirects or compression can interfere with legacy clients. Test the exact protocol on the actual device.</p>
 <p id="scheme"></p>
+<p><a href="http://petsgi.org/downloads/standalone/hello.cgi" download="hello.cgi">Download published single-file CGI</a> &middot; <a href="http://petsgi.org/shared-hosting/index.html#examples">Deployment instructions</a></p>
 <footer>Powered by Perl PETSGI &middot; <a href="https://github.com/oodler577/p5-PETSGI/wiki">Documentation and examples</a></footer>
 </main>
 <script>
