@@ -1,6 +1,6 @@
 Revision history for PETSGI
 
-0.003 (Unreleased)
+0.003 2026-12-20
     - Add a shareable network-device directory with PETdisk MAX, Meatloaf
       and X16 serialcard pages, upstream and technical wiki links, and
       explicit protocol mappings and test-evidence boundaries.
