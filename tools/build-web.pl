@@ -31,6 +31,11 @@ $origin =~ s{/$}{};
 die "Expected an HTTP origin, optionally with a site path\n"
     unless $origin =~ m{\Ahttp://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:/[A-Za-z0-9_-]+)*\z};
 (my $host=$origin)=~s{\Ahttp://}{};
+my ($perl128)=grep { $_->{id} eq 'perl128' } @{$data->{apps}};
+die "Missing Perl128 portal entry\n" unless $perl128 && $perl128->{public_path} && $perl128->{menu};
+# Root-mounted CGI aliases follow the public site prefix, even for --origin with a path.
+(my $prefix=$origin)=~s{^http://[^/]+}{};
+my $suite=$prefix.$perl128->{public_path};
 my $template=read_file("$web/templates/page.html",'<:encoding(UTF-8)');
 sub esc { my $v=shift // ''; $v=~s/&/&amp;/g;$v=~s/</&lt;/g;$v=~s/>/&gt;/g;$v=~s/"/&quot;/g;$v=~s/'/&#39;/g;return $v }
 sub html_link { my ($href,$label,$class)=@_;return '<a href="'.esc($href).'"'.($class?' class="'.esc($class).'"':'').'>'.esc($label).'</a>' }
@@ -57,7 +62,11 @@ sub device_link {
     my $d=$device{$p->{device}} or die "Unknown device for $p->{id}\n";
     return html_link($root.'devices/'.$d->{id}.'/index.html','About '.$d->{title});
 }
-sub connect_link { my ($a,$root)=@_;return html_link($root.'cgi-bin/'.$a->{cgi},'Connect / CGI','button') }
+sub connect_link {
+    my ($a,$root)=@_;
+    return html_link($prefix.$a->{public_path},'Downloads and setup','button') if $a->{public_path};
+    return html_link($root.'cgi-bin/'.$a->{cgi},'Connect / CGI','button');
+}
 sub view_link {
     my ($a,$root)=@_;return '' unless $a->{view};
     return html_link($root.'cgi-bin/web/'.$a->{view}.'.cgi',$a->{view} eq 'santa'?"View Santa's List":"View Guest Book");
@@ -74,6 +83,7 @@ sub shortcode {
 }
 sub iec_client {
     my ($a,$root)=@_;
+    return html_link("$prefix$a->{public_path}/$a->{menu}",'Menu PRG') if $a->{menu};
     return html_link($root.'cgi-bin/'.$a->{cgi}.'?download=1','Generated PRG').
         ($a->{bootstrap}?' · '.html_link($root.'x16/meatloaf/'.$a->{bootstrap},'BASIC bootstrap'):'');
 }
@@ -90,7 +100,7 @@ sub app_table {
         join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).standalone_link($_,$root).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
         '</tbody></table></div>';
 }
-my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
+my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="$suite">Perl128 for C128</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
 <section id="applications"><h2>Choose your machine and connection</h2><div class="grid">};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -136,6 +146,9 @@ for my $d (@$devices) {
     $body.='<pre>'.esc($commands).'</pre><h3>Machine-specific setup and applications</h3><ul>';
     for my $p (@platforms) {
         $body.='<li>'.html_link($root.$p->{id}.'/index.html',$p->{machine}).' — '.esc($p->{status}).'</li>';
+    }
+    if ($d->{id} eq 'meatloaf') {
+        $body.='<li>'.html_link($suite,'Perl128 for C128').' — 40- and 80-column menu, PRGs and disk images</li>';
     }
     $body.='</ul><h2>What has been verified</h2><p class="notice">'.esc($d->{evidence}).'</p><h2>Run your own CGI</h2><p>'.html_link("$reference/downloads/standalone/$d->{download}.cgi",$d->{download_name},'button').' '.html_link($root.'shared-hosting/index.html#examples','Deployment instructions').' '.html_link("$reference/cgi-bin/standalone/$d->{download}.cgi",'Live standalone information').'</p>';
     if ($d->{id} ne 'x16-serialcard') {
@@ -233,9 +246,23 @@ RUN</pre>
         }
         $body.='<pre>'.esc(join("\n",@commands)).'</pre>'.q{<p>To use another unit for Santa or Guestbook, add <code>?UNIT=8</code> (or the selected unit) to the URL and use the same LOAD device. The server carries the unit through subsequent screens. Forms are submitted with explicit HTTP POST; they share the existing serialcard databases. Only use trusted application URLs.</p><p><a href="https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-CGI-Development">Developer documentation</a> · <a href="https://github.com/oodler577/x16-emulator/blob/serial-network-iec-meatloaf/IEC.md">IEC overlay options and limitations</a></p>};
     } elsif ($p->{guide} eq 'iec') {
-        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory; C128 tests target native 40-column mode, not GO64. Use correct memory configuration before loading. No shortcodes have been registered for these platforms yet.</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. Use the displayed HTTP URL; only load executable programs from a trusted server.</p>};
+        if ($p->{id} eq $perl128->{platform}) {
+            my $command='LOAD"'.uc($origin.$perl128->{public_path}).'",8'."\nRUN";
+            $body.='<h2>'.esc($perl128->{title}).' for the Commodore 128</h2>'.
+                '<p>Perl128 runs locally on your C128. PETSGI delivers the files. At BASIC, replace 8 with your Meatloaf device number. In the menu, press <kbd>1</kbd> for Perl128 or <kbd>H</kbd> for disk setup.</p>'.
+                '<pre>'.esc($command).'</pre><div class="actions">'.
+                html_link($suite,'Downloads and setup','button').' '.
+                html_link("$suite/PERL128.PRG",'Interpreter PRG').' '.
+                html_link('https://github.com/oodler577/perl128/wiki','Perl128 documentation').'</div>'.
+                '<p>For offline use, mount a kit disk with p8vi, the interpreter, perldoc, prove, manuals and tests. With a fresh disk on device 8, type <code>LOAD&quot;*&quot;,8,1</code> and then <code>RUN</code>. Keep the disk mounted for tool chaining.</p>'.
+                '<div class="actions">'.html_link("$suite/kit.d71",'1571 kit (D71)').' '.
+                html_link("$suite/kit.d81",'1581 kit (D81)').' '.
+                html_link("$suite/perl128.d81",'Original Perl128 D81').'</div>';
+        }
+        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory. The C128 lab demos use native 40-column mode. Use correct memory configuration before loading. No shortcodes have been registered for these platforms yet.</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. Use the displayed HTTP URL; only load executable programs from a trusted server.</p>};
         my @commands;
         for my $a (@apps) {
+            next if $a->{menu}; # Dedicated menu instructions appear before the lab.
             my $url=$origin.'/cgi-bin/'.$a->{cgi};
             push @commands,'LOAD"'.uc($url).'",8'."\nRUN";
         }

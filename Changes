@@ -1,5 +1,11 @@
 Revision history for PETSGI
 
+{{$NEXT}}
+    - Add a read-only native C128 Perl128 0.02 distribution CGI and
+      browser catalog, including p8vi 0.7.0, original and enhanced disk
+      images, checksums and reproducible deployment. Byte ranges are
+      scoped to this endpoint; existing bindings are unchanged.
+
 0.003 2026-12-20
     - Add a shareable network-device directory with PETdisk MAX, Meatloaf
       and X16 serialcard pages, upstream and technical wiki links, and

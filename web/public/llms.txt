@@ -31,6 +31,7 @@
 - [Network devices](http://petsgi.org/devices/): Independent device access methods and capability evidence.
 - [PETdisk MAX](http://petsgi.org/devices/petdisk-max/): PET 4032, IEEE-488, firmware-backed VICE and PHP-protocol Perl work-alike.
 - [Meatloaf](http://petsgi.org/devices/meatloaf/): IEC-to-HTTP, X16 native emulator, experimental VIC-20/C64/C64 Ultimate/C128 profiles.
+- [Perl128 0.02 for C128](http://petsgi.org/perl128.cgi) offers a 40/80-column menu, PRGs and disks. The [native interpreter](https://github.com/oodler577/perl128/wiki) runs locally. PETSGI delivers the files.
 - [X16 serialcard](http://petsgi.org/devices/x16-serialcard/): TexElec card, x16net and explicit HTTP loader.
 
 ## Single-file CGI downloads and deployment

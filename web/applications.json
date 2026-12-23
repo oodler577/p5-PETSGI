@@ -65,9 +65,9 @@
       "id": "c128/meatloaf",
       "machine": "Commodore 128",
       "interface": "Meatloaf · IEC",
-      "status": "Experimental · HTTP/PRG tests only",
+      "status": "Experimental · Physical Meatloaf unverified",
       "tag": "Commodore 128 / Meatloaf",
-      "description": "Native C128 BASIC 7 in 40-column mode, $1C01; not C64 compatibility mode. Hardware and emulator interoperability not yet verified.",
+      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. The BASIC 7 lab demos target 40 columns at $1C01.",
       "guide": "iec",
       "device": "meatloaf"
     }
@@ -369,6 +369,15 @@
       "title": "IEC Read/Write Probe",
       "description": "Load a PRG and test a fixed SEQ marker; no data is persisted.",
       "cgi": "c64u/meatloaf/diagnostics.cgi"
+    },
+    {
+      "platform": "c128/meatloaf",
+      "id": "perl128",
+      "title": "Perl128 0.02",
+      "description": "Run a Perl 5 subset on the C128. Get the native interpreter, perldoc, prove, p8vi, manuals, examples and tests.",
+      "cgi": "perl128.cgi",
+      "public_path": "/perl128.cgi",
+      "menu": "MENU.PRG"
     },
     {
       "platform": "c128/meatloaf",

@@ -90,6 +90,22 @@ interoperability.
   [x16net](https://github.com/retrodores/x16net),
   [X16 For All Time](https://github.com/retrodores/x16-for-all-time/releases).
 
+## Perl128 software for the Commodore 128
+
+[Perl128 0.02 downloads](http://petsgi.org/perl128.cgi) include the
+[native interpreter](http://petsgi.org/perl128.cgi/PERL128.PRG), tools,
+POD, examples, TAP tests and original disk images. PETSGI distributes
+the files. Perl128 interprets its Perl 5 subset locally on the C128.
+The separate [menu](http://petsgi.org/perl128.cgi/MENU.PRG) supports
+40 and 80 columns. In native mode with Meatloaf on device 8, enter
+`LOAD"HTTP://PETSGI.ORG/PERL128.CGI",8` and then `RUN`.
+
+The [1571 kit](http://petsgi.org/perl128.cgi/kit.d71) and
+[1581 kit](http://petsgi.org/perl128.cgi/kit.d81) add p8vi to the suite.
+Keep PERL128.PRG, PERLDOC.PRG and PROVE.PRG together on the boot drive.
+See the [Perl128 wiki](https://github.com/oodler577/perl128/wiki) for the
+language, local command prompt and native chainloader.
+
 ## How does the protocol work?
 
 - PETdisk MAX: directory GET `?d=1&p=N`; size GET
