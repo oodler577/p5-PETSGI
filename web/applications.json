@@ -373,7 +373,7 @@
     {
       "platform": "c128/meatloaf",
       "id": "perl128",
-      "title": "Perl128 0.02",
+      "title": "Perl128 0.03",
       "description": "Run a Perl 5 subset on the C128. Get the native interpreter, perldoc, prove, p8vi, manuals, examples and tests.",
       "cgi": "perl128.cgi",
       "public_path": "/perl128.cgi",

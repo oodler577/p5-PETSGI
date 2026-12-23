@@ -92,17 +92,17 @@ interoperability.
 
 ## Perl128 software for the Commodore 128
 
-[Perl128 0.02 downloads](http://petsgi.org/perl128.cgi) include the
-[native interpreter](http://petsgi.org/perl128.cgi/PERL128.PRG), tools,
+[Perl128 0.03 downloads](https://petsgi.org/perl128.cgi) include the
+[native interpreter](https://petsgi.org/perl128.cgi/PERL128.PRG), tools,
 POD, examples, TAP tests and original disk images. PETSGI distributes
 the files. Perl128 interprets its Perl 5 subset locally on the C128.
-The separate [menu](http://petsgi.org/perl128.cgi/MENU.PRG) supports
+The separate [menu](https://petsgi.org/perl128.cgi/MENU.PRG) supports
 40 and 80 columns. In native mode with Meatloaf on device 8, enter
 `LOAD"HTTP://PETSGI.ORG/PERL128.CGI",8` and then `RUN`.
 
-The [1571 kit](http://petsgi.org/perl128.cgi/kit.d71) and
-[1581 kit](http://petsgi.org/perl128.cgi/kit.d81) add p8vi to the suite.
-Keep PERL128.PRG, PERLDOC.PRG and PROVE.PRG together on the boot drive.
+The [1571 kit](https://petsgi.org/perl128.cgi/kit.d71) and
+[1581 kit](https://petsgi.org/perl128.cgi/kit.d81) add p8vi to the suite.
+Keep PERL128.PRG, PERLDOC128.PRG and PROVE128.PRG together on the boot drive.
 See the [Perl128 wiki](https://github.com/oodler577/perl128/wiki) for the
 language, local command prompt and native chainloader.
 
@@ -294,7 +294,7 @@ notices. Preserve embedded dependency licenses in generated CGIs.
 
 ## Hosting, packaging and security boundaries
 
-The reference site petsgi.org is HTTP-only. HTTP offers no encryption
+The reference site petsgi.org supports HTTPS and retains plain HTTP without redirects. HTTP offers no encryption
 or authenticated server identity; use public, nonsensitive demos on
 trusted networks and only execute BASIC from trusted endpoints.
 Serialcard examples need plain HTTP; PETdisk MAX examples use HTTP.

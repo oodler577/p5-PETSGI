@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage official Perl128 v0.02 and flat IEC resources. Python 3 standard library."""
+"""Stage official Perl128 v0.03 and flat IEC resources. Python 3 standard library."""
 import argparse
 import hashlib
 import io
@@ -7,11 +7,11 @@ from pathlib import Path
 import urllib.request
 import zipfile
 
-BASE = 'https://github.com/oodler577/perl128/releases/download/v0.02/'
+BASE = 'https://github.com/oodler577/perl128/releases/download/v0.03/'
 # SHA-256 of the *external* upstream SHA256SUMS asset as published by GitHub.
-MANIFEST = '5932b3866da3044ced91426a45db9064a2f958fc7012ca4d83080cd2ccfc9758'
-ZIP = 'perl128-0.02.zip'
-PROGRAMS = ('PERL128.PRG', 'PERLDOC.PRG', 'PROVE.PRG')
+MANIFEST = 'da92ffb0ee5daf0453f9b9c41435f108e66dfdbcb9dd59cc1d8688c05dae7547'
+ZIP = 'perl128-0.03.zip'
+PROGRAMS = ('PERL128.PRG', 'PERLDOC128.PRG', 'PROVE128.PRG')
 IMAGES = ('perl128.d71', 'perl128.d81')
 
 
@@ -32,6 +32,14 @@ def fetch(out):
             data[name] = z.read(name)
             if hashlib.sha256(data[name]).hexdigest() != hashes[name]:
                 raise ValueError('Bundled file differs from official asset: ' + name)
+            if data[name] != download(name, hashes[name]):
+                raise ValueError('ZIP member differs from direct release asset: ' + name)
+        if any(Path(name).name.upper() in ('PERLDOC.PRG', 'PROVE.PRG') for name in z.namelist()):
+            raise ValueError('Legacy utility found in official ZIP')
+        for kind, name in enumerate(PROGRAMS):
+            raw = data[name]
+            if raw[:2] != b'\x01\x1c' or raw[14] != 0x4c or raw[17:23] != b'P128' + bytes((3, kind)):
+                raise ValueError('Invalid native startup ABI/kind: ' + name)
         data['perl128-LICENSE.md'] = z.read('LICENSE.md')
         for path in z.namelist():
             if (path in ('demo.pl', 'tests/long.pl', 'tests/bad.pl') or
@@ -42,8 +50,6 @@ def fetch(out):
                 if name in data:
                     raise ValueError('Duplicate download name: ' + name)
                 data[name] = z.read(path)
-    data['PERLDOC128.PRG'] = data['PERLDOC.PRG']
-    data['PROVE128.PRG'] = data['PROVE.PRG']
     out.mkdir(parents=True, exist_ok=True)
     for name, content in data.items():
         (out / name).write_bytes(content)

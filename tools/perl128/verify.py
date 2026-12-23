@@ -32,11 +32,17 @@ for item in manifest.values():
 with request(headers={'Accept':'text/html'}) as r:
     assert r.status==200 and r.headers['Content-Type'].startswith('text/html')
     html=r.read()
-    assert b'Perl128 0.02' in html and b'p8vi 0.7.0' in html
+    assert b'Perl128 0.03' in html and b'p8vi 0.7.0' in html
 with request() as r: assert r.read()==(a.assets/'MENU.PRG').read_bytes()
 with request('/NOT-ALLOWED') as r: assert r.status==404
 with request('/manifest.json') as r: assert r.status==404
+for legacy in ('PERLDOC.PRG','PROVE.PRG','perl128-0.02.zip'):
+    with request('/'+legacy) as r: assert r.status==404, legacy
+assert not {'PERLDOC.PRG','PROVE.PRG'} & manifest.keys()
+for kind,name in enumerate(('PERL128.PRG','PERLDOC128.PRG','PROVE128.PRG')):
+    raw=(a.assets/name).read_bytes()
+    assert raw[17:23]==b'P128'+bytes((3,kind)),name
 with request('/PERL128.PRG',method='POST') as r: assert r.status==405
-with request('/PERL128.PRG',headers={'Range':'bytes=999999999-'}) as r: assert r.status==416 and r.headers['Content-Range']=='bytes */20140'
+with request('/PERL128.PRG',headers={'Range':'bytes=999999999-'}) as r: assert r.status==416 and r.headers['Content-Range']==f'bytes */{manifest["PERL128.PRG"]["size"]}'
 with request('/PERL128.PRG',headers={'Range':'bytes=-17'}) as r: assert r.status==206 and r.read()==(a.assets/'PERL128.PRG').read_bytes()[-17:]
 print(f'PASS: {len(manifest)} public downloads, HEAD, partial ranges, HTML, menu and rejection checks')

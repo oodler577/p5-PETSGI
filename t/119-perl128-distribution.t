@@ -53,7 +53,7 @@ like $h,qr/416 Range Not Satisfiable/,'past end rejected';
 like $h,qr/Content-Range: bytes \*\/1024/,'unsatisfied length';
 ($h,$b)=cgi(PATH_INFO=>'/PERL128.PRG',REQUEST_METHOD=>'POST');
 like $h,qr/405 Method Not Allowed/,'read only';
-for my $path ('/../manifest.json','/manifest.json','/index.html','/bad.PRG','/PERL128.PRG/other') {
+for my $path ('/../manifest.json','/manifest.json','/index.html','/bad.PRG','/PERL128.PRG/other','/PERLDOC.PRG','/PROVE.PRG') {
     ($h,$b)=cgi(PATH_INFO=>$path);
     like $h,qr/404 Not Found/,"reject $path";
 }
@@ -66,6 +66,9 @@ local $/;
 my $menu=<$m>;
 close $m or die $!;
 is unpack('v',$menu),0x1c01,'native BASIC 7 address';
-like $menu,qr/PERL128  0\.02/,'menu version';
+like $menu,qr/PERL128  0\.03/,'menu version';
+like $menu,qr/PERLDOC128[.]PRG/,'ABI 3 native perldoc filename';
+like $menu,qr/PROVE128[.]PRG/,'ABI 3 native prove filename';
+unlike $menu,qr/(?:PERLDOC|PROVE)[.]PRG/,'no legacy utility names';
 like $menu,qr/HTTP:\/\/PETSGI\.ORG\/PERL128\.CGI\//,'menu endpoint';
 done_testing;

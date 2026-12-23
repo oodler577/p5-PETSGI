@@ -59,7 +59,7 @@ does not establish compatibility independently on that version.
 
 ## Reference hosting
 
-The reference site is http://petsgi.org/ (IP access retained), HTTP only.
+The reference site offers https://petsgi.org/ and http://petsgi.org/ (IP access and plain HTTP retained for legacy clients).
 The document root is /var/www/petsgi/html and the CGI directory is
 /var/www/petsgi/cgi-bin; sibling lib and server contain code and assets.
 Existing santa/good-list.sqlite, guestbook/guestbook.sqlite and the

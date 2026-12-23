@@ -41,7 +41,7 @@ def verify(root):
                 # Check the actual redirect destination and content.
                 final=urlsplit(r.geturl())
                 expected=urlsplit(href)
-                if final.scheme!='http' or final.netloc.lower()!=expected.netloc or final.path.lower()!=expected.path.lower() or final.query:
+                if final.scheme not in ('http','https') or final.netloc.lower()!=expected.netloc or final.path.lower()!=expected.path.lower() or final.query:
                     raise ValueError('unexpected redirect: '+r.geturl())
                 if r.status!=200 or hashlib.sha256(r.read(item['size']+1)).hexdigest()!=item['sha256']:
                     raise ValueError('download differs from pinned asset')
@@ -64,8 +64,8 @@ def publish(root, verified):
         block='<h2>Verified Meatloaf shortcodes</h2><p>The following aliases return the exact published bytes and support ranged reads. Use the native C128 mode and the appropriate device number.</p><ul>'
         for code,name,href in verified:
             command=f'LOAD"ML:{code}",8'+('' if name=='MENU.PRG' else ',1')
-            extra=' Mount this disk image via Meatloaf before using LOAD"*",8,1.' if name.endswith(('.d71','.d81')) else f' <code>{command}</code> then <code>RUN</code>.'
-            block+=f'<li><code>ML:{code}</code> — <a href="{href}">{name}</a>.{extra}</li>'
+            extra=' Mount this disk image via Meatloaf before using LOAD"PERL128.PRG",8,1.' if name.endswith(('.d71','.d81')) else f' <code>{command}</code> then <code>RUN</code>.'
+            block+=f'<li><code>ML:{code}</code> — <a href="{urlsplit(href).path}">{name}</a>.{extra}</li>'
         block+='</ul>'
     start='<!-- VERIFIED_SHORTCODES -->'
     stop='<!-- END_VERIFIED_SHORTCODES -->'

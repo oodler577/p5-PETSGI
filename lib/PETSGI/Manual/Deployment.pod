@@ -16,7 +16,7 @@ F<tools/pack-hello.pl>. See F<docs/SHARED-HOSTING.md>.
 HTTP is unencrypted and unauthenticated: public demo data only. Legacy
 serialcard loaders require HTTP. PETdisk MAX examples use HTTP. Meatloaf
 TLS support varies by device; verify certificate validation and protocol on
-the target before enabling redirects. The reference site is HTTP-only.
+the target before enabling redirects. The reference site supports HTTPS and retains HTTP without redirects.
 
 =head1 CURATED SINGLE-FILE EXAMPLES
 

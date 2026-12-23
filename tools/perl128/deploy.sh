@@ -7,7 +7,7 @@ site=/var/www/petsgi
 conf=/etc/apache2/sites-available/petsgi.conf
 ( cd "$assets"; sha256sum -c SHA256SUMS; test -f manifest.json; test -f index.html )
 install -d -m 755 "$site/perl128"
-release=$(mktemp -d "$site/perl128/release-0.02-XXXXXXXX")
+release=$(mktemp -d "$site/perl128/release-0.03-XXXXXXXX")
 chmod 755 "$release"
 cp -a "$assets"/. "$release"/
 chown -R root:root "$release"
@@ -27,7 +27,7 @@ if ! grep -qF 'ScriptAliasMatch "(?i)^/perl128[.]cgi' "$conf"; then
     fi
     systemctl reload apache2
 fi
-for page in index.html c128/meatloaf/index.html devices/meatloaf/index.html c64/meatloaf/index.html c64u/meatloaf/index.html vic20/meatloaf/index.html about-for-ai.md llms.txt; do
+for page in index.html c128/meatloaf/index.html devices/meatloaf/index.html c64/meatloaf/index.html c64u/meatloaf/index.html vic20/meatloaf/index.html shared-hosting/index.html about-for-ai.md llms.txt; do
     install -m 644 "$repo/web/public/$page" "$site/html/$page"
 done
 echo "Deployed $release"

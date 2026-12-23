@@ -1,6 +1,6 @@
 # Application directory and live views
 
-Reference server: <http://petsgi.org/> (HTTP only). The portal is a static directory generated from `web/applications.json` and `web/devices.json` with `tools/build-web.pl`. It lists the actual shipped native demos, grouped by machine and interface; experimental Meatloaf entries are explicitly labeled. VIC-20, C64, C64 Ultimate and C128 test endpoints are listed separately from verified device support.
+Reference server: <https://petsgi.org/> (plain <http://petsgi.org/> retained for legacy clients). The portal is a static directory generated from `web/applications.json` and `web/devices.json` with `tools/build-web.pl`. It lists the actual shipped native demos, grouped by machine and interface; experimental Meatloaf entries are explicitly labeled. VIC-20, C64, C64 Ultimate and C128 test endpoints are listed separately from verified device support.
 
 | Page | Purpose |
 | --- | --- |

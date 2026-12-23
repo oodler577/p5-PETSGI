@@ -23,6 +23,7 @@
 use strict;
 use warnings;
 use FindBin ();
+use Cwd qw(abs_path);
 use lib "$FindBin::RealBin/../lib";
 use JSON::PP qw(decode_json);
 use PETSGI::BrowserInfo qw(browser_request);
@@ -58,6 +59,9 @@ sub failure {
     emit($status, 'text/plain; charset=us-ascii', '', %headers);
 }
 failure('405 Method Not Allowed', Allow=>'GET, HEAD') unless $head || $method eq 'GET';
+# Resolve the deployment symlink once per request so the manifest and asset
+# cannot come from different ABI releases during an atomic switch.
+$root = abs_path($root) // failure('503 Service Unavailable');
 
 my $path = $ENV{PATH_INFO} // '';
 my $query = $ENV{QUERY_STRING} // '';
@@ -93,7 +97,7 @@ my $size = length($body);
 my %headers = (
     'Accept-Ranges'=>'bytes',
     'Content-Disposition'=>qq{attachment; filename="$file"},
-    'Cache-Control'=>'public, max-age=300',
+    'Cache-Control'=>'no-cache',
     ETag=>qq{"$item->{sha256}"},
 );
 my $range = $ENV{HTTP_RANGE} // '';

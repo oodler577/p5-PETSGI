@@ -23,7 +23,7 @@ like slurp("$out/about-for-ai.md"),qr{standalone/petdisk-files[.]cgi},'AI guide 
 like slurp("$out/index.html"),qr{href="about-for-ai[.]md"},'AI guide discoverable on homepage';
 like slurp("$out/devices/meatloaf/index.html"),qr{href="../../about-for-ai[.]md"},'AI guide linked on device pages';
 for my $guide (qw(about-for-ai.md llms.txt)) {
-    like slurp("$out/$guide"),qr{http://petsgi[.]org/perl128[.]cgi}, "$guide links Perl128 downloads";
+    like slurp("$out/$guide"),qr{https?://petsgi[.]org/perl128[.]cgi}, "$guide links Perl128 downloads";
 }
 for my $page (qw(index.html c128/meatloaf/index.html devices/meatloaf/index.html)) {
     like slurp("$out/$page"),qr{href="/perl128[.]cgi"}, "$page links the public Perl128 CGI";
@@ -33,7 +33,7 @@ like $c128,qr{LOAD&quot;HTTP://PETSGI[.]ORG/PERL128[.]CGI&quot;,8\nRUN},'canonic
 unlike $c128,qr{cgi-bin/perl128[.]cgi}i,'no internal Perl128 URLs in setup';
 like $c128,qr{Perl128 menu supports 40 and 80 columns},'dual-display menu distinguished from the lab';
 like $c128,qr{href="https://github[.]com/oodler577/perl128/wiki"},'Perl128 documentation';
-for my $name (qw(MENU.PRG PERL128.PRG kit.d71 kit.d81 perl128.d81)) {
+for my $name (qw(MENU.PRG PERL128.PRG PERLDOC128.PRG PROVE128.PRG kit.d71 kit.d81 perl128.d81)) {
     like $c128,qr{href="/perl128[.]cgi/\Q$name\E"}, "Perl128 file link $name";
 }
 my %device=map { $_->{id} => $_ } @$devices;
