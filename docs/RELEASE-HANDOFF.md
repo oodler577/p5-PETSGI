@@ -125,3 +125,19 @@ legacy clients are tested. The HTML subset renderer and pagination,
 scheduled chat and optional IEC SRQ experiments are separately scoped
 follow-up work (see IEC-LAB.md). Do not add support claims for untested
 machine/network configurations.
+
+## 0.004 follow-up (December 23, 2026)
+
+See [native IEC forms](IEC-FORMS.md) for new C64 and C128 apps and the
+physical acceptance sequence. The new portal is app-first and
+machine-first; the C64/C128 screenshots are actual stock VICE captures.
+The DB migration adds nullable platform/interface columns to Guestbook.
+No prior greeting content changes. All existing native writers now set
+the origin from their CGI profile. The 28 curated pure-Perl standalones
+remain regenerable with the reviewed build dependencies; database
+applications are not advertised as single-file deployments.
+
+Deployment is explicit and backup-first using tools/deploy-iec-004.sh
+(reference host only). Physical S3 testing, optional SRQ/fast serial
+experiments, general-purpose fatpacking and HTML parsing remain distinct
+follow-ups. No firmware changes were made. Perl128 remains independent.

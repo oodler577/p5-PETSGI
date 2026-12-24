@@ -12,6 +12,7 @@ sub browser_request {
     my ($env)=@_;
     $env ||= \%ENV;
     return 0 unless ($env->{REQUEST_METHOD}//'') =~ /\A(?:GET|HEAD)\z/;
+    return 0 if length($env->{HTTP_RANGE}//'');
     return 0 if length($env->{QUERY_STRING}//'') || length($env->{HTTP_X_PETSGI_LOADER}//'');
     return 0 if length($env->{PATH_INFO}//'');
     for my $item (split /,/,lc($env->{HTTP_ACCEPT}//'')) {
@@ -146,8 +147,11 @@ RUN</pre>
         if ($info{disk_service}) {
             $instructions=qq{<p>Configure a dedicated approved file directory. Mount this URL as a directory with a trailing slash using your Meatloaf device. To check a known file, load its full URL. See the deployment guide.</p><pre>$url/</pre><p>Example direct file URL: <code>$url/HELLO.PRG</code>. Read-only by default.</p>};
         }
+        if ($info{native_forms}) {
+            $instructions .= q{<p>Use up/down and Return to open a record, N/P to turn pages, R to reload and Q to quit. A adds a letter or signs the guestbook. Santa also offers W for workshop statistics, E to edit and C to check. In forms, Return accepts, DEL erases, HOME clears and cursor-left cancels; Y confirms. On C128 use native mode with 40 or 80 columns. GO64 uses the C64 endpoint. Physical read/write acceptance is pending. Use fictional public data only.</p>};
+        }
         if ($info{diagnostics}) {
-            $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands.</p>};
+            $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands and exact-size PRGs.</p>};
         }
     } else { die "unknown browser info platform\n" }
     my $selfhost='';

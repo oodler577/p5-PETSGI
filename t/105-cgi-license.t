@@ -8,6 +8,7 @@ my @expected = (
     (map { "cgi-bin/pet40/petdisk-max/$_.cgi" } qw(conference pilot santa santa-write petdisk guestbook)),
     (map { "cgi-bin/x16/meatloaf/$_.cgi" } qw(conference echo santa guestbook hello status diagnostics)),
     (map { my $target=$_; map { "cgi-bin/$target/meatloaf/$_.cgi" } qw(hello conference status diagnostics) } qw(vic20 c64 c64u c128)),
+    (map { my $target=$_; map { "cgi-bin/$target/meatloaf/$_.cgi" } qw(santa guestbook) } qw(c64 c128)),
     (map { "cgi-bin/$_.cgi" } qw(hello hello-world catalog x16files perl128)),
     (map { "cgi-bin/web/$_.cgi" } qw(santa guestbook)),
     (map { "cgi-bin/x16/serialcard/$_.cgi" }

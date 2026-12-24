@@ -45,9 +45,9 @@
       "id": "c64/meatloaf",
       "machine": "Commodore 64",
       "interface": "Meatloaf · IEC",
-      "status": "Experimental · HTTP/PRG tests only",
+      "status": "Experimental · Stock VICE BASIC tested; physical S3 pending",
       "tag": "Commodore 64 / Meatloaf",
-      "description": "Native C64 BASIC 2, 40 columns, $0801. Hardware and emulator interoperability not yet verified.",
+      "description": "Native BASIC 2 on C64 or C128 GO64, 40 columns, $0801. Santa and Guestbook use native IEC reads and bounded sequential writes. Physical S3 acceptance pending.",
       "guide": "iec",
       "device": "meatloaf"
     },
@@ -65,9 +65,9 @@
       "id": "c128/meatloaf",
       "machine": "Commodore 128",
       "interface": "Meatloaf · IEC",
-      "status": "Experimental · Physical Meatloaf unverified",
+      "status": "Experimental · Stock VICE BASIC tested; physical S3 pending",
       "tag": "Commodore 128 / Meatloaf",
-      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. The BASIC 7 lab demos target 40 columns at $1C01.",
+      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. Santa and Guestbook adapt to either display; BASIC 7 lab demos use 40-column-safe text at $1C01.",
       "guide": "iec",
       "device": "meatloaf"
     }
@@ -319,28 +319,32 @@
       "id": "hello",
       "title": "Hello World",
       "description": "Minimal generated BASIC, with native screen dimensions.",
-      "cgi": "c64/meatloaf/hello.cgi"
+      "cgi": "c64/meatloaf/hello.cgi",
+      "shortcode": "C64HELLO"
     },
     {
       "platform": "c64/meatloaf",
       "id": "conference",
       "title": "Conference Demo",
       "description": "Interactive menu explaining PETSGI, IEC and Perl.",
-      "cgi": "c64/meatloaf/conference.cgi"
+      "cgi": "c64/meatloaf/conference.cgi",
+      "shortcode": "C64CONF"
     },
     {
       "platform": "c64/meatloaf",
       "id": "status",
       "title": "Live Server Status",
       "description": "Fresh UTC server timestamp and target information.",
-      "cgi": "c64/meatloaf/status.cgi"
+      "cgi": "c64/meatloaf/status.cgi",
+      "shortcode": "C64STATUS"
     },
     {
       "platform": "c64/meatloaf",
       "id": "diagnostics",
       "title": "IEC Read/Write Probe",
       "description": "Load a PRG and test a fixed SEQ marker; no data is persisted.",
-      "cgi": "c64/meatloaf/diagnostics.cgi"
+      "cgi": "c64/meatloaf/diagnostics.cgi",
+      "shortcode": "C64PETSGIDIAG"
     },
     {
       "platform": "c64u/meatloaf",
@@ -406,6 +410,42 @@
       "title": "IEC Read/Write Probe",
       "description": "Load a PRG and test a fixed SEQ marker; no data is persisted.",
       "cgi": "c128/meatloaf/diagnostics.cgi"
+    },
+    {
+      "platform": "c64/meatloaf",
+      "id": "santa",
+      "title": "Santa's Good List",
+      "description": "Read and edit fictional letters, check twice, and view workshop readiness.",
+      "cgi": "c64/meatloaf/santa.cgi",
+      "view": "santa",
+      "pending_shortcode": "C64SANTA"
+    },
+    {
+      "platform": "c64/meatloaf",
+      "id": "guestbook",
+      "title": "Christmas Guestbook",
+      "description": "Read and sign a shared guestbook with automatic client attribution.",
+      "cgi": "c64/meatloaf/guestbook.cgi",
+      "view": "guestbook",
+      "pending_shortcode": "C64GUESTBOOK"
+    },
+    {
+      "platform": "c128/meatloaf",
+      "id": "santa",
+      "title": "Santa's Good List",
+      "description": "Read and edit fictional letters, check twice, and view workshop readiness.",
+      "cgi": "c128/meatloaf/santa.cgi",
+      "view": "santa",
+      "pending_shortcode": "C128SANTA"
+    },
+    {
+      "platform": "c128/meatloaf",
+      "id": "guestbook",
+      "title": "Christmas Guestbook",
+      "description": "Read and sign a shared guestbook with automatic client attribution.",
+      "cgi": "c128/meatloaf/guestbook.cgi",
+      "view": "guestbook",
+      "pending_shortcode": "C128GUESTBOOK"
     }
   ],
   "legacy": [

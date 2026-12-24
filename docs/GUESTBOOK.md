@@ -68,3 +68,12 @@ capacity and nonce rules. Use the [PET connection guide](http://89.40.31.51/cgi-
 and the dedicated Guestbook CFG and launcher to sign through unit 8.
 The [browser guestbook](http://89.40.31.51/cgi-bin/web/guestbook.cgi) offers
 both PET and X16 native connection links; it does not accept HTML writes.
+
+## 0.004 attribution
+
+Each write-enabled CGI supplies the normalized client platform and network
+interface to App::Guestbook. The shared SQLite table gains two nullable
+columns, platform and interface. Existing entries retain Unknown. Identical
+nonce retries preserve the original attribution; the client cannot choose
+arbitrary labels. The web view and native postcard display the profile.
+See [native IEC forms](IEC-FORMS.md) for C64/GO64 and C128.

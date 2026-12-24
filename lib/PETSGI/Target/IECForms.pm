@@ -1,0 +1,185 @@
+package PETSGI::Target::IECForms;
+use strict;
+use warnings;
+use PETSGI::BASIC::Program;
+use PETSGI::App::Guestbook ();
+
+sub render {
+    my ($class,$d,%opt)=@_;
+    my $id=$opt{target};
+    die 'unsupported native form target' unless $id eq 'c64' || $id eq 'c128';
+    my $url=$opt{url};
+    die 'invalid canonical CGI URL' unless defined($url) &&
+        $url =~ m{\Ahttps?://[a-z0-9.:-]+/[a-z0-9_./-]+\z} && length($url)<100;
+    my $tag=$opt{tag};
+    die 'invalid page tag' unless defined $tag && $tag =~ /\A[a-f0-9]{12}\z/;
+    my $p=PETSGI::BASIC::Program->new(start=>$id eq 'c64'?0x0801:0x1c01);
+    my $n=20;
+    my $emit=sub {$p->line($n++,$_[0])};
+    my $screen=sub {
+        my $s=uc($_[0]//'');$s =~ s/[^A-Z0-9 .,!?'*+():\/=\-]/?/g;
+        while (length($s)>38) {
+            my $cut=rindex(substr($s,0,39),' ');$cut=38 if $cut<1;
+            $p->print_line($n++,substr($s,0,$cut,''));$s =~ s/\A +//;
+        }
+        $p->print_line($n++,$s);
+    };
+    my $go=sub {
+        my ($selector)=@_;
+        die 'bad selector' unless $selector =~ /\A[a-z0-9_]{1,31}\z/;
+        return 'D$="'.uc($selector).'":GOTO 900';
+    };
+    my $kind=$d->{kind};
+    $p->line(1,$id eq 'c64'?'POKE 45,000:POKE 46,000:CLR':'CLR');
+    # IEC LOAD sets the KERNAL device number. Capture it on each new page.
+    $p->lines(<<'ENDBASIC');
+    2 U=PEEK(186):IF U<8 OR U>15 THEN U=8
+    3 W=40
+ENDBASIC
+    $p->line(4,'IF PEEK(215)=128 THEN W=80') if $id eq 'c128';
+    $p->line(5,'PRINT CHR$(147);CHR$(18);');
+    $screen->($d->{title});
+    $emit->('PRINT CHR$(146);');
+    $screen->('POWERED BY PERL PETSGI');
+    $screen->('');
+    my %keys;
+    if ($kind eq 'ledger' || $kind eq 'list') {
+        my @rows=@{$d->{records}};
+        my $count=@rows;
+        $screen->($kind eq 'ledger'?sprintf('PAGE %d/%d  %d CHILDREN',@$d{qw(page pages)},($d->{message}=~/^(\d+)/?$1:0)):
+            sprintf('PAGE %d/%d  %d GREETINGS',@$d{qw(page pages total)}));
+        $screen->('UP/DOWN SELECT  RETURN OPEN');
+        $screen->($kind eq 'ledger'?'A ADD  W WORKSHOP  N/P PAGE  R/Q':'A SIGN  N/P PAGE  R RELOAD  Q QUIT');
+        if ($count) {
+            my $sel=$d->{selected}||1;
+            $emit->("M=$sel:DIM L\$($count),F\$($count),T\$($count)");
+            for my $i (1..$count) {
+                my $r=$rows[$i-1];my ($short,$wide,$to);
+                if ($kind eq 'ledger') {
+                    my $checks='['.('X' x $r->{checks}).('-' x (2-$r->{checks})).']';
+                    $short=sprintf('%-22s %s',$r->{name},$checks);
+                    $wide=sprintf('%-22s %-22s %-22s %s',$r->{name},$r->{toy1}||'(OPEN)',$r->{toy2}||'(OPEN)',$checks);
+                    $to=join('_','child',$r->{id},$d->{page});
+                } else {
+                    $short=sprintf('%-18s %.17s',substr($r->{alias},0,18),$r->{message1});
+                    $wide=sprintf('%-24s %-24s %s',$r->{alias},$r->{message1},uc(PETSGI::App::Guestbook::origin_label($r)));
+                    $to=join('_','entry',$r->{id},$d->{page});
+                }
+                for ($short,$wide) { s/[^A-Z0-9 .,!?'*+():\/=\[\]\-]/?/g;$_=substr($_,0,76) }
+                $emit->(qq{L\$($i)="$short":T\$($i)="}.uc($to).'"');
+                $emit->(qq{F\$($i)="$wide"}) if $id eq 'c128';
+            }
+            $emit->('GOTO 400');
+            # Redraw just the list; fixed 7-row heading, at most 12 rows.
+            $p->line(400,'PRINT CHR$(19);:FOR J=1 TO 6:PRINT CHR$(17);:NEXT');
+            $p->line(410,"FOR J=1 TO $count:PRINT CHR\$(146);:IF J=M THEN PRINT CHR\$(18);");
+            $p->line(425,'IF W=80 THEN PRINT F$(J);:GOTO 440') if $id eq 'c128';
+            $p->line(430,'PRINT L$(J);');
+            $p->line(440,'PRINT CHR$(146):NEXT:GOTO 500');
+            $p->lines(sprintf <<'ENDBASIC',$count);
+            502 IF K$=CHR$(145) AND M>1 THEN M=M-1:GOTO 400
+            503 IF K$=CHR$(17) AND M<%d THEN M=M+1:GOTO 400
+            504 IF K$=CHR$(13) THEN D$=T$(M):GOTO 900
+ENDBASIC
+        } else {$screen->('NO ENTRIES YET. PRESS A.');$emit->('GOTO 500')}
+        %keys=%{$d->{actions}};
+    } elsif ($kind eq 'form' || $kind eq 'check') {
+        my $form=$d->{form};my $h=$form->{submit}{hidden};
+        $screen->('PUBLIC DEMO - NO PRIVATE INFORMATION.');
+        $screen->($d->{message});
+        if ($kind eq 'check') {
+            my $r=$d->{record};
+            $screen->($r->{name});$screen->($r->{toy1});$screen->($r->{toy2});
+        } else {
+            $screen->('RETURN ACCEPTS. DEL ERASES.');
+            $screen->('HOME CLEARS. LEFT CANCELS.');
+        }
+        my @fields=@{$form->{fields}};
+        my @vars=qw(A$ B$ C$);
+        for my $i (0..$#fields) {
+            my $f=$fields[$i];$screen->($f->{label}.':');
+            $emit->('I$="'.$f->{value}.'":MX='.$f->{maxlength}.':PRINT I$;:GOSUB 600');
+            $emit->("IF LEN(I\$)=0 THEN GOTO ".($n-1)) if $f->{required};
+            $emit->("$vars[$i]=I\$");
+        }
+        my $action=$form->{submit}{action};
+        my @hidden=$action eq 'sign'?qw(p nonce):qw(id rev p nonce);
+        my $prefix=join(',',uc($action),map {uc($h->{$_})} @hidden);
+        my $payload='"'.$prefix.'"';
+        $payload.='+","+'.$_ for @vars[0..$#fields];
+        $emit->("P\$=$payload");
+        $screen->('');
+        $screen->($form->{submit}{label});
+        $screen->('Y CONFIRM  N CANCEL');
+        $emit->('GOTO 500');
+        $keys{N}=$form->{cancel}{page};
+        $p->line(501,'IF K$="Y" THEN GOTO 800');
+        $p->line(502,'IF K$=CHR$(157) THEN '.$go->($form->{cancel}{page}));
+        if (@fields) {
+            $p->line(600,'GET K$:IF K$="" THEN 600');
+            $p->line(610,'X=ASC(K$):IF X=157 THEN '.$go->($form->{cancel}{page}));
+            $p->lines(<<'ENDBASIC');
+            620 IF X=13 THEN PRINT:RETURN
+            625 IF X=19 AND LEN(I$)=0 THEN 600
+            630 IF X=19 THEN FOR J=1 TO LEN(I$):PRINT CHR$(20);:NEXT:I$="":GOTO 600
+            640 IF X=20 AND LEN(I$)>0 THEN I$=LEFT$(I$,LEN(I$)-1):PRINT CHR$(20);:GOTO 600
+            650 IF X>=193 AND X<=218 THEN X=X-128:K$=CHR$(X)
+            660 IF LEN(I$)>=MX THEN 600
+            670 IF X=32 OR X=39 OR X=45 OR X=46 THEN 700
+            680 IF X>=48 AND X<=57 THEN 700
+            690 IF X<65 OR X>90 THEN 600
+            700 I$=I$+K$:PRINT K$;:GOTO 600
+ENDBASIC
+        }
+        $p->lines(sprintf <<'ENDBASIC',uc(substr($h->{nonce},0,12)));
+        800 PRINT "SENDING. PLEASE WAIT..."
+        810 Z$=ZU$+"WRITE.SEQ"
+        820 OPEN 2,U,1,Z$:PRINT#2,P$:CLOSE 2
+        830 D$="R_%s":GOTO 910
+ENDBASIC
+    } else {
+        if ($kind eq 'letter' || $kind eq 'detail') {
+            my $r=$d->{record};
+            if ($kind eq 'letter') {
+                $screen->($r->{name});$screen->('TOY 1: '.($r->{toy1}||'(OPEN)'));
+                $screen->('TOY 2: '.($r->{toy2}||'(OPEN)'));$screen->("CHECKS: $r->{checks} OF 2");
+            } else {
+                $screen->('FROM: '.$r->{alias});$screen->($r->{message1});$screen->($r->{message2});
+                $screen->(uc(PETSGI::App::Guestbook::origin_label($r)));$screen->($r->{created}.' UTC');
+            }
+        } elsif ($kind eq 'workshop') {
+            my $s=$d->{stats};
+            for my $k (qw(total toys ready once_count unchecked)) {$screen->(uc($k).': '.$s->{$k})}
+            my $pct=$s->{total}?int(100*$s->{ready}/$s->{total}):0;
+            $screen->('READINESS '.$pct.' PERCENT');$screen->('['.('*'x int($pct/5)).('-'x(20-int($pct/5))).']');
+            $keys{B}='list_1';
+        }
+        $screen->($d->{message}) if $d->{message};
+        for my $choice (@{$d->{choices}||[]}) {$screen->($choice->[0].' '.$choice->[1]);$keys{$choice->[0]}=$choice->[2]}
+        $keys{B}=$d->{back} if $d->{back};
+        if ($keys{B}) {$screen->('B / RETURN BACK');$p->line(502,'IF K$=CHR$(13) OR K$=CHR$(157) THEN '.$go->($keys{B}))}
+        $emit->('GOTO 500');
+    }
+    # Preserve the canonical origin rather than the Host header.
+    $p->line(6,'ZU$="'.uc($url).'/":TG$="'.uc($tag).'"');
+    $p->line(500,'GET K$:IF K$="" THEN 500');
+    $p->line(509,'IF K$="Q" THEN END');
+    my $k=510;
+    for my $key (sort keys %keys) {$p->line($k++,'IF K$="'.$key.'" THEN '.$go->($keys{$key}))}
+    $p->line(599,'GOTO 500');
+    $p->lines(<<'ENDBASIC');
+    900 D$="P_"+D$+"_"+TG$
+    910 Z$=ZU$+D$+".PRG"
+    920 PRINT CHR$(147);"CONTACTING PETSGI..."
+    930 LOAD Z$,U
+    940 END
+ENDBASIC
+    if ($id eq 'c64') {
+        my $end=$p->start+length($p->prg)-2;
+        my ($first)=grep {$_->[0]==1} @{$p->lines};
+        $first->[1]=sprintf('POKE 45,%03d:POKE 46,%03d:CLR',$end&255,$end>>8);
+    }
+    my $bytes=$p->prg;die 'native form too large' if length($bytes)>8192;
+    return $bytes;
+}
+1;

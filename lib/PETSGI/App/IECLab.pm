@@ -7,6 +7,7 @@ use PETSGI;
 use PETSGI::Binding::Meatloaf;
 use PETSGI::BrowserInfo qw(browser_info);
 use PETSGI::Response;
+use PETSGI::Materializer::File;
 use PETSGI::Target::IEC;
 
 my %title = (
@@ -26,11 +27,13 @@ sub run_cgi {
     my ($class, $id, $kind) = @_;
     die "unknown lab application\n" unless exists $title{$kind};
     my $target = PETSGI::Target::IEC->new(id => $id);
+    my %c64_codes=(hello=>'C64HELLO',status=>'C64STATUS',conference=>'C64CONF',diagnostics=>'C64PETSGIDIAG');
     return if browser_info(
         title => $title{$kind}, description => $description{$kind}, standalone_id => "$id-$kind",
         platform => 'meatloaf', machine => $target->name, target_id => $id,
         device => $id eq 'x16' ? 10 : 8,
         ($id eq 'x16' && $kind eq 'hello' ? (shortcode => 'X16HELLO') : ()),
+        ($id eq 'c64' ? (shortcode=>$c64_codes{$kind}) : ()),
         diagnostics => $kind eq 'diagnostics',
     );
     PETSGI->run(
@@ -38,7 +41,9 @@ sub run_cgi {
             target => $target->id, base_path => $ENV{SCRIPT_NAME} || '',
             entrypoint => uc($kind).'.PRG', max_body => 64,
         ),
-        app => $class->new(target => $target, kind => $kind),
+        app => $class->new(target => $target, kind => $kind,
+            ($kind eq 'status' && $ENV{PETSGI_IEC_CACHE} ? (materializer =>
+                PETSGI::Materializer::File->new(root=>$ENV{PETSGI_IEC_CACHE},ttl=>120,max_entries=>1024)) : ())),
         body_limit => 64,
     );
 }
@@ -53,6 +58,14 @@ sub new {
         return _program($ctx, $kind);
     });
     if ($kind eq 'diagnostics') {
+        if ($self->target->id ne 'vic20') {
+            for my $size (255,256,257,512,1024,4096,8192,16384) {
+                $self->view(name=>"S$size.PRG",render=>sub {
+                    my ($ctx)=@_;
+                    return _size_probe($ctx,$size);
+                });
+            }
+        }
         $self->action(name => 'PROBE.SEQ', type => 'SEQ',
             read => sub { "PETSGI-OK\r" },
             write => sub { }, # deliberately a sink; validation is in call
@@ -125,6 +138,47 @@ ENDBASIC
     return $p;
 }
 
+# Exact-size native program: verify every byte of the REM padding in RAM,
+# then proceed through its complete BASIC link chain to a final PASS.
+sub _size_probe {
+    my ($ctx,$size)=@_;
+    my $p=$ctx->basic_program;
+    $p->clear_screen(10);
+    $p->print_line(20,"PETSGI $size BYTE TEST");
+    # C128 BASIC 7 BANK 0 selects physical RAM for PEEK (ROM otherwise
+    # overlays $4000+). Token FE 02 verified with stock VICE petcat -w70.
+    $p->line(25,pack('C*',0xfe,0x02).'0') if $ctx->target->id eq 'c128';
+    $p->line(30,'GOTO 9000');
+    $p->line(9000,'S=0:FOR I=00000 TO 00000:S=S+PEEK(I):NEXT');
+    $p->line(9005,pack('C*',0xfe,0x02).'15') if $ctx->target->id eq 'c128';
+    $p->line(9010,'IF S<>0000000 THEN PRINT "FAIL: CHECKSUM":END');
+    $p->print_line(9020,"PASS $size BYTES");
+    $p->print_line(9030,'POWERED BY PERL PETSGI');
+    $p->line(9040,'END');
+    my $n=100;my $remaining=$size-length($p->prg);
+    die "probe too small" if $remaining<6;
+    while ($remaining) {
+        my $chunk=$remaining>68?68:$remaining;
+        $chunk=$remaining-6 if $remaining>$chunk && $remaining-$chunk<6;
+        $p->line($n++,'REM'.('X' x ($chunk-6)));
+        $remaining-=$chunk;
+    }
+    my $bytes=$p->prg;my ($first,$last);
+    my $i=2;
+    while (my $next=unpack('v',substr($bytes,$i,2))) {
+        my $number=unpack('v',substr($bytes,$i+2,2));
+        $first=$i if $number==100;
+        $last=$i-1 if $number==9000;
+        $i=$next-$p->start+2;
+    }
+    my $sum=0;$sum+=$_ for unpack('C*',substr($bytes,$first,$last-$first+1));
+    for my $line (@{$p->lines}) {
+        $line->[1]=sprintf('S=0:FOR I=%05d TO %05d:S=S+PEEK(I):NEXT',$p->start+$first-2,$p->start+$last-2) if $line->[0]==9000;
+        $line->[1]=sprintf('IF S<>%07d THEN PRINT "FAIL: CHECKSUM":END',$sum) if $line->[0]==9010;
+    }
+    die "incorrect probe size" unless length($p->prg)==$size;
+    return $p;
+}
 sub _screen {
     my ($p, $start, $width, @lines) = @_;
     $p->clear_screen($start);

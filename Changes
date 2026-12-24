@@ -1,10 +1,22 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Add inclusive single HTTP byte ranges, exact Content-Length, ETag and
+      bounded generated IEC screen snapshots to address split-read PRG
+      corruption seen on official Meatloaf hardware. No firmware changes.
+    - Add native C64/GO64 and C128 BASIC Santa and Guestbook CGIs with
+      sequential form writes, shared database models, two Santa checks,
+      revision/nonce validation, receipt pages, and 40/80-column C128 views.
+    - Add additive guestbook platform/interface attribution from configured
+      endpoints; historical messages remain unknown. Preserve idempotency.
+    - Add exact-size 255 through 16384-byte diagnostic PRGs, application-first
+      portal navigation, searchable application directory and developer guide.
+    - Document server deployment, private database migration, stock VICE
+      evidence and physical S3 acceptance checklist.
     - Add a read-only native C128 Perl128 0.03 distribution CGI and
       browser catalog, including p8vi 0.7.0, original and enhanced disk
       images, checksums and reproducible deployment. Byte ranges are
-      scoped to this endpoint; existing bindings are unchanged. Enforce matching
+      originally scoped to this endpoint; 0.004 adds support to Meatloaf GETs. Enforce matching
       ABI 3 PRGs, canonical tool names and checksums; retain original images.
       Reference server HTTPS is available alongside unchanged plain HTTP.
 

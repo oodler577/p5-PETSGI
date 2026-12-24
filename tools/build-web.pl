@@ -78,6 +78,7 @@ sub assets {
 }
 sub shortcode {
     my ($a)=@_;
+    return '<br><small>Proposed shortcode (not registered): <code>ML:'.esc($a->{pending_shortcode}).'</code></small>' if $a->{pending_shortcode} && $demo_shortcodes;
     return '' unless $a->{shortcode};
     return '<br><small>Shortcode: <code>ML:'.esc($a->{shortcode}).'</code></small>';
 }
@@ -100,7 +101,7 @@ sub app_table {
         join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).standalone_link($_,$root).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
         '</tbody></table></div>';
 }
-my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="#applications">Browse applications</a><a class="button secondary" href="$suite">Perl128 for C128</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
+my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="applications/index.html">Browse applications</a><a class="button secondary" href="$suite">Perl128 for C128</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
 <section id="applications"><h2>Choose your machine and connection</h2><div class="grid">};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -111,8 +112,8 @@ for my $d (@$devices) {
     $home.='<article class="card"><h3>'.esc($d->{title}).'</h3><p>'.esc($d->{interface}).'</p><p>'.esc($d->{summary}).'</p>'.html_link("devices/$d->{id}/index.html",'Device overview','button').'</article>';
 }
 $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><div class="grid">
-<article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16 or write-enabled PET client.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a></div></article>
-<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16 or write-enabled PET client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a></div></article>
+<article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16, PET, C64 or C128.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a><a href="cgi-bin/c64/meatloaf/santa.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/santa.cgi">C128</a></div></article>
+<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16, PET, C64 or C128. New greetings show the submitting client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a><a href="cgi-bin/c64/meatloaf/guestbook.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/guestbook.cgi">C128</a></div></article>
 </div></section><section><h2>All applications by platform</h2>};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -121,6 +122,36 @@ for my $p (@{$data->{platforms}}) {
 $home.='<h2>Legacy and diagnostic URLs</h2><p class="muted">Kept for older clients. Use the platform-specific URLs for new applications.</p><ul>'.
  join('',map {'<li>'.html_link('cgi-bin/'.$_->{cgi},$_->{title}).'</li>'} @{$data->{legacy}}).'</ul></section>';
 page('index.html','Application directory',$home);
+
+# App-first directory complements the established machine-first paths.
+my %group;
+for my $a (@{$data->{apps}}) {
+    push @{$group{$a->{view} || $a->{id}}},$a;
+}
+my %platform=map {$_->{id}=>$_} @{$data->{platforms}};
+my $browse=q{<h1>Application directory</h1><p class="lede">Pick an application, then the computer and network device you use. Links provide the native LOAD command and downloads.</p><div class="actions"><label for="filter-apps">Filter applications</label><input id="filter-apps" type="search" placeholder="e.g. C128, Santa, PET"><span id="filter-count" role="status"></span></div><div class="grid" id="app-cards">};
+for my $id (sort keys %group) {
+    my @apps=@{$group{$id}};
+    my $title=$apps[0]{title};
+    my $names=join(', ',map {$platform{$_->{platform}}{tag}} @apps);
+    $browse.='<article class="card"><h2>'.esc($title).'</h2><p>'.esc($apps[0]{description}).'</p><p>'.esc($names).'</p>'.html_link("$id/index.html",'Setup and downloads','button').'</article>';
+    my $body='<h1>'.esc($title).'</h1><p class="lede">'.esc($apps[0]{description}).'</p>';
+    $body.='<div class="actions">'.view_link($apps[0],'../../').'</div>' if $apps[0]{view};
+    if ($id eq 'santa') {
+        $body.=q{<h2>Native program previews</h2><div class="screen-grid"><figure><img class="shot" src="../../assets/c64-santa.png" width="384" height="272" alt="Santa's Good List in C64 BASIC on stock VICE"><figcaption>C64 · 40 columns (VICE local PRG)</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa.png" width="856" height="288" alt="Santa's Good List in native C128 80-column VDC mode"><figcaption>C128 · 80 columns (VICE local PRG)</figcaption></figure></div>};
+    }
+    $body.='<h2>Choose your computer and interface</h2>';
+    for my $a (@apps) {
+        my $p=$platform{$a->{platform}};
+        $body.='<section><h3>'.esc($p->{tag}).'</h3><p class="status">'.esc($p->{status}).'</p><p>'.esc($a->{description}).'</p><div class="actions">'.connect_link($a,'../../').' '.assets($a,'../../').' '.standalone_link($a,'../../').'</div>'.shortcode($a).'<p>'.html_link('../../'.$p->{id}.'/index.html','Platform instructions').'</p></section>';
+    }
+    $body.='<p><a href="../index.html">All applications</a></p>';
+    page("applications/$id/index.html",$title,$body);
+}
+$browse.='</div><script src="../assets/filter-apps.js" defer></script>';
+page('applications/index.html','Browse applications',$browse);
+my $dev=q{<h1>Develop with PETSGI</h1><p class="lede">Generate native BASIC programs and implement application logic in Perl CGI. The target, binding, model and rendering layer stay separate.</p><div class="grid"><article class="card"><h2>Try a single CGI</h2><p>Upload a reviewed self-contained example to a Perl CGI host.</p><a href="../shared-hosting/index.html">Shared hosting walkthrough and downloads</a></article><article class="card"><h2>Build from CPAN</h2><pre>cpanm PETSGI</pre><a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">Quick start</a> · <a href="https://metacpan.org/pod/PETSGI::Manual::Keywords">Keywords</a></article><article class="card"><h2>Extend a real application</h2><p>Use the repository CGI, tests and model; database examples require optional DBI and DBD::SQLite.</p><a href="https://github.com/oodler577/p5-PETSGI/tree/main/cgi-bin">CGI examples</a> · <a href="https://github.com/oodler577/p5-PETSGI/wiki">Wiki</a></article><article class="card"><h2>Agent-assisted development</h2><p>Give your agent the project guide and the exact target hardware. Review generated code and verify each claim on that machine.</p><a href="../about-for-ai.md">Context for AI</a> · <a href="https://github.com/oodler577/p5-PETSGI/blob/main/AGENTS.md">AGENTS.md</a></article></div><h2>Compatibility evidence</h2><p>HTTP and PRG validation, stock emulator tests, network-enabled emulator tests and physical hardware tests are distinct. <a href="../devices/meatloaf/index.html">Meatloaf</a> · <a href="../c64/meatloaf/index.html">C64 / GO64</a> · <a href="../c128/meatloaf/index.html">C128</a>.</p>};
+page('develop/index.html','Develop',$dev);
 
 my $device_home=q{<h1>Network devices</h1><p class="lede">PETSGI began with PETdisk MAX and Meatloaf: familiar Commodore disk commands become HTTP requests, and a Perl CGI answers with a native program or data. The X16 serialcard uses an explicit HTTP loader instead. The devices are independent of the machine's BASIC rendering target.</p><div class="grid">};
 my $wiki='https://github.com/oodler577/p5-PETSGI/wiki/';
@@ -179,7 +210,7 @@ for my $e (@$standalone) {
         ' '.html_link("$reference/cgi-bin/standalone/$e->{id}.cgi",'Try / instructions').'</td></tr>';
 }
 $starter.='</tbody></table></div><h3>Run your uploaded application</h3><p>Upload the downloaded .cgi with permission 755; open its URL in a browser for machine-specific instructions. Meatloaf: LOAD the exact CGI URL, then RUN. Serialcard: use the matching client PRG and its URL editor. PETdisk MAX: map the CGI in PETDISK.CFG and LOAD the named program on its configured device. Use HTTP for clients that do not support TLS.</p><h3>PHP-protocol file services</h3><p>Download meatloaf-files.cgi or petdisk-files.cgi. In File Manager create an administrator-controlled directory outside the public web root, place only approved files in it, then edit the CGI configuration at the end: replace <code>/home/ACCOUNT/petsgi-files</code> with your absolute directory path. Keep <code>$allow_write = 0</code> for public use. On the PET map unit 8 and use LOAD "$",8; on Meatloaf use a directory URL ending in / or the full URL of a named PRG. Never point the service at your whole account or enable writes on public endpoints. <a href="https://github.com/oodler577/p5-PETSGI/wiki/Shared-Hosting">Full configuration and upstream protocol details</a>.</p></section>';
-$starter.='<section id="advanced"><h2>Advanced: build these examples</h2><p>From the extracted PETSGI 0.003 CPAN source archive, install the reviewed build-only dependencies listed in <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/STANDALONE-EXAMPLES.md">the build guide</a>. Run:</p><pre>perl tools/pack-examples.pl --output ./standalone</pre><p>The command builds only the curated examples. A general-purpose tool to generate single-file PETSGI applications is planned, but has not yet been released. SQLite/XS, remote readers, and arbitrary application data are not embedded by this example builder.</p></section>';
+$starter.='<section id="advanced"><h2>Advanced: build these examples</h2><p>From the extracted PETSGI source archive (0.003 or later), install the reviewed build-only dependencies listed in <a href="https://github.com/oodler577/p5-PETSGI/blob/main/docs/STANDALONE-EXAMPLES.md">the build guide</a>. Run:</p><pre>perl tools/pack-examples.pl --output ./standalone</pre><p>The command builds only the curated examples. A general-purpose tool to generate single-file PETSGI applications is planned, but has not yet been released. SQLite/XS, remote readers, and arbitrary application data are not embedded by this example builder.</p></section>';
 $starter.='<p>'.html_link('../devices/index.html','Choose a network device and access method').'</p>';
 page('shared-hosting/index.html','Host your own CGI',$starter);
 
@@ -261,8 +292,10 @@ RUN</pre>
                 html_link("$suite/kit.d81",'1581 kit (D81)').' '.
                 html_link("$suite/perl128.d81",'Original Perl128 D81').'</div>';
         }
-        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory. The C128 lab demos use native 40-column mode. Use correct memory configuration before loading. No shortcodes have been registered for these IEC lab demos yet.</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. Use the displayed HTTP URL; only load executable programs from a trusted server.</p>};
+        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory. The C128 lab demos use 40-column-safe text in native mode; Santa and Guestbook adapt to 40 or 80 columns. Use correct memory configuration before loading. Only the verified aliases shown below are registered. Use direct URLs for unregistered or proposed codes.</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. Use the displayed HTTP URL; only load executable programs from a trusted server.</p>};
         my @commands;
+        my @aliases=map {'LOAD"ML:'.$_->{shortcode}.'",8'."\nRUN"} grep {$_->{shortcode}} @apps;
+        $body.='<h3>Verified Meatloaf shortcodes</h3><pre>'.esc(join("\n\n",@aliases)).'</pre>' if @aliases;
         for my $a (@apps) {
             next if $a->{menu}; # Dedicated menu instructions appear before the lab.
             my $url=$origin.'/cgi-bin/'.$a->{cgi};
@@ -282,7 +315,14 @@ RUN</pre>
             "70 OPEN 15,$unit,15", '80 INPUT#15,E,M$,T,S:CLOSE 15',
             '90 PRINT E;M$', 'RUN');
         $body.='<h2>Read/write probe (no persistence)</h2><p>LOAD and RUN the diagnostics CGI first. At READY, enter this small BASIC program to read the fixed marker and send it back using an ordinary IEC output channel (secondary address 1). It destroys only the current BASIC program with NEW. Device/firmware support for raw sequential writes varies; 0 and an OK status indicate device acceptance. Confirm HTTP status in the client trace. Nothing is persisted.</p><pre>'.esc($basic).'</pre>';
+        if ($p->{id} ne 'vic20/meatloaf') {
+            $body.='<h3>Transfer boundary tests</h3><p>Each PRG checks its padding bytes in memory, then reports PASS. Replace the IEC unit with your actual Meatloaf unit. Use the full URL; these files require no shortcode and do not write data.</p><div class="actions">'.join(' ',map {html_link($root.'cgi-bin/'.$a->{cgi}."/S$_.PRG","$_ bytes")} (255,256,257,512,1024,4096,8192,16384)).'</div><pre>'.esc('LOAD"'.uc($origin.'/cgi-bin/'.$a->{cgi}.'/S257.PRG').'",'.$unit."\nRUN").'</pre>';
+        }
         $body.='<p>From a modern terminal, the following checks the server separately from the IEC transport. GET must return PETSGI-OK followed by CR. POST and PUT accept only that marker (optional CR), with HTTP 200 and no stored data. A rejected marker returns 400.</p><pre>'.esc("curl -i '$url'\ncurl -i -X POST --data-binary 'PETSGI-OK' '$url'\ncurl -i -X PUT --data-binary 'PETSGI-OK' '$url'").'</pre>';
+    }
+    if ($p->{id} eq 'c64/meatloaf' || $p->{id} eq 'c128/meatloaf') {
+        my ($target)=split '/', $p->{id};
+        $body.='<h2>Native Santa preview</h2><figure><img class="shot" src="../../assets/'.$target.'-santa.png" alt="Santa Good List in stock VICE"><figcaption>Generated PRG running in stock VICE, not a physical Meatloaf test.</figcaption></figure><p><a href="https://github.com/oodler577/p5-PETSGI/wiki/Native-IEC-Forms">Native form instructions and hardware test checklist</a>.</p>';
     }
     $body.='<h2>Applications</h2>' .app_table(\@apps,$root);
     if ($p->{guide} eq 'iec' || $p->{guide} eq 'meatloaf') {

@@ -3,7 +3,7 @@ package PETSGI;
 use strict;
 use warnings;
 
-our $VERSION = '0.003';
+our $VERSION = '0.004';
 
 sub run {
     my ($class, %args) = @_;
@@ -60,7 +60,7 @@ account. The synopsis below is a CGI for the X16 serial card.
 
 =head1 BETA STATUS
 
-PETSGI 0.003 is a beta release. Keywords may be added, renamed, or removed.
+PETSGI 0.004 is a beta release. Keywords may be added, renamed, or removed.
 Their meaning and the steps for setting up an application may change from
 release to release. Check F<Changes> and the documentation for the version
 you install.
@@ -141,9 +141,13 @@ URL. This emulator integration is not the official ESP32 firmware.
 =item Additional experimental IEC targets
 
 VIC-20 (unexpanded), C64, C64 Ultimate in C64-compatible mode, and
-C128 in native 40-column mode have hello, conference, status and
+C128 in native mode have hello, conference, status and
 non-persistent read/write diagnostics. Their HTTP contracts and
 generated PRGs are tested; physical interoperability is unverified.
+C64/GO64 and native C128 also have Santa and Guestbook forms; the native
+C128 adapts to 40/80 columns. Stock VICE tests exercise the BASIC
+client separately from the Meatloaf transport. The new range responses
+work around a split-read corruption observed on physical hardware.
 
 =back
 

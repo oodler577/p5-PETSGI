@@ -2129,7 +2129,7 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   use strict;
   use warnings;
   
-  our $VERSION = '0.003';
+  our $VERSION = '0.004';
   
   sub run {
       my ($class, %args) = @_;
@@ -2186,7 +2186,7 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   
   =head1 BETA STATUS
   
-  PETSGI 0.003 is a beta release. Keywords may be added, renamed, or removed.
+  PETSGI 0.004 is a beta release. Keywords may be added, renamed, or removed.
   Their meaning and the steps for setting up an application may change from
   release to release. Check F<Changes> and the documentation for the version
   you install.
@@ -2267,9 +2267,13 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   =item Additional experimental IEC targets
   
   VIC-20 (unexpanded), C64, C64 Ultimate in C64-compatible mode, and
-  C128 in native 40-column mode have hello, conference, status and
+  C128 in native mode have hello, conference, status and
   non-persistent read/write diagnostics. Their HTTP contracts and
   generated PRGs are tested; physical interoperability is unverified.
+  C64/GO64 and native C128 also have Santa and Guestbook forms; the native
+  C128 adapts to 40/80 columns. Stock VICE tests exercise the BASIC
+  client separately from the Meatloaf transport. The new range responses
+  work around a split-read corruption observed on physical hardware.
   
   =back
   
@@ -2845,6 +2849,7 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
   use PETSGI::Binding::Meatloaf;
   use PETSGI::BrowserInfo qw(browser_info);
   use PETSGI::Response;
+  use PETSGI::Materializer::File;
   use PETSGI::Target::IEC;
   
   my %title = (
@@ -2864,11 +2869,13 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
       my ($class, $id, $kind) = @_;
       die "unknown lab application\n" unless exists $title{$kind};
       my $target = PETSGI::Target::IEC->new(id => $id);
+      my %c64_codes=(hello=>'C64HELLO',status=>'C64STATUS',conference=>'C64CONF',diagnostics=>'C64PETSGIDIAG');
       return if browser_info(
           title => $title{$kind}, description => $description{$kind}, standalone_id => "$id-$kind",
           platform => 'meatloaf', machine => $target->name, target_id => $id,
           device => $id eq 'x16' ? 10 : 8,
           ($id eq 'x16' && $kind eq 'hello' ? (shortcode => 'X16HELLO') : ()),
+          ($id eq 'c64' ? (shortcode=>$c64_codes{$kind}) : ()),
           diagnostics => $kind eq 'diagnostics',
       );
       PETSGI->run(
@@ -2876,7 +2883,9 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
               target => $target->id, base_path => $ENV{SCRIPT_NAME} || '',
               entrypoint => uc($kind).'.PRG', max_body => 64,
           ),
-          app => $class->new(target => $target, kind => $kind),
+          app => $class->new(target => $target, kind => $kind,
+              ($kind eq 'status' && $ENV{PETSGI_IEC_CACHE} ? (materializer =>
+                  PETSGI::Materializer::File->new(root=>$ENV{PETSGI_IEC_CACHE},ttl=>120,max_entries=>1024)) : ())),
           body_limit => 64,
       );
   }
@@ -2891,6 +2900,14 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
           return _program($ctx, $kind);
       });
       if ($kind eq 'diagnostics') {
+          if ($self->target->id ne 'vic20') {
+              for my $size (255,256,257,512,1024,4096,8192,16384) {
+                  $self->view(name=>"S$size.PRG",render=>sub {
+                      my ($ctx)=@_;
+                      return _size_probe($ctx,$size);
+                  });
+              }
+          }
           $self->action(name => 'PROBE.SEQ', type => 'SEQ',
               read => sub { "PETSGI-OK\r" },
               write => sub { }, # deliberately a sink; validation is in call
@@ -2963,6 +2980,47 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
       return $p;
   }
   
+  # Exact-size native program: verify every byte of the REM padding in RAM,
+  # then proceed through its complete BASIC link chain to a final PASS.
+  sub _size_probe {
+      my ($ctx,$size)=@_;
+      my $p=$ctx->basic_program;
+      $p->clear_screen(10);
+      $p->print_line(20,"PETSGI $size BYTE TEST");
+      # C128 BASIC 7 BANK 0 selects physical RAM for PEEK (ROM otherwise
+      # overlays $4000+). Token FE 02 verified with stock VICE petcat -w70.
+      $p->line(25,pack('C*',0xfe,0x02).'0') if $ctx->target->id eq 'c128';
+      $p->line(30,'GOTO 9000');
+      $p->line(9000,'S=0:FOR I=00000 TO 00000:S=S+PEEK(I):NEXT');
+      $p->line(9005,pack('C*',0xfe,0x02).'15') if $ctx->target->id eq 'c128';
+      $p->line(9010,'IF S<>0000000 THEN PRINT "FAIL: CHECKSUM":END');
+      $p->print_line(9020,"PASS $size BYTES");
+      $p->print_line(9030,'POWERED BY PERL PETSGI');
+      $p->line(9040,'END');
+      my $n=100;my $remaining=$size-length($p->prg);
+      die "probe too small" if $remaining<6;
+      while ($remaining) {
+          my $chunk=$remaining>68?68:$remaining;
+          $chunk=$remaining-6 if $remaining>$chunk && $remaining-$chunk<6;
+          $p->line($n++,'REM'.('X' x ($chunk-6)));
+          $remaining-=$chunk;
+      }
+      my $bytes=$p->prg;my ($first,$last);
+      my $i=2;
+      while (my $next=unpack('v',substr($bytes,$i,2))) {
+          my $number=unpack('v',substr($bytes,$i+2,2));
+          $first=$i if $number==100;
+          $last=$i-1 if $number==9000;
+          $i=$next-$p->start+2;
+      }
+      my $sum=0;$sum+=$_ for unpack('C*',substr($bytes,$first,$last-$first+1));
+      for my $line (@{$p->lines}) {
+          $line->[1]=sprintf('S=0:FOR I=%05d TO %05d:S=S+PEEK(I):NEXT',$p->start+$first-2,$p->start+$last-2) if $line->[0]==9000;
+          $line->[1]=sprintf('IF S<>%07d THEN PRINT "FAIL: CHECKSUM":END',$sum) if $line->[0]==9010;
+      }
+      die "incorrect probe size" unless length($p->prg)==$size;
+      return $p;
+  }
   sub _screen {
       my ($p, $start, $width, @lines) = @_;
       $p->clear_screen($start);
@@ -3310,11 +3368,13 @@ $fatpacked{"PETSGI/Application.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
           ($request->binding || '-'),
           ($request->client_id || '-'),
           ($request->target || '-'),
+          ($request->environment->{SCRIPT_NAME} || '-'),
           $resource->name;
   
       return $self->materializer->get_or_create(
           key     => $key,
-          refresh => $request->fresh,
+          refresh => $request->binding eq 'meatloaf' && !exists($request->query->{op}) ?
+              ($request->method eq 'GET' && !length($request->headers->{range}//'')) : $request->fresh,
           create  => $create,
       );
   }
@@ -3652,6 +3712,7 @@ $fatpacked{"PETSGI/Binding/Meatloaf.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."
   
   use Dispatch::Fu qw(dispatch on);
   use PETSGI::Request;
+  use PETSGI::HTTPRange qw(byte_range);
   use Util::H2O::More qw(baptise);
   
   sub new {
@@ -3730,6 +3791,7 @@ $fatpacked{"PETSGI/Binding/Meatloaf.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."
               content_length => $ENV{CONTENT_LENGTH} || '',
               accept         => $ENV{HTTP_ACCEPT} || '',
               range          => $ENV{HTTP_RANGE} || '',
+              if_range       => $ENV{HTTP_IF_RANGE} || '',
           },
           environment => { %ENV },
       );
@@ -3868,11 +3930,18 @@ $fatpacked{"PETSGI/Binding/Meatloaf.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."
           $headers{'Content-Length'} = $size;
           $headers{'X-PETSGI-Size'} = $size if $response->kind ne 'directory';
       }
+      my $status=$response->status;
+      if ($status==200 && $response->kind ne 'stat' && $response->kind ne 'empty'
+          && $request->method =~ /\A(?:GET|HEAD)\z/
+          && !exists($request->query->{op})) {
+          ($status,$body)=byte_range($request->method,$request->headers->{range},
+              $request->headers->{if_range},$body,\%headers);
+      }
       return {
-          status       => $response->status,
+          status       => $status,
           content_type => $response->content_type,
           headers      => \%headers,
-          body         => $response->status == 200 ? $body : '',
+          body         => $status == 200 || $status == 206 ? $body : '',
       };
   }
   
@@ -4122,6 +4191,7 @@ $fatpacked{"PETSGI/BrowserInfo.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
       my ($env)=@_;
       $env ||= \%ENV;
       return 0 unless ($env->{REQUEST_METHOD}//'') =~ /\A(?:GET|HEAD)\z/;
+      return 0 if length($env->{HTTP_RANGE}//'');
       return 0 if length($env->{QUERY_STRING}//'') || length($env->{HTTP_X_PETSGI_LOADER}//'');
       return 0 if length($env->{PATH_INFO}//'');
       for my $item (split /,/,lc($env->{HTTP_ACCEPT}//'')) {
@@ -4256,8 +4326,11 @@ $fatpacked{"PETSGI/BrowserInfo.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
           if ($info{disk_service}) {
               $instructions=qq{<p>Configure a dedicated approved file directory. Mount this URL as a directory with a trailing slash using your Meatloaf device. To check a known file, load its full URL. See the deployment guide.</p><pre>$url/</pre><p>Example direct file URL: <code>$url/HELLO.PRG</code>. Read-only by default.</p>};
           }
+          if ($info{native_forms}) {
+              $instructions .= q{<p>Use up/down and Return to open a record, N/P to turn pages, R to reload and Q to quit. A adds a letter or signs the guestbook. Santa also offers W for workshop statistics, E to edit and C to check. In forms, Return accepts, DEL erases, HOME clears and cursor-left cancels; Y confirms. On C128 use native mode with 40 or 80 columns. GO64 uses the C64 endpoint. Physical read/write acceptance is pending. Use fictional public data only.</p>};
+          }
           if ($info{diagnostics}) {
-              $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands.</p>};
+              $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands and exact-size PRGs.</p>};
           }
       } else { die "unknown browser info platform\n" }
       my $selfhost='';
@@ -4404,6 +4477,45 @@ $fatpacked{"PETSGI/Directory/Entry.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\
   1;
 PETSGI_DIRECTORY_ENTRY
 
+$fatpacked{"PETSGI/HTTPRange.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI_HTTPRANGE';
+  package PETSGI::HTTPRange;
+  use strict;
+  use warnings;
+  use Digest::SHA qw(sha256_hex);
+  use Exporter 'import';
+  our @EXPORT_OK=qw(byte_range);
+  
+  # Only call for complete, successful binary GET/HEAD entities.
+  # End is inclusive. HEAD describes the full representation.
+  sub byte_range {
+      my ($method,$range,$if_range,$body,$headers)=@_;
+      my $size=length($body);
+      $headers->{'Accept-Ranges'}='bytes';
+      $headers->{ETag}='"'.sha256_hex($body).'"';
+      my $status=200;
+      if ($method eq 'GET' && length($range//'') &&
+          (!length($if_range//'') || $if_range eq $headers->{ETag})) {
+          my ($lo,$hi);
+          if ($range =~ /\Abytes=([0-9]{1,12})-([0-9]{0,12})\z/i) {
+              ($lo,$hi)=(0+$1,length($2)?0+$2:$size-1);
+              $hi=$size-1 if $hi >= $size;
+          } elsif ($range =~ /\Abytes=-([0-9]{1,12})\z/i && $1>0) {
+              ($lo,$hi)=($1 >= $size?0:$size-$1,$size-1);
+          }
+          if (!defined($lo) || $lo >= $size || $hi<$lo) {
+              $headers->{'Content-Range'}="bytes */$size";
+              ($status,$body)=(416,'');
+          } else {
+              $headers->{'Content-Range'}="bytes $lo-$hi/$size";
+              ($status,$body)=(206,substr($body,$lo,$hi-$lo+1));
+          }
+      }
+      $headers->{'Content-Length'}=length($body);
+      return ($status,$body);
+  }
+  1;
+PETSGI_HTTPRANGE
+
 $fatpacked{"PETSGI/Materializer/File.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI_MATERIALIZER_FILE';
   package PETSGI::Materializer::File;
   
@@ -4425,8 +4537,9 @@ $fatpacked{"PETSGI/Materializer/File.pm"} = '#line '.(1+__LINE__).' "'.__FILE__.
       my %self = (
           root => $root,
           ttl  => defined $args{ttl} ? 0 + $args{ttl} : 30,
+          max_entries => $args{max_entries} || 0,
       );
-      return baptise \%self, $class, qw(root ttl);
+      return baptise \%self, $class, qw(root ttl max_entries);
   }
   
   sub get_or_create {
@@ -4439,6 +4552,26 @@ $fatpacked{"PETSGI/Materializer/File.pm"} = '#line '.(1+__LINE__).' "'.__FILE__.
       my $path = File::Spec->catfile($self->root, "$digest.bin");
       my $lock_path = File::Spec->catfile($self->root, "$digest.lock");
   
+      # Optional bounded cache for public generated IEC screens. Every caller
+      # sharing this dedicated directory must opt in to the same capacity.
+      # Hold one directory lock while pruning and creating; never unlink an
+      # active per-key lock. Existing PET caches retain their old behavior.
+      my $guard;
+      if ($self->max_entries) {
+          open $guard,'>>',File::Spec->catfile($self->root,'capacity.lock') or die "cache capacity lock: $!";
+          flock($guard,LOCK_EX) or die "cache capacity flock: $!";
+          opendir my $dh,$self->root or die "cache read: $!";
+          my @old=sort { (stat($a))[9] <=> (stat($b))[9] }
+              map {File::Spec->catfile($self->root,$_)}
+              grep {/\A[a-f0-9]{64}\.bin\z/} readdir $dh;
+          closedir $dh;
+          while (@old >= $self->max_entries && !-f $path) {
+              my $file=shift @old;
+              unlink $file;
+              (my $lockfile=$file)=~s/\.bin\z/.lock/;
+              unlink $lockfile;
+          }
+      }
       open my $lock, '>>', $lock_path or die "open $lock_path: $!\n";
       flock($lock, LOCK_EX) or die "lock $lock_path: $!\n";
   

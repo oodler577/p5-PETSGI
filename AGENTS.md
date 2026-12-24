@@ -1,6 +1,6 @@
 # PETSGI development guide
 
-PETSGI 0.003 is a beta CGI-first Perl framework for Commodore applications.
+PETSGI 0.004 is a beta CGI-first Perl framework for Commodore applications.
 Read the checked-out version's POD before writing code; keywords and
 deployment instructions may change. Use only documented interfaces.
 Start with lib/PETSGI/Manual/{QuickStart,Keywords,Cookbook,Deployment,Extending,AgenticDevelopment}.pod.
@@ -140,3 +140,12 @@ in web/applications.json in sync with tested CGI profiles; regenerate
 rather than hand-edit HTML. Do not mutate existing live SQLite data in
 tests. Preserve the read-only public file service. Future shared-hosting
 automation is a separate deliverable.
+
+
+## Native C64 and C128 IEC forms
+
+See docs/IEC-FORMS.md. Use App::IECForms with Target::IECForms and the
+same Santa and Guestbook models. A stock BASIC LOAD chains each screen;
+bounded sequential writes go to WRITE.SEQ, then a read-only nonce receipt.
+Do not modify Meatloaf firmware. Preserve the canonical server URL and
+do not trust Host or user-supplied device labels. Test with private DBs.

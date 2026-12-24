@@ -11,7 +11,7 @@
 - [About PETSGI for AI](http://petsgi.org/about-for-ai.md): Canonical Markdown context guide covering architecture, supported devices and evidence, commands, deployment, APIs, source and how to find answers. Read this first.
 - [Project and source](https://github.com/oodler577/p5-PETSGI): Editable Perl library, CGI drivers, clients and tests.
 - [Published distribution](https://metacpan.org/dist/PETSGI): Published CPAN version, module POD and release archive.
-- [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes): Release history; this guide describes beta 0.003.
+- [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes): Release history; this guide describes beta 0.004.
 - [Project wiki](https://github.com/oodler577/p5-PETSGI/wiki): Device-specific compatibility, examples and instructions.
 
 ## Installed POD (raw source)
@@ -57,3 +57,6 @@
 Physical hardware support is not implied by emulator or HTTP/PRG tests.
 Refer to the guide and specific device evidence before making compatibility
 claims. The reference server supports HTTPS and retains plain HTTP for vintage clients; use public, nonsensitive data.
+
+- [Native IEC forms](https://github.com/oodler577/p5-PETSGI/blob/main/docs/IEC-FORMS.md): C64/C128 applications, range handling, test instructions.
+- [Application directory](https://petsgi.org/applications/): application-first browsing.

@@ -114,3 +114,13 @@ five non-persistent probes accepted correct marker POST/PUT and rejected
 invalid/oversized payloads. Existing Santa and Guestbook were read only;
 PET and serialcard connection pages remained reachable. DC VM evidence:
 /root/petsgi-checkpoints/iec-meatloaf/lab-native-evidence/.
+
+## 0.004 transfer compatibility and native application test bench
+
+PETSGI sends correct inclusive single ranges on ordinary Meatloaf GETs.
+The S3 firmware remains unmodified. Exact-size test PRGs are available at
+diagnostics.cgi/S255.PRG, S256.PRG, S257.PRG, S512.PRG, S1024.PRG,
+S4096.PRG, S8192.PRG, S16384.PRG for C64, C64 Ultimate, C128 and X16.
+The program checks the padding and prints PASS. The VIC-20 unexpanded
+memory budget precludes these larger probes. See [IEC forms](IEC-FORMS.md)
+for the C64 and C128 Santa/Guestbook applications and physical test list.

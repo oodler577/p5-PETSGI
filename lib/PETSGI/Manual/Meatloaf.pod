@@ -512,4 +512,31 @@ L<PETSGI::Manual::Deployment>, L<PETSGI::Manual::Extending>,
 L<PETSGI::Manual::Keywords>, L<CGI::Tiny>,
 L<https://github.com/oodler577/p5-PETSGI/wiki/X16-Meatloaf>.
 
+=head1 NATIVE C64 AND C128 FORMS (0.004)
+
+The native C64 (including C128 GO64) and native C128 Santa and Guestbook
+CGIs share the existing application models. The C128 screen uses PEEK(215)
+to select a 40- or 80-column layout. A BASIC LOAD chains each native
+screen. Explicit, administrator-selected C<PETSGI_MEATLOAF_URL>,
+C<PETSGI_SANTA_DB> or C<PETSGI_GUESTBOOK_DB>, and C<PETSGI_IEC_CACHE>
+(a dedicated writable private directory) are required. Forms send a
+bounded sequential write to WRITE.SEQ and then load a read-only receipt
+PRG. No PETSGI mutations occur on GET or HEAD.
+
+Meatloaf GET responses for complete native entities support inclusive
+single byte ranges, exact Content-Length, Accept-Ranges and an ETag.
+Explicit PETSGI operation/query reads retain their existing semantics.
+The configured reference-server cache keeps split reads consistent for
+a short transfer window and bounds storage. Concurrent identical
+requests may share an initial snapshot; transaction revisions and nonce
+receipts prevent duplicate changes. Use unique navigation URLs for forms.
+
+Guestbook origins are automatically assigned by the writer CGI (platform
+and network interface). Old entries show Unknown. Physical hardware
+and emulator use of the same profile cannot be distinguished. No
+firmware modifications are needed or performed by PETSGI.
+
+L<https://github.com/oodler577/p5-PETSGI/blob/main/docs/IEC-FORMS.md>
+contains full test and deployment instructions and evidence boundaries.
+
 =cut

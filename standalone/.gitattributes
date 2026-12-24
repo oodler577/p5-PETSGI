@@ -1,1 +1,3 @@
 *.cgi text eol=lf linguist-generated=true
+
+*.cgi whitespace=-blank-at-eol

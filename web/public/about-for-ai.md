@@ -9,7 +9,7 @@
 Canonical guide: http://petsgi.org/about-for-ai.md  
 Short resource index: http://petsgi.org/llms.txt  
 Project: [PETSGI on GitHub](https://github.com/oodler577/p5-PETSGI)  
-Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.003,
+Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.004,
 a beta release; consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes)
 and [MetaCPAN](https://metacpan.org/dist/PETSGI) for the current published
 version and the source belonging to that version. Do not mix APIs or
@@ -49,7 +49,7 @@ system. Its name is a play on PSGI, PAGI and PETSCII.
 Start at the [device directory](http://petsgi.org/devices/) and the
 [machine/application portal](http://petsgi.org/). Distinguish the
 machine's target BASIC/display profile from the independent access
-method. Evidence at 0.003:
+method. Earlier evidence through 0.003:
 
 | Machine / access method | BASIC program load address | Evidence |
 | --- | --- | --- |
@@ -354,3 +354,17 @@ For questions about deployment, specify whether the user has only a
 hosting file manager, a Perl-enabled shared account with shell access,
 or a VPS/LAMP stack. For firmware maintainers, give reproducible wire
 observations and upstream links, not just claims of compatibility.
+
+
+## 0.004: native C64/C128 and range-compatible transfers
+
+- [Native IEC forms and physical tests](https://github.com/oodler577/p5-PETSGI/blob/main/docs/IEC-FORMS.md).
+- [Application directory](https://petsgi.org/applications/) and [developer guide](https://petsgi.org/develop/).
+- C64/GO64 and native C128 Santa and Guestbook use the same models as PET and
+  X16. C128 display width is detected at runtime. Native writes are bounded
+  sequential POST/PUT, never mutations on GET. Guestbook origin labels name
+  the endpoint-selected client profile, not a verified physical machine.
+- The Meatloaf binding serves complete representations and inclusive single
+  byte ranges with exact lengths. Reference server snapshots are bounded.
+  Physical S3 acceptance is still pending; no firmware changes are required
+  for the server-side workaround.

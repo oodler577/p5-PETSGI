@@ -22,6 +22,12 @@ like slurp("$out/about-for-ai.md"),qr{standalone/meatloaf-files[.]cgi},'AI guide
 like slurp("$out/about-for-ai.md"),qr{standalone/petdisk-files[.]cgi},'AI guide links bundled PETdisk CGI';
 like slurp("$out/index.html"),qr{href="about-for-ai[.]md"},'AI guide discoverable on homepage';
 like slurp("$out/devices/meatloaf/index.html"),qr{href="../../about-for-ai[.]md"},'AI guide linked on device pages';
+for my $page (qw(applications/index.html applications/santa/index.html applications/guestbook/index.html develop/index.html)) {
+    is slurp("$out/$page"),slurp("web/public/$page"),"$page reproducible";
+}
+like slurp("$out/applications/index.html"),qr{assets/filter-apps[.]js},'accessible directory filter';
+like slurp("$out/applications/santa/index.html"),qr{assets/c128-santa[.]png},'actual C128 screenshot';
+like slurp("$out/applications/guestbook/index.html"),qr{c64/meatloaf/guestbook[.]cgi},'C64 native guestbook setup';
 for my $guide (qw(about-for-ai.md llms.txt)) {
     like slurp("$out/$guide"),qr{https?://petsgi[.]org/perl128[.]cgi}, "$guide links Perl128 downloads";
 }
