@@ -1,6 +1,13 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Add experimental, explicitly opt-in C128 1764 cache for Santa
+      and Guestbook list pages across BASIC LOADs, with a bounded
+      16 KiB lease, one-use handoff, generation and integrity checks,
+      local hit/miss/replacement/slot timing statistics, and read-only
+      REUCACHE.PRG inspector. Ordinary applications and firmware unchanged.
+
+0.005 2026-12-24
     - Add opt-in BASIC 7 tokenization (including prefix tokens, DATA/REM
       handling and native C128 load address); preserve legacy compiler bytes.
     - Native C128 Santa and Guestbook use a bounded two-page snapshot,

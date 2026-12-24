@@ -115,6 +115,7 @@ ENDBASIC
     10010 PRINT "PETSGI ERROR ";ER;" AT ";EL
     10020 PRINT ERR$(ER):PRINT "RELOAD THE ORIGINAL CGI.":END
 ENDBASIC
+    return $p if $opt{program}; # internal generator reuse
     my $bytes=$p->prg;
     die 'native C128 list too large' if length($bytes)>8192;
     return $bytes;

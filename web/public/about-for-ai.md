@@ -380,3 +380,18 @@ and [source](https://github.com/oodler577/p5-PETSGI/blob/main/docs/C128-BASIC7.m
 BENCH.PRG measures both memory pools and local search ticks; REU.PRG is a
 read-only, opt-in FETCH diagnostic, not a runtime dependency or capacity test.
 No Meatloaf firmware or PETSGI wire changes.
+
+## 0.006: optional native 1764 list cache
+
+Use the native C128 Santa/Guestbook CGI URL with /CACHE.PRG to explicitly
+opt in. The default remains the ordinary two-page BASIC-variable cache.
+The Y consent prompt overwrites only a designated disposable REU bank 0
+$C000-$FFFF lease (16 KiB, six direct-mapped page slots). Do not assume
+the REU is empty or share this lease. Other keys continue normally.
+N/P and detail Back can reuse pages across LOAD, V shows local counters
+and last TI ticks, R refreshes, and mutation routes leave the session.
+Cache only read-only list rows; no offline writes, no code restore, no
+firmware changes. Generation is verified on new server reads; local hits
+can be stale until R. Cache performance is experimental. REUCACHE.PRG is
+a read-only lease-header inspector. A checked 121-byte 8502 helper validates scratch data, never executes cached bytes; buffers are below $4000. No external expansion needed for any
+ordinary application. See [technical and hardware guide](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache).

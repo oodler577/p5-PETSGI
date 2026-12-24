@@ -152,13 +152,17 @@ RUN</pre>
         }
         if (($info{target_id}//'') eq 'c128' && $info{native_forms}) {
             $instructions .= q{<p><strong>Native BASIC 7:</strong> cursor movement, preview, N/P within the two cached pages, and F (find name or nickname) do not require another HTTP request. R refreshes from the server; opening records, editing and submitting use the existing server routes. The 80-column display has separate list and detail windows. No REU is required.</p>};
+            $instructions .= qq{<h2>Optional 1764 cache (experimental)</h2><p><a href="$url/CACHE.PRG">Download CACHE.PRG</a>, or load it directly. Press Y only if REU bank 0 addresses \$C000-\$FFFF (16 KiB) are disposable; existing data there will be overwritten. Any other key uses normal BASIC memory. Cache hits can survive LOAD; V shows hits, misses, replacements and ticks. R refreshes; edits, checks and signing leave the cache session. This is not a disk or write-back cache. <a href="https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache">Full guide and test checklist</a>.</p><pre>LOAD"@{[uc($url)]}/CACHE.PRG",$unit
+RUN</pre>};
         }
         if ($info{diagnostics}) {
             $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands and exact-size PRGs.</p>};
             if (($info{target_id}//'') eq 'c128') {
-                $instructions .= qq{<h2>Native BASIC 7 diagnostics</h2><p><a href="$url/BENCH.PRG">BENCH.PRG</a> measures BASIC program/variable free space and local search ticks. Use native 40/80 mode; FAST is used only in the 80-column benchmark, and SLOW is restored.</p><p><a href="$url/REU.PRG">REU.PRG</a> is an optional, read-only FETCH probe of the four expected 1764 banks. It asks before DMA, does not modify REU contents, and cannot certify capacity or writes. No firmware changes.</p><pre>LOAD"@{[uc($url)]}/BENCH.PRG",$unit
+                $instructions .= qq{<h2>Native BASIC 7 diagnostics</h2><p><a href="$url/BENCH.PRG">BENCH.PRG</a> measures BASIC program/variable free space and local search ticks. Use native 40/80 mode; FAST is used only in the 80-column benchmark, and SLOW is restored.</p><p><a href="$url/REU.PRG">REU.PRG</a> is an optional, read-only FETCH probe of the four expected 1764 banks. It asks before DMA, does not modify REU contents, and cannot certify capacity or writes. No firmware changes. <a href="$url/REUCACHE.PRG">REUCACHE.PRG</a> inspects the optional lease headers without writing to the REU.</p><pre>LOAD"@{[uc($url)]}/BENCH.PRG",$unit
 RUN
 LOAD"@{[uc($url)]}/REU.PRG",$unit
+RUN
+LOAD"@{[uc($url)]}/REUCACHE.PRG",$unit
 RUN</pre>};
             }
         }

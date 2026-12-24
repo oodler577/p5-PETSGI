@@ -209,4 +209,13 @@ diagnostics. Do not depend on BASIC state across LOAD or on a 1764.
 Do not emit BASIC 7 extensions for GO64 or other platforms.
 L<https://github.com/oodler577/p5-PETSGI/blob/main/docs/C128-BASIC7.md>.
 
+=head2 Optional native C128 list cache
+
+C<PETSGI::Target::C128Cache> is an experimental internal renderer for the
+native Santa and Guestbook CACHE.PRG variants. It is not a general memory
+allocator or Page DSL keyword. Ordinary C128 and other target renderers
+remain unchanged. See L<PETSGI::Manual::Meatloaf> and
+F<docs/C128-REU-CACHE.md> for the explicitly disposable 16 KiB lease,
+one-use handoff, generation, and validation rules.
+
 =cut

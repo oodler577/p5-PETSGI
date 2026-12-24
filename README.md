@@ -141,3 +141,7 @@ directory](http://89.40.31.51/).
 For C64/GO64 and native C128 IEC forms, see [the native IEC forms guide](docs/IEC-FORMS.md).
 The [application directory](https://petsgi.org/applications/) groups examples
 by application; [developer resources](https://petsgi.org/develop/) cover deployment.
+
+### Optional 1764 cache (C128 native mode)
+
+See [0.006 cache guide](docs/C128-REU-CACHE.md) for the opt-in cross-LOAD experiment, 16 KiB disposable lease, diagnostics and physical test checklist. All ordinary clients remain REU-independent.

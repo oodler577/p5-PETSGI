@@ -583,4 +583,41 @@ from HTTP range tests. See the full instructions and limitations:
 L<https://petsgi.org/c128/meatloaf/> and
 L<https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764>.
 
+=head1 OPTIONAL CROSS-LOAD 1764 CACHE (0.006)
+
+The ordinary roots above remain unchanged. Only native C128 can opt in:
+
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI/CACHE.PRG",8
+  RUN
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI/CACHE.PRG",8
+  RUN
+
+At the prompt, press Y only if the 16 KiB REU bank zero region
+C<$C000-$FFFF> is disposable. B<Existing contents of this region are
+overwritten; other expansion bytes are outside the lease.> Any other key
+uses normal BASIC memory. The 1764 is optional, not required. Power off
+before attaching or disconnecting expansion hardware.
+
+The cache stores at most six direct-mapped read-only list pages. N/P can
+reuse pages across BASIC LOAD; Return still reads detail from the server,
+and B can restore the prior list. V reports hits, misses, replacements,
+valid slot headers, last measured TI ticks and BASIC free space.
+The generation is checked on a new server LOAD. R refreshes; local hits
+may be stale until then. Mutations and workshop exit the cache session;
+reopen CACHE.PRG to opt in again. No write-back or offline writes.
+No new DSL or firmware/protocol changes.
+
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUCACHE.PRG",8
+  RUN
+
+The optional inspector reads only seven lease headers. It does not
+modify REU contents or reveal user data; header validity is not full
+page integrity or a capacity test. Both cache-enabled programs use
+checked, owned BASIC DATA scratch below the ROM overlay and a small\n8502 validation helper in owned REM storage. Session and generation checks,
+weighted per-block sums and a page aggregate detect stale/accidentally
+corrupt records; this is not cryptographic authentication. Physical
+performance and compatibility must be tested separately from VICE.
+See L<https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache>
+and F<docs/C128-REU-CACHE.md>.
+
 =cut

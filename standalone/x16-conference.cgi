@@ -2129,7 +2129,7 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   use strict;
   use warnings;
   
-  our $VERSION = '0.005';
+  our $VERSION = '0.006';
   
   sub run {
       my ($class, %args) = @_;
@@ -2186,10 +2186,15 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   
   =head1 BETA STATUS
   
-  PETSGI 0.005 is a beta release. Keywords may be added, renamed, or removed.
+  PETSGI 0.006 is a beta release. Keywords may be added, renamed, or removed.
   Their meaning and the steps for setting up an application may change from
   release to release. Check F<Changes> and the documentation for the version
   you install.
+  
+  An optional native C128 REU cache can preserve read-only list pages
+  across BASIC LOADs. It is off by default; explicit opt-in overwrites
+  only a designated 16 KiB expansion bank region. See
+  L<PETSGI::Manual::Meatloaf> for details, limitations and precautions.
   
   =head1 WHY PETSGI?
   
@@ -2911,6 +2916,7 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
           if ($self->target->id eq 'c128') {
               $self->view(name=>'BENCH.PRG',render=>sub {_c128_bench()});
               $self->view(name=>'REU.PRG',render=>sub {_c128_reu()});
+              $self->view(name=>'REUCACHE.PRG',render=>sub {_c128_reucache()});
           }
           $self->action(name => 'PROBE.SEQ', type => 'SEQ',
               read => sub { "PETSGI-OK\r" },
@@ -3108,6 +3114,52 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
       my ($line)=grep {$_->[0]==90} @{$p->lines};
       $line->[1]=sprintf('A=%05d:B=%05d',@addr{1000,1010});
       die 'REU scratch layout changed' unless length($p->prg)==length($prg);
+      return $p;
+  }
+  # Read-only inspection of the optional cache lease. Only checks headers,
+  # never prints session identifiers or cached user data.
+  sub _c128_reucache {
+      my $p=PETSGI::BASIC::Program->new(dialect=>'basic7');
+      $p->lines(<<'ENDBASIC');
+  10 SLOW:TRAP 900:W=40:IF PEEK(215)=128 THEN W=80
+  20 WINDOW 0,0,W-1,24:SCNCLR
+  30 PRINT "PETSGI REU CACHE INSPECTOR"
+  40 PRINT "BANK 0 $C000-$FFFF: READ ONLY"
+  50 PRINT "CHECKS 7 HEADERS, NOT WHOLE PAGES"
+  60 PRINT "Y TEST  ANY OTHER KEY QUIT"
+  70 GETKEY K$:IF K$<>"Y" THEN END
+  80 BANK 15:IF (PEEK(54534) AND 192)<>0 THEN PRINT "UNSUPPORTED DMA BANK":END
+  90 A=00000:B=00000:TT=TI:OC=0
+  100 FOR SL=0 TO 6:CB=49152:IF SL>0 THEN CB=50176+2560*(SL-1)
+  110 BANK 0:FOR J=0 TO 191:POKE A+J,65:POKE B+J,66:NEXT
+  120 BANK 15:FETCH 192,A,CB,0:FETCH 192,B,CB,0
+  130 BANK 0:EQ=1:CS=0:CY=1:CH$=""
+  140 FOR J=0 TO 191:X=PEEK(A+J):IF X<>PEEK(B+J) THEN EQ=0
+  150 IF X<32 OR X>126 THEN CY=0:X=32
+  160 IF J<10 THEN CH$=CH$+CHR$(X)
+  170 IF J>=8 THEN CS=CS+(J-7)*X
+  180 POKE A+J,65:POKE B+J,66:NEXT:BANK 15
+  190 PRINT "HEADER";SL;
+  200 IF EQ=0 THEN PRINT " NO REPEATABLE DMA":GOTO 250
+  210 IF CY=0 OR LEFT$(CH$,8)<>RIGHT$("00000000"+MID$(STR$(CS),2),8) THEN PRINT " EMPTY/INVALID":GOTO 250
+  220 IF SL=0 AND (RIGHT$(CH$,2)="X|" OR RIGHT$(CH$,2)="H|") THEN PRINT " HANDOFF FORMAT OK":GOTO 250
+  230 IF SL>0 AND RIGHT$(CH$,2)="S|" THEN PRINT " SLOT FORMAT OK":OC=OC+1:GOTO 250
+  240 PRINT " UNKNOWN"
+  250 NEXT:HT=TI-TT:IF HT<0 THEN HT=HT+5184000
+  260 PRINT "VALID SLOT HEADERS";OC;"OF 6"
+  270 PRINT "INSPECTION TICKS";HT
+  280 PRINT "NOT A WRITE OR CAPACITY TEST."
+  290 PRINT "POWERED BY PERL PETSGI":END
+  900 BANK 15:SLOW:PRINT "DMA ERROR";ER;" AT";EL:PRINT ERR$(ER):END
+  ENDBASIC
+      $p->line(1000,'REM'.('A'x192));
+      $p->line(1010,'REM'.('B'x192));
+      my $prg=$p->prg;
+      my @addr=map {$p->start+index($prg,"\x8f".($_ x192)."\0")-1} qw(A B);
+      die 'cache probe scratch missing' if grep {$_<$p->start} @addr;
+      my ($line)=grep {$_->[0]==90} @{$p->lines};
+      $line->[1]=sprintf('A=%05d:B=%05d:TT=TI:OC=0',@addr);
+      die 'cache probe scratch layout changed' unless length($p->prg)==length($prg);
       return $p;
   }
   sub _screen {
@@ -4470,13 +4522,17 @@ $fatpacked{"PETSGI/BrowserInfo.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
           }
           if (($info{target_id}//'') eq 'c128' && $info{native_forms}) {
               $instructions .= q{<p><strong>Native BASIC 7:</strong> cursor movement, preview, N/P within the two cached pages, and F (find name or nickname) do not require another HTTP request. R refreshes from the server; opening records, editing and submitting use the existing server routes. The 80-column display has separate list and detail windows. No REU is required.</p>};
+              $instructions .= qq{<h2>Optional 1764 cache (experimental)</h2><p><a href="$url/CACHE.PRG">Download CACHE.PRG</a>, or load it directly. Press Y only if REU bank 0 addresses \$C000-\$FFFF (16 KiB) are disposable; existing data there will be overwritten. Any other key uses normal BASIC memory. Cache hits can survive LOAD; V shows hits, misses, replacements and ticks. R refreshes; edits, checks and signing leave the cache session. This is not a disk or write-back cache. <a href="https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache">Full guide and test checklist</a>.</p><pre>LOAD"@{[uc($url)]}/CACHE.PRG",$unit
+  RUN</pre>};
           }
           if ($info{diagnostics}) {
               $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands and exact-size PRGs.</p>};
               if (($info{target_id}//'') eq 'c128') {
-                  $instructions .= qq{<h2>Native BASIC 7 diagnostics</h2><p><a href="$url/BENCH.PRG">BENCH.PRG</a> measures BASIC program/variable free space and local search ticks. Use native 40/80 mode; FAST is used only in the 80-column benchmark, and SLOW is restored.</p><p><a href="$url/REU.PRG">REU.PRG</a> is an optional, read-only FETCH probe of the four expected 1764 banks. It asks before DMA, does not modify REU contents, and cannot certify capacity or writes. No firmware changes.</p><pre>LOAD"@{[uc($url)]}/BENCH.PRG",$unit
+                  $instructions .= qq{<h2>Native BASIC 7 diagnostics</h2><p><a href="$url/BENCH.PRG">BENCH.PRG</a> measures BASIC program/variable free space and local search ticks. Use native 40/80 mode; FAST is used only in the 80-column benchmark, and SLOW is restored.</p><p><a href="$url/REU.PRG">REU.PRG</a> is an optional, read-only FETCH probe of the four expected 1764 banks. It asks before DMA, does not modify REU contents, and cannot certify capacity or writes. No firmware changes. <a href="$url/REUCACHE.PRG">REUCACHE.PRG</a> inspects the optional lease headers without writing to the REU.</p><pre>LOAD"@{[uc($url)]}/BENCH.PRG",$unit
   RUN
   LOAD"@{[uc($url)]}/REU.PRG",$unit
+  RUN
+  LOAD"@{[uc($url)]}/REUCACHE.PRG",$unit
   RUN</pre>};
               }
           }

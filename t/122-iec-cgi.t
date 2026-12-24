@@ -63,4 +63,29 @@ for my $target (qw(c64 c128)) {
     is $record->{platform},$target,'server stamps profile';
     is $record->{interface},'meatloaf','server stamps access method';
 }
+for my $kind (qw(santa guestbook)) {
+    my ($status,$h,$body)=call_cgi('c128',$kind,'GET','/CACHE.PRG','');
+    is $status,200,"$kind optional native cache";
+    is unpack('v',$body),0x1c01,'native address';
+    like $body,qr/OPTIONAL 1764 CACHE/,'consent before cache';
+    my ($head,$hh,$none)=call_cgi('c128',$kind,'HEAD','/CACHE.PRG','');
+    is $head,200,'cache HEAD';is $none,'','empty HEAD';
+    my $combined='';
+    for (my $i=0;$i<length($body);$i+=1024) {
+        my ($part,undef,$piece)=call_cgi('c128',$kind,'GET','/CACHE.PRG','',HTTP_RANGE=>"bytes=$i-".($i+1023));
+        is $part,206,'range';$combined.=$piece;
+    }
+    is $combined,$body,'cache range reassembly exact';
+    my ($next,undef,$screen)=call_cgi('c128',$kind,'GET','/C_LIST_1_abcdef123456.PRG','');
+    is $next,200,'cache handoff route';
+    like $screen,qr/ABCDEF123456/,'incoming tag present';
+    my ($normal,undef,$old)=call_cgi('c128',$kind,'GET','','');
+    is $normal,200,'ordinary root';unlike $old,qr/OPTIONAL 1764 CACHE/,'normal flow is unchanged';
+    my ($bad)=call_cgi('c64',$kind,'GET','/CACHE.PRG','');
+    is $bad,404,'not supported in C64/GO64';
+    ($bad)=call_cgi('c64',$kind,'GET','/C_LIST_1_abcdef123456.PRG','');
+    is $bad,404,'no C64 handoff';
+    ($bad)=call_cgi('c128',$kind,'POST','/CACHE.PRG','foo');
+    is $bad,405,'cache cannot mutate server';
+}
 done_testing;

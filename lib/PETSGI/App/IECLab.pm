@@ -69,6 +69,7 @@ sub new {
         if ($self->target->id eq 'c128') {
             $self->view(name=>'BENCH.PRG',render=>sub {_c128_bench()});
             $self->view(name=>'REU.PRG',render=>sub {_c128_reu()});
+            $self->view(name=>'REUCACHE.PRG',render=>sub {_c128_reucache()});
         }
         $self->action(name => 'PROBE.SEQ', type => 'SEQ',
             read => sub { "PETSGI-OK\r" },
@@ -266,6 +267,52 @@ ENDBASIC
     my ($line)=grep {$_->[0]==90} @{$p->lines};
     $line->[1]=sprintf('A=%05d:B=%05d',@addr{1000,1010});
     die 'REU scratch layout changed' unless length($p->prg)==length($prg);
+    return $p;
+}
+# Read-only inspection of the optional cache lease. Only checks headers,
+# never prints session identifiers or cached user data.
+sub _c128_reucache {
+    my $p=PETSGI::BASIC::Program->new(dialect=>'basic7');
+    $p->lines(<<'ENDBASIC');
+10 SLOW:TRAP 900:W=40:IF PEEK(215)=128 THEN W=80
+20 WINDOW 0,0,W-1,24:SCNCLR
+30 PRINT "PETSGI REU CACHE INSPECTOR"
+40 PRINT "BANK 0 $C000-$FFFF: READ ONLY"
+50 PRINT "CHECKS 7 HEADERS, NOT WHOLE PAGES"
+60 PRINT "Y TEST  ANY OTHER KEY QUIT"
+70 GETKEY K$:IF K$<>"Y" THEN END
+80 BANK 15:IF (PEEK(54534) AND 192)<>0 THEN PRINT "UNSUPPORTED DMA BANK":END
+90 A=00000:B=00000:TT=TI:OC=0
+100 FOR SL=0 TO 6:CB=49152:IF SL>0 THEN CB=50176+2560*(SL-1)
+110 BANK 0:FOR J=0 TO 191:POKE A+J,65:POKE B+J,66:NEXT
+120 BANK 15:FETCH 192,A,CB,0:FETCH 192,B,CB,0
+130 BANK 0:EQ=1:CS=0:CY=1:CH$=""
+140 FOR J=0 TO 191:X=PEEK(A+J):IF X<>PEEK(B+J) THEN EQ=0
+150 IF X<32 OR X>126 THEN CY=0:X=32
+160 IF J<10 THEN CH$=CH$+CHR$(X)
+170 IF J>=8 THEN CS=CS+(J-7)*X
+180 POKE A+J,65:POKE B+J,66:NEXT:BANK 15
+190 PRINT "HEADER";SL;
+200 IF EQ=0 THEN PRINT " NO REPEATABLE DMA":GOTO 250
+210 IF CY=0 OR LEFT$(CH$,8)<>RIGHT$("00000000"+MID$(STR$(CS),2),8) THEN PRINT " EMPTY/INVALID":GOTO 250
+220 IF SL=0 AND (RIGHT$(CH$,2)="X|" OR RIGHT$(CH$,2)="H|") THEN PRINT " HANDOFF FORMAT OK":GOTO 250
+230 IF SL>0 AND RIGHT$(CH$,2)="S|" THEN PRINT " SLOT FORMAT OK":OC=OC+1:GOTO 250
+240 PRINT " UNKNOWN"
+250 NEXT:HT=TI-TT:IF HT<0 THEN HT=HT+5184000
+260 PRINT "VALID SLOT HEADERS";OC;"OF 6"
+270 PRINT "INSPECTION TICKS";HT
+280 PRINT "NOT A WRITE OR CAPACITY TEST."
+290 PRINT "POWERED BY PERL PETSGI":END
+900 BANK 15:SLOW:PRINT "DMA ERROR";ER;" AT";EL:PRINT ERR$(ER):END
+ENDBASIC
+    $p->line(1000,'REM'.('A'x192));
+    $p->line(1010,'REM'.('B'x192));
+    my $prg=$p->prg;
+    my @addr=map {$p->start+index($prg,"\x8f".($_ x192)."\0")-1} qw(A B);
+    die 'cache probe scratch missing' if grep {$_<$p->start} @addr;
+    my ($line)=grep {$_->[0]==90} @{$p->lines};
+    $line->[1]=sprintf('A=%05d:B=%05d:TT=TI:OC=0',@addr);
+    die 'cache probe scratch layout changed' unless length($p->prg)==length($prg);
     return $p;
 }
 sub _screen {

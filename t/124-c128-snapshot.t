@@ -9,7 +9,7 @@ for my $target (qw(c128 c64 c64u vic20 x16)) {
     my $app=PETSGI::App::IECLab->new(target=>PETSGI::Target::IEC->new(id=>$target),kind=>'diagnostics');
     my $private=$app->call(PETSGI::Request->new(operation=>"READ",resource=>"REUWRITE.PRG"));
     is $private->status,404,"private disposable write fixture is not public ($target)";
-    for my $name (qw(BENCH.PRG REU.PRG)) {
+    for my $name (qw(BENCH.PRG REU.PRG REUCACHE.PRG)) {
         my $r=$app->call(PETSGI::Request->new(operation=>'READ',resource=>$name));
         is $r->status,$target eq 'c128'?200:404,"$name only exists on native C128 ($target)";
         is unpack('v',$r->body),0x1c01,'native address' if $target eq 'c128';
@@ -46,6 +46,23 @@ SKIP: {
         }
         is scalar(@{$app->listing(1)->{records}}),$per,'ordinary model pagination unchanged';
         ok $app->{db}->{AutoCommit},'read snapshot transaction closed';
+    }
+    require PETSGI::Target::C128Cache;
+    for my $pair ([$s,'santa'],[$g,'guestbook']) {
+        my ($app,$kind)=@$pair;
+        my $a=PETSGI::App::IECForms->snapshot($app,'menu',1,$kind);
+        my $b=PETSGI::App::IECForms->snapshot($app,'list_3',1,$kind);
+        like $a->{generation},qr/^[a-f0-9]{16}$/,'fixed generation';
+        is $a->{generation},$b->{generation},'same generation across selectors';
+        my $prg=PETSGI::Target::C128Cache->render($a,target=>'c128',app=>$kind,
+            generation=>$a->{generation},selector=>'menu',url=>'http://example.test/form.cgi',tag=>'abcdef123456');
+        ok length($prg)<16384,'bounded optional program';
+        my $off=index($prg,'"'.('A'x192).'"');
+        ok $off>=0,'owned scratch DATA found';
+        if ($kind eq 'santa') {$app->{db}->do("UPDATE child SET checks=0,rev=rev+1")}
+        else {$app->{db}->do("UPDATE entry SET message1='CHANGED'")}
+        my $c=PETSGI::App::IECForms->snapshot($app,'menu',1,$kind);
+        isnt $c->{generation},$a->{generation},'server data change invalidates generation';
     }
     # Add maximum-width model values; a complete two-page cache remains
     # within the old native form delivery bound.

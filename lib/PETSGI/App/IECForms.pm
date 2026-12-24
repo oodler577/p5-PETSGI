@@ -50,8 +50,10 @@ sub run_cgi {
                 }
             } elsif (uc($path) eq '/WRITE.SEQ') {$status=405}
             else {
-                my ($page,$receipt);
+                my ($page,$receipt,$cached,$incoming);
                 if ($path eq '' || $path eq '/') {$page='menu'}
+                elsif ($target eq 'c128' && uc($path) eq '/CACHE.PRG') {$page='menu';$cached=1}
+                elsif ($target eq 'c128' && $path =~ m{\A/C_([a-z0-9_]{1,31})_([a-f0-9]{12})\.PRG\z}i) {$page=lc $1;$incoming=lc $2;$cached=1}
                 elsif ($path =~ m{\A/P_([a-z0-9_]{1,31})_[a-f0-9]{12}\.PRG\z}i) {$page=lc $1}
                 elsif ($path =~ m{\A/R_([a-f0-9]{12})\.PRG\z}i) {$receipt=lc $1}
                 else {$status=404}
@@ -66,7 +68,13 @@ sub run_cgi {
                                 my $id=$kind eq 'santa'?$app->receipt_child($receipt):$app->receipt_entry($receipt);
                                 $desc=$id?$app->detail($id,1,'SAVED SUCCESSFULLY.'):
                                     $app->error('NO SAVE RECEIPT. REOPEN FORM AND TRY AGAIN.','list_1');
-                            } else {$desc=$target eq 'c128' ? $class->snapshot($app,$page) : $app->get($page)}
+                             } else {$desc=$target eq 'c128' ? $class->snapshot($app,$page,$cached,$kind) : $app->get($page)}
+                            if ($cached && $desc->{kind} =~ /\A(?:ledger|list|letter|detail)\z/) {
+                                require PETSGI::Target::C128Cache;
+                                return PETSGI::Target::C128Cache->render($desc,target=>$target,url=>$url,app=>$kind,
+                                    generation=>$desc->{generation},incoming=>$incoming,selector=>$page,
+                                    tag=>substr(PETSGI::App::Guestbook::nonce(),0,12));
+                            }
                             return PETSGI::Target::IECForms->render($desc,target=>$target,url=>$url,
                                 tag=>substr(PETSGI::App::Guestbook::nonce(),0,12));
                         });
@@ -82,9 +90,9 @@ sub run_cgi {
     };
 }
 # Read both pages in the same SQLite snapshot. Keep model selectors,
-# nonces and revision checks unchanged. No cache survives a new LOAD.
+# nonces and revision checks unchanged. Optional generation binds REU pages.
 sub snapshot {
-    my ($class,$app,$page)=@_;
+    my ($class,$app,$page,$cached,$kind)=@_;
     my $db=$app->{db};
     $db->begin_work;
     my $d;
@@ -93,6 +101,13 @@ sub snapshot {
         if (($d->{kind} eq 'list' || $d->{kind} eq 'ledger') && $d->{page}<$d->{pages}) {
             my $next=$app->listing($d->{page}+1);
             $d->{records}=[@{$d->{records}},@{$next->{records}}];
+        }
+        if ($cached) {
+            require Digest::SHA;require JSON::PP;
+            my $sql=$kind eq 'santa'?'SELECT id,name,toy1,toy2,checks,rev FROM child ORDER BY name,id':
+                'SELECT id,alias,message1,message2,created,platform,interface FROM entry ORDER BY id DESC';
+            my $rows=$db->selectall_arrayref($sql);
+            $d->{generation}=substr(Digest::SHA::sha256_hex(JSON::PP->new->utf8->encode($rows)),0,16);
         }
         $db->commit;1;
     };
