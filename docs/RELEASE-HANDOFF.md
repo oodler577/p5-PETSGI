@@ -141,3 +141,22 @@ Deployment is explicit and backup-first using tools/deploy-iec-004.sh
 (reference host only). Physical S3 testing, optional SRQ/fast serial
 experiments, general-purpose fatpacking and HTML parsing remain distinct
 follow-ups. No firmware changes were made. Perl128 remains independent.
+
+
+## 0.005 development checkpoint (December 24, 2026)
+
+The native C128 BASIC 7 dialect is opt-in. Santa and Guestbook have
+two-page BASIC-managed snapshots, local find and preview in 40/80
+columns, and preserve the existing form/receipt/transaction contract.
+BENCH.PRG compares local search loops and memory pools; REU.PRG is an
+opt-in read-only FETCH test. No Meatloaf firmware, Perl128 ABI or
+public data changes. See [C128 BASIC 7](C128-BASIC7.md) for measured
+stock VICE results and the user hardware checklist. Physical S3 and
+1764 acceptance remains pending; no REU writes or capacity claim.
+
+Build and deploy with the existing reference rollout script
+tools/deploy-iec-004.sh, retaining original downloads and private
+databases. The script is named for the original Apache routing layout;
+0.005 needs no vhost changes. The single-file pure-Perl examples remain
+reproducible using tools/pack-examples.pl. No CPAN upload is performed
+by the developer agent.

@@ -66,7 +66,7 @@ sub run_cgi {
                                 my $id=$kind eq 'santa'?$app->receipt_child($receipt):$app->receipt_entry($receipt);
                                 $desc=$id?$app->detail($id,1,'SAVED SUCCESSFULLY.'):
                                     $app->error('NO SAVE RECEIPT. REOPEN FORM AND TRY AGAIN.','list_1');
-                            } else {$desc=$app->get($page)}
+                            } else {$desc=$target eq 'c128' ? $class->snapshot($app,$page) : $app->get($page)}
                             return PETSGI::Target::IECForms->render($desc,target=>$target,url=>$url,
                                 tag=>substr(PETSGI::App::Guestbook::nonce(),0,12));
                         });
@@ -80,6 +80,24 @@ sub run_cgi {
         $c->add_response_header($_=>$headers{$_}) for sort keys %headers;
         $c->render(data=>$body);
     };
+}
+# Read both pages in the same SQLite snapshot. Keep model selectors,
+# nonces and revision checks unchanged. No cache survives a new LOAD.
+sub snapshot {
+    my ($class,$app,$page)=@_;
+    my $db=$app->{db};
+    $db->begin_work;
+    my $d;
+    my $ok=eval {
+        $d=$app->get($page);
+        if (($d->{kind} eq 'list' || $d->{kind} eq 'ledger') && $d->{page}<$d->{pages}) {
+            my $next=$app->listing($d->{page}+1);
+            $d->{records}=[@{$d->{records}},@{$next->{records}}];
+        }
+        $db->commit;1;
+    };
+    unless ($ok) {my $e=$@;eval {$db->rollback};die $e}
+    return $d;
 }
 sub write_form {
     my ($class,$app,$kind,$raw)=@_;

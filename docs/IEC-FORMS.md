@@ -1,4 +1,4 @@
-# PETSGI 0.004: C64 and C128 native Meatloaf applications
+# PETSGI 0.004/0.005: C64 and C128 native Meatloaf applications
 
 PETSGI is a Perl CGI distribution and application framework, not a firmware,
 BASIC interpreter, or Perl128 runtime. No Meatloaf firmware changes are
@@ -101,8 +101,9 @@ alone does not publish public CGIs, configure Apache or install firmware.
    distinct IEC device numbers before changing any drive settings. Repeat
    the loading tests with Meatloaf at unit 10. Do not change firmware.
 6. The 1764 is optional: repeat with it attached and detached; do not
-   execute REU memory writes or destructive tests. This release does not
-   claim REU acceleration or fast serial/SRQ use.
+   execute REU memory writes or destructive tests. 0.005 adds the read-only
+   FETCH probe documented in [C128 BASIC 7](C128-BASIC7.md), not REU
+   acceleration or fast serial/SRQ use.
 
 On any error report machine mode, columns, actual unit, exact LOAD/RUN
 and error/line, then LIST if possible. If 255/256 pass but 257 fails, report
@@ -138,3 +139,9 @@ and the 257/16384-byte checksums in C64, C128 40-column and C128 80-column
 modes. It remaps transport filenames to a disposable local disk; the CGI
 transport and firmware-read replay are tested separately. The C128 checksum
 uses BASIC 7 BANK 0 to access RAM under the ROM, and restores BANK 15.
+
+## 0.005 native C128 upgrade
+
+See [Native BASIC 7 and 1764](C128-BASIC7.md) for the two-page local
+snapshot, preview, local find, memory benchmark and optional read-only
+REU probe. Other targets retain their existing behavior and wire format.

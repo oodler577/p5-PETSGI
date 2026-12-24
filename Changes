@@ -1,6 +1,18 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Add opt-in BASIC 7 tokenization (including prefix tokens, DATA/REM
+      handling and native C128 load address); preserve legacy compiler bytes.
+    - Native C128 Santa and Guestbook use a bounded two-page snapshot,
+      local search and preview, independent 40/80-column windows, GETKEY
+      and guarded transport errors. Shared database and wire ABI unchanged.
+    - Add C128 BENCH.PRG for separate BASIC memory pools and local search
+      timing, including 80-column-only FAST/SLOW, and REU.PRG for an opt-in
+      read-only four-bank 1764 FETCH probe. Private VICE-only disposable
+      image STASH/FETCH/restore test; no public expansion writes or
+      firmware changes. Standard applications require no external RAM.
+
+0.004 2026-12-23
     - Add inclusive single HTTP byte ranges, exact Content-Length, ETag and
       bounded generated IEC screen snapshots to address split-read PRG
       corruption seen on official Meatloaf hardware. No firmware changes.

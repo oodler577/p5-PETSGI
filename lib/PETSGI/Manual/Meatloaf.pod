@@ -539,4 +539,48 @@ firmware modifications are needed or performed by PETSGI.
 L<https://github.com/oodler577/p5-PETSGI/blob/main/docs/IEC-FORMS.md>
 contains full test and deployment instructions and evidence boundaries.
 
+=head1 NATIVE BASIC 7 AND 1764 (0.005)
+
+In native C128 mode, Santa and Guestbook use BASIC 7 WINDOW, SCNCLR,
+GETKEY and INSTR; 40 columns show a compact list and preview, while 80
+columns show separate list and detail windows. A bounded snapshot holds
+at most two pages (24 Santa records or 16 Guestbook greetings) in
+BASIC-managed arrays, within the variable bank. Both pages are read
+in one SQLite read transaction. UP/DOWN, F (find a name or nickname
+substring), and N/P within cached pages perform no network I/O. R
+refreshes. Opening, adding, editing, checking and signing use the
+unchanged native IEC form transaction and read-only receipt. A new LOAD
+discards the cache. Do not write arbitrary addresses in bank 1.
+
+Use the native C128 paths only in BASIC 7. The GO64 mode continues to
+use the C64 endpoints. At READY with the appropriate IEC unit:
+
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI",8
+  RUN
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI",8
+  RUN
+
+For the optional diagnostic programs:
+
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/BENCH.PRG",8
+  RUN
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REU.PRG",8
+  RUN
+
+BENCH measures FRE(0) program space separately from FRE(1) variable
+space, a synthetic allocation, and local search TI ticks (MID$ and
+INSTR). FAST is used only in an 80-column in-memory benchmark;
+SLOW is restored before display or I/O. Normal clients run at SLOW.
+REU.PRG asks for confirmation before read-only FETCH into owned
+host program scratch bytes; it checks four expected 1764 banks,
+does not write REU contents, and does not prove capacity or writes.
+A separate, private VICE-only fixture demonstrates STASH/FETCH and
+restoration on a disposable known REU image. It is not a public CGI
+resource and must not be run on valuable physical REU contents.
+No application requires a REU. No firmware modification. Physical S3
+and 1764 validation is pending; the emulator tests are separate
+from HTTP range tests. See the full instructions and limitations:
+L<https://petsgi.org/c128/meatloaf/> and
+L<https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764>.
+
 =cut

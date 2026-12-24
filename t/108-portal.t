@@ -110,4 +110,9 @@ unlike slurp("$custom/devices/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUES
 like slurp("$custom/devices/meatloaf/index.html"),qr{HTTP://EXAMPLE[.]TEST/CGI-BIN/X16/MEATLOAF/HELLO[.]CGI}, 'custom device page uses direct URL';
 like slurp("$custom/x16/meatloaf/PETSGI-MEATLOAF-HELLO.bas"),qr/HTTP:\/\/EXAMPLE[.]TEST/,'custom host in bootstrap';
 like slurp("$custom/c128/meatloaf/index.html"),qr{LOAD&quot;HTTP://EXAMPLE[.]TEST/PERL128[.]CGI&quot;,8},'custom host in Perl128 menu command';
+for my $name (qw(BENCH REU)) {
+    like slurp("$out/c128/meatloaf/index.html"),qr{diagnostics\.cgi/$name\.PRG},"native C128 $name link";
+    like slurp("$custom/c128/meatloaf/index.html"),qr{http://example\.test/cgi-bin/c128/meatloaf/diagnostics\.cgi/$name\.PRG},"custom native C128 $name link";
+    unlike slurp("$out/c64/meatloaf/index.html"),qr{diagnostics\.cgi/$name\.PRG},"C64 not offered native $name";
+}
 done_testing;

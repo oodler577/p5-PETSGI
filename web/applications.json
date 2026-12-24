@@ -67,7 +67,7 @@
       "interface": "Meatloaf · IEC",
       "status": "Experimental · Stock VICE BASIC tested; physical S3 pending",
       "tag": "Commodore 128 / Meatloaf",
-      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. Santa and Guestbook adapt to either display; BASIC 7 lab demos use 40-column-safe text at $1C01.",
+      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. BASIC 7 Santa and Guestbook adapt to either display with cached pages and local search; optional memory and 1764 probes. Perl128 remains independent.",
       "guide": "iec",
       "device": "meatloaf"
     }
@@ -408,7 +408,7 @@
       "platform": "c128/meatloaf",
       "id": "diagnostics",
       "title": "IEC Read/Write Probe",
-      "description": "Load a PRG and test a fixed SEQ marker; no data is persisted.",
+      "description": "IEC fixed marker and exact-size transfers, BASIC 7 memory/search benchmark and optional read-only 1764 probe.",
       "cgi": "c128/meatloaf/diagnostics.cgi"
     },
     {
@@ -433,7 +433,7 @@
       "platform": "c128/meatloaf",
       "id": "santa",
       "title": "Santa's Good List",
-      "description": "Read and edit fictional letters, check twice, and view workshop readiness.",
+      "description": "Native BASIC 7: cached 40/80-column list and preview, local find, edit letters, check twice, workshop.",
       "cgi": "c128/meatloaf/santa.cgi",
       "view": "santa",
       "pending_shortcode": "C128SANTA"
@@ -442,7 +442,7 @@
       "platform": "c128/meatloaf",
       "id": "guestbook",
       "title": "Christmas Guestbook",
-      "description": "Read and sign a shared guestbook with automatic client attribution.",
+      "description": "Native BASIC 7: cached 40/80-column list, local find and preview, sign with client attribution.",
       "cgi": "c128/meatloaf/guestbook.cgi",
       "view": "guestbook",
       "pending_shortcode": "C128GUESTBOOK"

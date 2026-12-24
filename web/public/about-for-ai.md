@@ -9,7 +9,7 @@
 Canonical guide: http://petsgi.org/about-for-ai.md  
 Short resource index: http://petsgi.org/llms.txt  
 Project: [PETSGI on GitHub](https://github.com/oodler577/p5-PETSGI)  
-Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.004,
+Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.005,
 a beta release; consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes)
 and [MetaCPAN](https://metacpan.org/dist/PETSGI) for the current published
 version and the source belonging to that version. Do not mix APIs or
@@ -368,3 +368,15 @@ observations and upstream links, not just claims of compatibility.
   byte ranges with exact lengths. Reference server snapshots are bounded.
   Physical S3 acceptance is still pending; no firmware changes are required
   for the server-side workaround.
+
+## 0.005: native BASIC 7 and optional 1764
+
+Native C128 Santa and Guestbook cache up to two consistent model pages
+with local preview and name/nickname search; GO64 uses the unchanged C64
+client. Explicit BASIC::Program dialect basic7 enables native tokens.
+See [C128 guide](https://petsgi.org/c128/meatloaf/),
+[technical guide](https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764),
+and [source](https://github.com/oodler577/p5-PETSGI/blob/main/docs/C128-BASIC7.md).
+BENCH.PRG measures both memory pools and local search ticks; REU.PRG is a
+read-only, opt-in FETCH diagnostic, not a runtime dependency or capacity test.
+No Meatloaf firmware or PETSGI wire changes.

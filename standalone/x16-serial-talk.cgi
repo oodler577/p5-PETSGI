@@ -2129,7 +2129,7 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   use strict;
   use warnings;
   
-  our $VERSION = '0.004';
+  our $VERSION = '0.005';
   
   sub run {
       my ($class, %args) = @_;
@@ -2186,7 +2186,7 @@ $fatpacked{"PETSGI.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PETSGI';
   
   =head1 BETA STATUS
   
-  PETSGI 0.004 is a beta release. Keywords may be added, renamed, or removed.
+  PETSGI 0.005 is a beta release. Keywords may be added, renamed, or removed.
   Their meaning and the steps for setting up an application may change from
   release to release. Check F<Changes> and the documentation for the version
   you install.
@@ -2908,6 +2908,10 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
                   });
               }
           }
+          if ($self->target->id eq 'c128') {
+              $self->view(name=>'BENCH.PRG',render=>sub {_c128_bench()});
+              $self->view(name=>'REU.PRG',render=>sub {_c128_reu()});
+          }
           $self->action(name => 'PROBE.SEQ', type => 'SEQ',
               read => sub { "PETSGI-OK\r" },
               write => sub { }, # deliberately a sink; validation is in call
@@ -2984,15 +2988,15 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
   # then proceed through its complete BASIC link chain to a final PASS.
   sub _size_probe {
       my ($ctx,$size)=@_;
-      my $p=$ctx->basic_program;
+      my $p=$ctx->target->id eq "c128" ? PETSGI::BASIC::Program->new(dialect=>"basic7") : $ctx->basic_program;
       $p->clear_screen(10);
       $p->print_line(20,"PETSGI $size BYTE TEST");
       # C128 BASIC 7 BANK 0 selects physical RAM for PEEK (ROM otherwise
       # overlays $4000+). Token FE 02 verified with stock VICE petcat -w70.
-      $p->line(25,pack('C*',0xfe,0x02).'0') if $ctx->target->id eq 'c128';
+      $p->line(25,'BANK 0') if $ctx->target->id eq 'c128';
       $p->line(30,'GOTO 9000');
       $p->line(9000,'S=0:FOR I=00000 TO 00000:S=S+PEEK(I):NEXT');
-      $p->line(9005,pack('C*',0xfe,0x02).'15') if $ctx->target->id eq 'c128';
+      $p->line(9005,'BANK 15') if $ctx->target->id eq 'c128';
       $p->line(9010,'IF S<>0000000 THEN PRINT "FAIL: CHECKSUM":END');
       $p->print_line(9020,"PASS $size BYTES");
       $p->print_line(9030,'POWERED BY PERL PETSGI');
@@ -3019,6 +3023,91 @@ $fatpacked{"PETSGI/App/IECLab.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
           $line->[1]=sprintf('IF S<>%07d THEN PRINT "FAIL: CHECKSUM":END',$sum) if $line->[0]==9010;
       }
       die "incorrect probe size" unless length($p->prg)==$size;
+      return $p;
+  }
+  # Native C128 performance and memory diagnostic. Never changes video
+  # mode, and returns to SLOW before printing or performing I/O.
+  sub _c128_bench {
+      my $p=PETSGI::BASIC::Program->new(dialect=>'basic7');
+      $p->lines(<<'ENDBASIC');
+      10 SLOW:TRAP 900:W=40:IF PEEK(215)=128 THEN W=80
+      20 WINDOW 0,0,W-1,24:SCNCLR
+      30 PRINT "PETSGI BASIC 7 BENCHMARK"
+      40 PRINT "DISPLAY";W;"COLUMNS"
+      50 PRINT "PROGRAM FREE";FRE(0)
+      60 BF=FRE(1):DIM A$(24)
+      70 FOR J=1 TO 24:A$(J)="PETSGI LOCAL CACHE ENTRY":NEXT
+      80 AF=FRE(1):PRINT "VARIABLE FREE BEFORE";BF
+      90 PRINT "VARIABLE FREE AFTER ";AF
+      100 PRINT "VARIABLE DELTA      ";BF-AF
+      110 PRINT "24 RECORDS, 240 SEARCHES"
+      115 GOSUB 600:PRINT "MID$ TICKS";DT;" HITS";H
+      120 GOSUB 500:PRINT "INSTR 1 MHZ TICKS";DT;" HITS";H
+      130 IF W=40 THEN PRINT "2 MHZ: 80 COL ONLY":GOTO 160
+      140 FAST:GOSUB 500:SLOW
+      150 PRINT "2 MHZ TICKS";DT;" HITS";H
+      160 PRINT "TICKS ARE BASIC TI UNITS."
+      170 PRINT "POWERED BY PERL PETSGI":END
+      500 T=TI:H=0
+      510 FOR I=1 TO 10:FOR J=1 TO 24
+      520 IF INSTR(A$(J),"CACHE")>0 THEN H=H+1
+      530 NEXT J,I:DT=TI-T
+      540 IF DT<0 THEN DT=DT+5184000
+      550 RETURN
+      600 T=TI:H=0
+      610 FOR I=1 TO 10:FOR J=1 TO 24
+      620 FOR K=1 TO LEN(A$(J))-4
+      630 IF MID$(A$(J),K,5)="CACHE" THEN H=H+1:K=LEN(A$(J))
+      640 NEXT K,J,I:DT=TI-T
+      650 IF DT<0 THEN DT=DT+5184000
+      660 RETURN
+      900 SLOW:PRINT "ERROR";ER;" AT";EL:PRINT ERR$(ER):END
+  ENDBASIC
+      return $p;
+  }
+  
+  # Read-only 1764/REU lab. FETCH into owned, unreachable REM payloads
+  # in BASIC program RAM, not a guessed free-memory address. No STASH
+  # or SWAP, no modification of expansion contents. Two distinct
+  # sentinels distinguish a repeatable DMA read from no DMA transfer.
+  sub _c128_reu {
+      my $p=PETSGI::BASIC::Program->new(dialect=>'basic7');
+      $p->lines(<<'ENDBASIC');
+      10 SLOW:TRAP 900:W=40:IF PEEK(215)=128 THEN W=80
+      20 WINDOW 0,0,W-1,24:SCNCLR
+      30 PRINT "PETSGI 1764 READ-ONLY PROBE"
+      40 PRINT "FETCH 16 BYTES FROM EACH BANK"
+      50 PRINT "NO REU CONTENTS ARE WRITTEN"
+      60 PRINT "Y TEST  ANY OTHER KEY QUIT"
+      70 GETKEY K$:IF K$<>"Y" THEN END
+      80 BANK 15:IF (PEEK(54534) AND 192)<>0 THEN PRINT "UNSUPPORTED DMA BANK":END
+      90 A=00000:B=00000
+      100 FOR RB=0 TO 3
+      110 BANK 0:FOR J=0 TO 15:POKE A+J,65:POKE B+J,66:NEXT
+      120 BANK 15:FETCH 16,A,0,RB:FETCH 16,B,0,RB
+      130 BANK 0:EQ=1:CS=0
+      140 FOR J=0 TO 15:X=PEEK(A+J):IF X<>PEEK(B+J) THEN EQ=0
+      150 CS=CS+X:POKE A+J,65:POKE B+J,66:NEXT
+      160 BANK 15:PRINT "BANK";RB;
+      170 IF EQ=1 THEN PRINT " READ OK SUM";CS:ELSE PRINT " NO REPEATABLE DMA"
+      180 NEXT
+      190 PRINT "NOT A CAPACITY OR WRITE TEST."
+      200 PRINT "POWERED BY PERL PETSGI":END
+      900 BANK 15:SLOW:PRINT "DMA ERROR";ER;" AT";EL:PRINT ERR$(ER):END
+      1000 REMAAAAAAAAAAAAAAAA
+      1010 REMBBBBBBBBBBBBBBBB
+  ENDBASIC
+      # Replace fixed-width address literals after locating exact payload
+      # offsets. No program link or token may be overwritten by DMA.
+      my $prg=$p->prg;my $i=2;my %addr;
+      while (my $next=unpack('v',substr($prg,$i,2))) {
+          my $n=unpack('v',substr($prg,$i+2,2));
+          $addr{$n}=$p->start+$i+3 if $n==1000 || $n==1010;
+          $i=$next-$p->start+2;
+      }
+      my ($line)=grep {$_->[0]==90} @{$p->lines};
+      $line->[1]=sprintf('A=%05d:B=%05d',@addr{1000,1010});
+      die 'REU scratch layout changed' unless length($p->prg)==length($prg);
       return $p;
   }
   sub _screen {
@@ -3576,13 +3665,37 @@ $fatpacked{"PETSGI/BASIC/Program.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\
   );
   my @KEYWORDS = sort { length($b) <=> length($a) } keys %TOKEN;
   
+  # BASIC 7 token values, checked against VICE petcat -w70. Only the
+  # explicitly selected dialect uses these tokens; legacy bytes stay stable.
+  my %V7 = (%TOKEN, map { my ($key,$hex)=split /=/; ($key,pack('H*',$hex)) }
+      qw(RGR=cc RCLR=cd JOY=cf RDOT=d0 DEC=d1 HEX$=d2 ERR$=d3 INSTR=d4
+         ELSE=d5 RESUME=d6 TRAP=d7 TRON=d8 TROFF=d9 SOUND=da VOL=db AUTO=dc
+         PUDEF=dd GRAPHIC=de PAINT=df CHAR=e0 BOX=e1 CIRCLE=e2 GSHAPE=e3
+         SSHAPE=e4 DRAW=e5 LOCATE=e6 COLOR=e7 SCNCLR=e8 SCALE=e9 HELP=ea
+         DO=eb LOOP=ec EXIT=ed DIRECTORY=ee DSAVE=ef DLOAD=f0 HEADER=f1
+         SCRATCH=f2 COLLECT=f3 COPY=f4 RENAME=f5 BACKUP=f6 DELETE=f7
+         RENUMBER=f8 KEY=f9 MONITOR=fa USING=fb UNTIL=fc WHILE=fd
+         BANK=fe02 FILTER=fe03 PLAY=fe04 TEMPO=fe05 MOVSPR=fe06 SPRITE=fe07
+         SPRCOLOR=fe08 RREG=fe09 ENVELOPE=fe0a SLEEP=fe0b CATALOG=fe0c
+         DOPEN=fe0d APPEND=fe0e DCLOSE=fe0f BSAVE=fe10 BLOAD=fe11 RECORD=fe12
+         CONCAT=fe13 DVERIFY=fe14 DCLEAR=fe15 SPRSAV=fe16 COLLISION=fe17
+         BEGIN=fe18 BEND=fe19 WINDOW=fe1a BOOT=fe1b WIDTH=fe1c SPRDEF=fe1d
+         QUIT=fe1e STASH=fe1f FETCH=fe21 SWAP=fe23 OFF=fe24 FAST=fe25 SLOW=fe26
+         POT=ce02 BUMP=ce03 PEN=ce04 RSPPOS=ce05 RSPRITE=ce06 RSPCOLOR=ce07
+         XOR=ce08 RWINDOW=ce09 POINTER=ce0a GETKEY=a1f9));
+  $V7{$_}=chr $TOKEN{$_} for keys %TOKEN;
+  my @V7_KEYWORDS=sort {length($b)<=>length($a) || $a cmp $b} keys %V7;
+  
   sub new {
       my ($class, %args) = @_;
+      my $dialect=$args{dialect} // "common";
+      die "unsupported BASIC dialect\n" unless $dialect eq "common" || $dialect eq "basic7";
       my %self = (
-          start => defined $args{start} ? 0 + $args{start} : 0x0401,
+          dialect => $dialect,
+          start => defined $args{start} ? 0 + $args{start} : ($dialect eq "basic7" ? 0x1c01 : 0x0401),
           _program_lines => [],
       );
-      return baptise \%self, $class, qw(start _program_lines);
+      return baptise \%self, $class, qw(start _program_lines dialect);
   }
   
   # No arguments: existing accessor. An array reference retains the previous
@@ -3648,6 +3761,7 @@ $fatpacked{"PETSGI/BASIC/Program.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\
   
   sub _tokenize {
       my ($self, $text) = @_;
+      return $self->_tokenize_v7($text) if $self->dialect eq 'basic7';
       my $out = '';
       my $quoted = 0;
       my $rem = 0;
@@ -3680,6 +3794,31 @@ $fatpacked{"PETSGI/BASIC/Program.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\
           $i++;
       }
   
+      return $out;
+  }
+  
+  # DATA is literal up to an unquoted colon; REM is literal to end of
+  # line. BASIC 7 extended tokens are one or two bytes. Source uses the
+  # same PETSCII-oriented uppercase convention as the common compiler.
+  sub _tokenize_v7 {
+      my ($self,$text)=@_;
+      my ($out,$quoted,$data)=('',0,0);
+      while (length $text) {
+          my $ch=substr($text,0,1);
+          if ($ch eq '"') { $quoted=!$quoted }
+          elsif (!$quoted && $data && $ch eq ':') {$data=0}
+          elsif (!$quoted && !$data) {
+              my ($key)=grep {index(uc($text),$_)==0} @V7_KEYWORDS;
+              if (defined $key) {
+                  $out.=$V7{$key};
+                  substr($text,0,length($key),'');
+                  return $out.$text if $key eq 'REM';
+                  $data=1 if $key eq 'DATA';
+                  next;
+              }
+          }
+          $out.=substr($text,0,1,'');
+      }
       return $out;
   }
   
@@ -4329,8 +4468,17 @@ $fatpacked{"PETSGI/BrowserInfo.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
           if ($info{native_forms}) {
               $instructions .= q{<p>Use up/down and Return to open a record, N/P to turn pages, R to reload and Q to quit. A adds a letter or signs the guestbook. Santa also offers W for workshop statistics, E to edit and C to check. In forms, Return accepts, DEL erases, HOME clears and cursor-left cancels; Y confirms. On C128 use native mode with 40 or 80 columns. GO64 uses the C64 endpoint. Physical read/write acceptance is pending. Use fictional public data only.</p>};
           }
+          if (($info{target_id}//'') eq 'c128' && $info{native_forms}) {
+              $instructions .= q{<p><strong>Native BASIC 7:</strong> cursor movement, preview, N/P within the two cached pages, and F (find name or nickname) do not require another HTTP request. R refreshes from the server; opening records, editing and submitting use the existing server routes. The 80-column display has separate list and detail windows. No REU is required.</p>};
+          }
           if ($info{diagnostics}) {
               $instructions .= qq{<p>Read the fixed marker at <code>$url/PROBE.SEQ</code>. POST or PUT the exact marker <code>PETSGI-OK</code> (optional trailing CR); 200 means accepted, invalid bodies are rejected. Nothing is persisted. See the platform guide for test commands and exact-size PRGs.</p>};
+              if (($info{target_id}//'') eq 'c128') {
+                  $instructions .= qq{<h2>Native BASIC 7 diagnostics</h2><p><a href="$url/BENCH.PRG">BENCH.PRG</a> measures BASIC program/variable free space and local search ticks. Use native 40/80 mode; FAST is used only in the 80-column benchmark, and SLOW is restored.</p><p><a href="$url/REU.PRG">REU.PRG</a> is an optional, read-only FETCH probe of the four expected 1764 banks. It asks before DMA, does not modify REU contents, and cannot certify capacity or writes. No firmware changes.</p><pre>LOAD"@{[uc($url)]}/BENCH.PRG",$unit
+  RUN
+  LOAD"@{[uc($url)]}/REU.PRG",$unit
+  RUN</pre>};
+              }
           }
       } else { die "unknown browser info platform\n" }
       my $selfhost='';
@@ -5244,7 +5392,7 @@ $fatpacked{"PETSGI/Target/IEC.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".
   use PETSGI::Target::X16;
   
   # Native BASIC profiles, independent of IEC hardware or firmware.
-  # Only the common BASIC 2 token subset is generated by the lab views.
+  # Lab views use the common subset except explicit native BASIC 7 probes.
   sub new {
       my ($class, %args) = @_;
       my $id = $args{id} // die "target id required\n";

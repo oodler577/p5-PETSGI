@@ -198,4 +198,15 @@ native cursor highlights, a read-only postcard view and an opt-in POST
 form for signing. See C<docs/GUESTBOOK.md> for deployment and limits.
 The public demo requires nicknames and no private information.
 
+=head1 NATIVE C128 APPLICATIONS
+
+For native C128-specific screens, use the explicit C<basic7> dialect
+described in L<PETSGI::Manual::Keywords>. Separate application model,
+target rendering and IEC transport. See C<PETSGI::Target::C128Forms>
+for the bounded local preview and search example with BASIC-managed
+arrays and C<PETSGI::App::IECLab> for memory and read-only REU
+diagnostics. Do not depend on BASIC state across LOAD or on a 1764.
+Do not emit BASIC 7 extensions for GO64 or other platforms.
+L<https://github.com/oodler577/p5-PETSGI/blob/main/docs/C128-BASIC7.md>.
+
 =cut

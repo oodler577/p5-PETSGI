@@ -1,6 +1,6 @@
 # PETSGI development guide
 
-PETSGI 0.004 is a beta CGI-first Perl framework for Commodore applications.
+PETSGI 0.005 is a beta CGI-first Perl framework for Commodore applications.
 Read the checked-out version's POD before writing code; keywords and
 deployment instructions may change. Use only documented interfaces.
 Start with lib/PETSGI/Manual/{QuickStart,Keywords,Cookbook,Deployment,Extending,AgenticDevelopment}.pod.
@@ -149,3 +149,10 @@ same Santa and Guestbook models. A stock BASIC LOAD chains each screen;
 bounded sequential writes go to WRITE.SEQ, then a read-only nonce receipt.
 Do not modify Meatloaf firmware. Preserve the canonical server URL and
 do not trust Host or user-supplied device labels. Test with private DBs.
+
+## Native C128 BASIC 7 (0.005)
+
+See docs/C128-BASIC7.md. Use explicit BASIC::Program->new(dialect=>'basic7')
+for native C128 programs; never emit these tokens for GO64 or other targets.
+Use BASIC-managed arrays in bank 1 and FRE(0)/FRE(1); never assume a cache
+survives BASIC LOAD. Keep REU optional and probe read-only. No firmware edits.

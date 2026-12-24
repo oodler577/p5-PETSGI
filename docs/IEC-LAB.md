@@ -124,3 +124,9 @@ S4096.PRG, S8192.PRG, S16384.PRG for C64, C64 Ultimate, C128 and X16.
 The program checks the padding and prints PASS. The VIC-20 unexpanded
 memory budget precludes these larger probes. See [IEC forms](IEC-FORMS.md)
 for the C64 and C128 Santa/Guestbook applications and physical test list.
+
+## 0.005 native C128 diagnostic resources
+
+BENCH.PRG and REU.PRG are registered under the native C128 diagnostics CGI
+only. See [C128 BASIC 7 and 1764](C128-BASIC7.md) for exact commands, safety
+boundaries and separate emulator/HTTP/physical acceptance.

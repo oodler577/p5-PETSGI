@@ -13,7 +13,12 @@ sub render {
         $url =~ m{\Ahttps?://[a-z0-9.:-]+/[a-z0-9_./-]+\z} && length($url)<100;
     my $tag=$opt{tag};
     die 'invalid page tag' unless defined $tag && $tag =~ /\A[a-f0-9]{12}\z/;
-    my $p=PETSGI::BASIC::Program->new(start=>$id eq 'c64'?0x0801:0x1c01);
+    if ($id eq 'c128' && ($d->{kind} eq 'ledger' || $d->{kind} eq 'list')) {
+        require PETSGI::Target::C128Forms;
+        return PETSGI::Target::C128Forms->render_list($d,%opt);
+    }
+    my $p=PETSGI::BASIC::Program->new(start=>$id eq 'c64'?0x0801:0x1c01,
+        ($id eq 'c128'?(dialect=>'basic7'):()));
     my $n=20;
     my $emit=sub {$p->line($n++,$_[0])};
     my $screen=sub {
@@ -30,18 +35,28 @@ sub render {
         return 'D$="'.uc($selector).'":GOTO 900';
     };
     my $kind=$d->{kind};
-    $p->line(1,$id eq 'c64'?'POKE 45,000:POKE 46,000:CLR':'CLR');
+    $p->line(1,$id eq 'c64'?'POKE 45,000:POKE 46,000:CLR':'CLR:SLOW');
     # IEC LOAD sets the KERNAL device number. Capture it on each new page.
     $p->lines(<<'ENDBASIC');
     2 U=PEEK(186):IF U<8 OR U>15 THEN U=8
     3 W=40
 ENDBASIC
     $p->line(4,'IF PEEK(215)=128 THEN W=80') if $id eq 'c128';
-    $p->line(5,'PRINT CHR$(147);CHR$(18);');
+    $p->line(5,$id eq 'c128'?'WINDOW 0,0,W-1,24:SCNCLR:PRINT CHR$(18);':'PRINT CHR$(147);CHR$(18);');
     $screen->($d->{title});
     $emit->('PRINT CHR$(146);');
     $screen->('POWERED BY PERL PETSGI');
     $screen->('');
+    if ($id eq 'c128') {
+        $p->line(7,'TRAP 10000');
+        $p->lines(<<'ENDBASIC');
+        10000 WINDOW 0,0,W-1,24:SCNCLR
+        10010 PRINT "PETSGI ERROR ";ER;" AT ";EL:PRINT ERR$(ER)
+        10020 IF SF=1 THEN PRINT "SAVE OUTCOME UNKNOWN. RECEIPT:":PRINT RC$
+        10030 PRINT "DO NOT REPEAT AN UNCERTAIN SAVE."
+        10040 PRINT "RELOAD ORIGINAL CGI OR RECEIPT.":END
+ENDBASIC
+    }
     my %keys;
     if ($kind eq 'ledger' || $kind eq 'list') {
         my @rows=@{$d->{records}};
@@ -116,7 +131,7 @@ ENDBASIC
         $p->line(501,'IF K$="Y" THEN GOTO 800');
         $p->line(502,'IF K$=CHR$(157) THEN '.$go->($form->{cancel}{page}));
         if (@fields) {
-            $p->line(600,'GET K$:IF K$="" THEN 600');
+            $p->line(600,$id eq 'c128'?'GETKEY K$':'GET K$:IF K$="" THEN 600');
             $p->line(610,'X=ASC(K$):IF X=157 THEN '.$go->($form->{cancel}{page}));
             $p->lines(<<'ENDBASIC');
             620 IF X=13 THEN PRINT:RETURN
@@ -130,6 +145,9 @@ ENDBASIC
             690 IF X<65 OR X>90 THEN 600
             700 I$=I$+K$:PRINT K$;:GOTO 600
 ENDBASIC
+        }
+        if ($id eq 'c128') {
+            $p->line(799,'SF=1:RC$="R_'.uc(substr($h->{nonce},0,12)).'.PRG"');
         }
         $p->lines(sprintf <<'ENDBASIC',uc(substr($h->{nonce},0,12)));
         800 PRINT "SENDING. PLEASE WAIT..."
@@ -162,7 +180,7 @@ ENDBASIC
     }
     # Preserve the canonical origin rather than the Host header.
     $p->line(6,'ZU$="'.uc($url).'/":TG$="'.uc($tag).'"');
-    $p->line(500,'GET K$:IF K$="" THEN 500');
+    $p->line(500,$id eq 'c128'?'GETKEY K$':'GET K$:IF K$="" THEN 500');
     $p->line(509,'IF K$="Q" THEN END');
     my $k=510;
     for my $key (sort keys %keys) {$p->line($k++,'IF K$="'.$key.'" THEN '.$go->($keys{$key}))}
