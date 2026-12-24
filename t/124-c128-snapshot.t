@@ -7,6 +7,8 @@ use PETSGI::Request;
 use PETSGI::Target::IEC;
 for my $target (qw(c128 c64 c64u vic20 x16)) {
     my $app=PETSGI::App::IECLab->new(target=>PETSGI::Target::IEC->new(id=>$target),kind=>'diagnostics');
+    my $private=$app->call(PETSGI::Request->new(operation=>"READ",resource=>"REUWRITE.PRG"));
+    is $private->status,404,"private disposable write fixture is not public ($target)";
     for my $name (qw(BENCH.PRG REU.PRG)) {
         my $r=$app->call(PETSGI::Request->new(operation=>'READ',resource=>$name));
         is $r->status,$target eq 'c128'?200:404,"$name only exists on native C128 ($target)";

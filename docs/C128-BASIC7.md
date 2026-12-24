@@ -189,3 +189,10 @@ Physical 1764 capacity/write acceptance
 is not established. Evidence on DC VM: /root/petsgi-checkpoints/c128-005-native-final/,
 /root/petsgi-checkpoints/c128-005-santa-forms/ and
 /root/petsgi-checkpoints/c128-005-reu-write/.
+
+The public deployment was checked by reassembling 17 PRGs using the
+existing Meatloaf HTTP-read host replay (including BENCH and REU) and
+checking browser pages over both HTTP and HTTPS. The stock VICE editor
+fixtures also captured the exact native Santa edit and check payloads
+and reached a local receipt in both display modes. No public database
+mutations, physical S3 runs, or physical REU writes were performed.

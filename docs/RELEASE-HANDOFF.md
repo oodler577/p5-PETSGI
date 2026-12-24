@@ -160,3 +160,19 @@ databases. The script is named for the original Apache routing layout;
 0.005 needs no vhost changes. The single-file pure-Perl examples remain
 reproducible using tools/pack-examples.pl. No CPAN upload is performed
 by the developer agent.
+
+Verification: 43-file distribution test run passed with 3,391 tests,
+including the 28 generated standalone examples; optional DBI-skip tests
+also passed. Eight deterministic C64 form-rendering descriptors were
+byte-identical against 06f121d. The nine stock VICE regression cases,
+40/80 populated native lists/search, Santa edit/check writes and receipt,
+BENCH and REU cases passed. The private disposable four-bank write/restore
+fixture passed in both displays. Public firmware-read host replay
+reassembled 17 PRGs byte-for-byte (including native C128 Santa, Guestbook,
+BENCH, REU and 257/16384-byte probes). HTTP and HTTPS browser views,
+Perl128 catalog and published standalone C128 diagnostic source matched.
+No public database mutations performed by verification. Public endpoint
+and emulator evidence are not physical hardware acceptance.
+
+Deployment backup: /root/petsgi-checkpoints/iec-004-deploy.jbB8s9.
+Logs and candidate archive on DC VM: /root/petsgi-checkpoints/iec-005-release/.
