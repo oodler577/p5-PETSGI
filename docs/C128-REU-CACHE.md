@@ -160,3 +160,25 @@ installed; Dist::Zilla with all 28 packed CGI examples: 43 files,
 3,458 assertions. Build PETSGI-0.006.tar.gz. No CPAN upload performed.
 Evidence on DC VM: /root/petsgi-checkpoints/c128-006-release-*,
 c128-006-fast-* and /tmp/petsgi-006/. Physical tests remain pending.
+
+### Regression and deployment
+
+The integrated fixture (GUEST-40-reu) passed cache and inspector in
+one run. The standalone inspector also passed both applications in both
+displays with entire image equality after inspection. The earlier 0.005
+stock VICE form/benchmark harness passed all ten native cases: Santa,
+Guestbook, BENCH, EDIT and CHECK in each display. The IEC harness passed
+all nine C64/native C128 form and S257/S16384 transfer-probe cases.
+All database and REU writes in these fixtures were isolated locally.
+
+The public reference deployment at petsgi.org was backed up and
+Apache configtest passed. Existing Meatloaf host HTTP-read replay
+reassembled 12 PRGs byte-for-byte, including both CACHE.PRG roots
+(Santa 12,187 bytes, Guestbook 8,111), both C_LIST handoff routes,
+two normal C128 roots, BENCH, REU, REUCACHE, two ordinary C64 roots
+and X16 Hello. PETdisk MAX's separate PCCDEMO length/range request
+returned 1,327 bytes and the first 512-byte chunk at $0401.
+Browser pages worked over HTTP and HTTPS; the standalone C128
+diagnostics download matched the generated copy byte-for-byte.
+This verifies HTTP and stock VICE separately, not operation of a
+physical S3. No Meatloaf firmware or protocol modification was made.
