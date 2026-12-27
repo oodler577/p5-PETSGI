@@ -110,7 +110,17 @@ unlike slurp("$custom/devices/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUES
 like slurp("$custom/devices/meatloaf/index.html"),qr{HTTP://EXAMPLE[.]TEST/CGI-BIN/X16/MEATLOAF/HELLO[.]CGI}, 'custom device page uses direct URL';
 like slurp("$custom/x16/meatloaf/PETSGI-MEATLOAF-HELLO.bas"),qr/HTTP:\/\/EXAMPLE[.]TEST/,'custom host in bootstrap';
 like slurp("$custom/c128/meatloaf/index.html"),qr{LOAD&quot;HTTP://EXAMPLE[.]TEST/PERL128[.]CGI&quot;,8},'custom host in Perl128 menu command';
-for my $name (qw(BENCH REU)) {
+like $c128,qr{id="reu-cache"},'native 1764 section anchor';
+like $c128,qr{Press Y.*\$C000-\$FFFF.*16 KiB},'lease warning before opt-in';
+like $c128,qr{LAST HIT TICKS.*includes redraw},'measurement boundary explained';
+for my $page (qw(index.html applications/santa/index.html applications/guestbook/index.html applications/diagnostics/index.html)) {
+    like slurp("$out/$page"),qr{c128/meatloaf/index[.]html#reu-cache}, "$page links to native cache and benchmarks";
+}
+for my $kind (qw(santa guestbook)) {
+    like $c128,qr{href="http://petsgi[.]org/cgi-bin/c128/meatloaf/$kind[.]cgi/CACHE[.]PRG"}, "$kind optional cache download";
+    like slurp("$custom/c128/meatloaf/index.html"),qr{LOAD&quot;HTTP://EXAMPLE[.]TEST/CGI-BIN/C128/MEATLOAF/\U$kind\E[.]CGI/CACHE[.]PRG&quot;,8\nRUN},"custom native $kind cache LOAD";
+}
+for my $name (qw(BENCH REU REUCACHE REUBENCH)) {
     like slurp("$out/c128/meatloaf/index.html"),qr{diagnostics\.cgi/$name\.PRG},"native C128 $name link";
     like slurp("$custom/c128/meatloaf/index.html"),qr{http://example\.test/cgi-bin/c128/meatloaf/diagnostics\.cgi/$name\.PRG},"custom native C128 $name link";
     unlike slurp("$out/c64/meatloaf/index.html"),qr{diagnostics\.cgi/$name\.PRG},"C64 not offered native $name";

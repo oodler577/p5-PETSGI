@@ -67,7 +67,7 @@
       "interface": "Meatloaf · IEC",
       "status": "Experimental · Stock VICE BASIC tested; physical S3 pending",
       "tag": "Commodore 128 / Meatloaf",
-      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. BASIC 7 Santa and Guestbook adapt to either display with cached pages and local search; optional memory and 1764 probes. Perl128 remains independent.",
+      "description": "Use native C128 mode. The Perl128 menu supports 40 and 80 columns. Santa and Guestbook support both displays, local search and an optional 1764 cache across LOADs. Perl128 remains independent.",
       "guide": "iec",
       "device": "meatloaf"
     }
@@ -408,7 +408,7 @@
       "platform": "c128/meatloaf",
       "id": "diagnostics",
       "title": "IEC Read/Write Probe",
-      "description": "IEC fixed marker and exact-size transfers, BASIC 7 memory/search benchmark and optional read-only 1764 probe.",
+      "description": "Test IEC transfers, measure BASIC 7 memory and search, or compare read-only 1764 transfers with REUBENCH.PRG.",
       "cgi": "c128/meatloaf/diagnostics.cgi"
     },
     {

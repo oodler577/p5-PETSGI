@@ -1,20 +1,19 @@
-# PETSGI 0.006 — optional 1764 list-page cache
+# PETSGI 0.007 • Native C128 list cache
 
-[Live C128 guide](https://petsgi.org/c128/meatloaf/) ·
-[BASIC 7 guide](C128-BASIC7.md) ·
-[Wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache)
+[Live instructions](https://petsgi.org/c128/meatloaf/#reu-cache) ·
+[BASIC 7 and ordinary clients](C128-BASIC7.md) ·
+[Technical wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache)
 
-The normal C128 applications retain their two-page BASIC-variable snapshots.
-The optional cache is experimental: it can reuse read-only list pages after a
-new BASIC LOAD, without a resident machine-language loader, firmware update
-or new IEC protocol. It is not a disk, shared cache, runtime, offline database,
-or write-back cache. GO64, C64, PET, X16 and other clients are unchanged.
+The Santa and Guestbook roots work without expansion RAM. Their optional
+CACHE.PRG clients add a 1764 cache that survives a BASIC LOAD. On a hit
+the 8502 retrieves and validates one list page and draws it locally.
+The server still supplies all detail views, forms, writes and receipts.
 
-## Explicit opt-in
+## On the physical machine
 
-At native C128 BASIC, use GRAPHIC 0 for 40-column text or GRAPHIC 5 for
-80-column VDC. Use the actual Meatloaf unit (8 below; replace with 10 if needed).
-Connect or disconnect expansion hardware only with the power off.
+Power off before attaching hardware. Give each IEC device a unique number.
+Use native C128 BASIC 7 and select GRAPHIC 0 for 40 columns or GRAPHIC 5
+for 80 columns. Use your Meatloaf unit instead of 8 if different.
 
     LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI/CACHE.PRG",8
     RUN
@@ -22,163 +21,137 @@ Connect or disconnect expansion hardware only with the power off.
     LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI/CACHE.PRG",8
     RUN
 
-**Press Y only if REU bank zero $C000–$FFFF (16 KiB) is disposable.**
-Existing bytes in this lease are overwritten; no attempt is made to preserve
-or restore data in the leased region. The rest of the REU must remain intact.
-Any other key proceeds normally, without writing expansion memory. Do not
-share that region with another program; do not assume the REU is empty.
-Without a repeatable write/readback of the lease header the cache stays off.
-If a DMA error is trapped, restart from the ordinary CGI URL without
-/CACHE.PRG. Do not attach hardware while powered on.
+**Y authorizes destruction of 16 KiB in REU bank 0 at $C000–$FFFF.**
+Only use disposable contents. Any other key declines. In a new session
+try declining first and check REU OFF. With no REU, even Y should leave
+the cache off. The client checks the DMA bank and requires a successful
+header write and readback. If a transfer fails, use the ordinary URLs
+by omitting /CACHE.PRG. LOAD a fresh original PRG for each run. Editing
+or saving just the BASIC text can lose the appended code and rows.
 
-* UP/DOWN and F (local substring find) work in the current BASIC snapshot.
-* N then N crosses the initial two-page snapshot boundary if a third page
-  exists. P then P can now use the REU; H increases on actual REU hits,
-  not on movement within BASIC RAM. M counts REU misses; E counts
-  replacement of a valid header in the same session and generation.
-* Return retrieves the authoritative record from the server. B/Return
-  from a cache-enabled detail can return to the list from the REU,
-  retaining the selected ID when it is present. Detail itself is not cached.
-* V on the list shows counters, last measured TI ticks for page store or
-  retrieval, valid slot headers (not complete-page validation), and
-  both BASIC memory pools. TI is a jiffy count, not wall-clock network
-  latency. A hit avoids HTTP but BASIC serialization and validation cost
-  time; no general speed-up is claimed.
-* R always refreshes the selected page from the server and starts a new
-  cache generation/session. A, E, C, W and sign leave the cache session
-  and use ordinary authoritative form routes. After a receipt, explicitly
-  reopen CACHE.PRG if desired. Q ends the session.
-* The first list holds two pages, but a cached-hit view holds one page.
-  F does not search the whole REU or the server. Empty or short public
-  lists may not have a third page; use the private test fixture for that case.
-* A different server/database generation is noticed on a subsequent
-  server LOAD. Local hits may be stale meanwhile; R is the freshness
-  control. No mutation is ever served by the expansion cache.
+1. Find a list with three pages. Time the ordinary version first. N
+   moves inside its initial two-page snapshot. N again loads page three.
+   Time P until page two accepts input. Keep startup out of the result.
+2. Repeat with CACHE.PRG and Y. Expect H 0 M 1 after the page-three miss.
+   P should be a hit for page two. Press V and record LAST HIT TICKS.
+   Leave V with a key, then P again. Expect page one and H 2 M 1.
+3. Use the cursor keys or F to select a different name, then RETURN
+   to load its detail. Press B to restore the selection. With an
+   unchanged generation, expect H 3 M 1. Short lists can use this
+   detail/Back test on their own. F searches just the current snapshot.
+4. Alternate N/P three more times. Look for H increasing on each REU
+   hit. R fetches fresh data and starts a new session. Matching header
+   counts should reflect the new snapshot. Local hits may show older data.
+5. Repeat in both screen widths. Compare at least five measurements of
+   the same transition on the same device and network. Divide the median
+   ordinary time by the median hit time. Aim for under 0.5 seconds and
+   at least 3× faster on hardware. A video helps measure from key to
+   usable screen. Record mode, unit, firmware build, elapsed times,
+   counters and exact error with BASIC line if present.
+6. Quit with Q. Santa A/E/C/W and Guestbook A leave the cache session.
+   Test writes against a private database. Reload CACHE.PRG to opt in
+   after leaving. GO64 uses the ordinary C64 paths. See the BASIC 7
+   guide for the separate C64 and exact-size transfer tests.
 
-## Layout and invariants
+### Read-only diagnostics
 
-The fixed lease is REU bank 0 only: header at $C000 (192 bytes), six
-direct-mapped 2,560-byte page slots at $C400, through the end of $FFFF
-(the last slot ends at $FFFF). One slot holds a 192-byte header and
-up to twelve 192-byte rows, with reserved padding. One slot per page
-number modulo six; colliding pages replace the previous slot. Six slots,
-not the entire 256 KiB, are intentional so that other expansion users
-are not displaced. Use a disposable region, not any claimed allocator.
-
-An origin/application fingerprint, session identifier, data-generation
-digest and incoming destination/tag bind a handoff. The receiving program
-checks the handoff, overwrites it with an inactive marker, checks readback,
-and only then enables caching. Every independent root requires explicit
-consent. A handoff is not authentication or encryption. The server
-computes the generation within the same SQLite read snapshot as the
-rendered pages; normal nonce/receipt/revision rules are untouched.
-Each row and header has an eight-digit weighted byte sum; the header
-also binds the page's sum of row checksums. Invalid header or row content
-is not displayed as a cache hit; fresh server data is requested instead.
-The checksum is intended to catch accidental corruption, not adversarial
-tampering. No executable code is restored from external memory.
-
-Each transfer is restricted to an owned 192-byte quoted DATA payload in
-BASIC program RAM (below $4000, avoiding the BASIC ROM overlay).
-Generated rows are precomputed on the server; STASH copies them directly.
-A 121-byte 8502 helper in a separate owned REM payload validates ASCII
-(no embedded quotes or control bytes), computes the weighted sum, and
-restores the DATA scratch before BASIC resumes. BASIC READ sees only
-validated non-executable text. The helper is regenerated from reviewed
-source in tools/c128-cache-check.asm (no assembler needed at runtime).
-SLOW and an expected MMU DMA bank are required. The routine uses STASH
-and FETCH only, bank 0 expansion addresses within the lease. No arbitrary
-host RAM location, SWAP, expansion probing by writes outside the lease,
-or global driver. The normal CGI route never touches expansion memory.
-
-## Read-only inspection
+    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUBENCH.PRG",8
+    RUN
 
     LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUCACHE.PRG",8
     RUN
 
-Confirm Y. It reads the handoff header and six page headers twice into
-owned scratch buffers; shows repeatability, header checksum/magic and
-inspection ticks. It does not reveal cached data or session identifiers
-and does not write the expansion. A valid header is not proof of complete
-page integrity, current generation, or physical capacity. REU.PRG is
-the earlier four-bank read-only probe; BENCH.PRG measures BASIC memory
-and search. See the BASIC 7 guide for exact-size loads.
+Both ask before reading. REUCACHE checks the handoff and six raw headers
+without dumping data. V within the application counts only matching slot
+headers. Neither count establishes payload integrity. REUBENCH compares
+32 passes of thirteen 192-byte reads and a 64-byte tail with 32 passes
+of one 2,560-byte read. VICE measured 423 vs 28 ticks at 40 columns
+and 424 vs 28 at 80 columns. This includes BASIC FETCH and loop overhead.
+It excludes application validation, display and network time.
 
-## Reproduce and report
+### VICE application results, 27 December 2026
 
+| App | Columns | First P, page 3 to 2 | Six N/P hits, min / median / max | B from detail |
+| --- | ---: | ---: | ---: | ---: |
+| Santa | 40 | 19 | 18 / 18 / 18 | 23 |
+| Santa | 80 | 19 | 18 / 19 / 19 | 23 |
+| Guestbook | 40 | 15 | 15 / 16 / 16 | 19 |
+| Guestbook | 80 | 16 | 16 / 17 / 18 | 22 |
+
+All values are BASIC TI ticks from stock VICE x128 3.7.1, a private
+D71 and a 256 KiB REU. The timer starts after GETKEY and ends after
+validation, drawing and restoring BASIC's selection, just before the
+next input loop. The median of six alternating N/P hits per case was
+16–19 ticks (roughly 0.27–0.32 s at 60 ticks/s). B includes clearing
+the detail screen. Disk startup, the original server request and the
+wait to open a detail record are outside the interval.
+
+For a closer comparison, a separate copy of 0.006 with an added
+through-redraw timer took 1,776 ticks for Santa 40 and 1,280 for
+Guestbook 80 on Back. The 0.007 runs took 23 and 22 respectively.
+The revised fixture selected the second record to check focus recovery.
+These are local emulator measurements. The real S3 reload comparison
+still needs a C128 and 1764.
+
+In V, LOOKUP TICKS is the assembly portion through validation of the
+last hit, included in LAST HIT TICKS. STORE covers initial list setup
+and storage in the current PRG, when shown. A newly loaded PRG starts
+with fresh timers. Hit, miss and replacement counts follow the handoff.
+The [original 0.006 timing](https://github.com/oodler577/p5-PETSGI/blob/13ef630/docs/C128-REU-CACHE.md)
+stopped before redraw.
+
+## Implementation
+
+* The server builds a tokenized BASIC 7 prefix at $1C01 followed by
+  the compiled 8502 engine at $2900. The compressed row stream begins
+  at $3600. The unpacker expands up to 24 rows into host bank 0 at
+  $5000–$61FF. Only CPU code with BANK 0 accesses this upper snapshot.
+* A $3500 scratch header and $3600–$3FFF page buffer keep all REU
+  transfers below the BASIC ROM overlay. DMA uses BANK 15 with host
+  bank 0 selected for expansion access. VIC-IIe output goes to screen
+  and color memory. VDC output uses indexed ports with ready polling.
+  Moving inside the window updates highlights and the preview. In
+  80 columns only, the RAM validation loop temporarily selects 2 MHz
+  and restores $D030 even on invalid data. DMA, display and IEC remain
+  at normal speed. No firmware or wire protocol changes are needed.
+* REU bank 0 contains a one-use PH07 handoff at $C000. Six slots start
+  at $C400, $CE00, $D800, $E200, $EC00 and $F600. Page p uses slot
+  (p − 1) modulo six, so page seven displaces page one. The handoff
+  binds the application and origin, expected selector and transfer tag.
+  A changed database generation or R starts a new session.
+* Each PS07 page has a 192-byte header, up to twelve 192-byte rows
+  for Santa or eight for Guestbook, then zero padding. The client
+  invalidates the old slot, writes the page and commits the header
+  last. A read hit needs one 2,560-byte DMA. Header fields, identity,
+  bounds, printable bytes, positive record IDs and payload checksums
+  are checked before drawing. These checks detect accidental damage.
+  The REU never supplies executable code or an arbitrary DMA address.
+  Old sessions from 0.006 are incompatible. Restart from CACHE.PRG.
+
+## Rebuild and reproduce
+
+Hosting requires no assembler. Edit tools/c128-cache.asm or
+tools/c128-cache-display.asm and rebuild the embedded Perl module
+using 64tass. Use --check to verify an existing build.
+
+    perl tools/build-c128-cache.pl --check
     prove -lr t
-    VICE_ROM_PATH=/path/to/roms python3 tools/test-c128-cache-vice.py /tmp/cache-fixture
 
-Use a fresh directory and synthetic REU image. Stock VICE uses a local
-D71 with deliberately *no* page 1/2 reload resource. It proves that N/N
-crosses LOAD and P/P returns from expansion; Return/B tests a second LOAD.
-The harness also asserts that all bytes outside the lease remain
-identical after VICE exits, and that declining consent preserves the
-whole image. There is no Meatloaf firmware change or public database write.
-HTTP range reassembly is validated separately; only physical hardware
-can establish the real S3/1764 result.
+For integration tests install stock VICE with x128 and c1541, Xvfb,
+Python 3, DBI and DBD::SQLite. Use fresh directories and disposable
+images. Never run the synthetic engine test PRG on physical hardware.
 
-In both native 40 and 80 columns: try the ordinary and optional roots,
-decline first; test without REU; power off and attach a known disposable
-1764 region; enable and test N N P P, Return/B, V, R, F, and a fictional
-write if desired. Try REU.PRG and REUCACHE.PRG. Report each screen and
-ticks, and compare the time to ordinary LOADs. Use C64 CGI paths in GO64
-and verify the public guestbook records the profile C64 / Meatloaf
-rather than native C128. Include exact LOAD command, IEC unit, firmware
-version, display and any error line. If a disk drive is attached it must
-have a distinct unit number.
+    export VICE_ROM_PATH=/path/to/vice/data
+    python3 tools/test-c128-reubench-vice.py /tmp/reubench-007
+    python3 tools/test-c128-engine-vice.py /tmp/engine-007
+    python3 tools/test-c128-cache-vice.py /tmp/apps-007
 
-
-## Stock VICE 3.7.1 evidence (2026-12-24)
-
-All four enabled cases used the same private 30-record Santa / 20-entry
-Guestbook fixture and crossed two real BASIC LOADs. A third-page load
-followed by P/P and detail Back returned the expected data, with 3 hits,
-1 miss, 0 replacements and 3 valid slot headers. No page 1/2 files existed.
-Every byte outside the lease was unchanged after exit. Declining with
-an attached synthetic 1764 preserved the entire image; both apps and
-displays also reached page 3 without REU.
-
-| Application | 40 col hit TI ticks | 80 col hit TI ticks |
-| --- | ---: | ---: |
-| Santa (12 rows) | 1,677 | 1,677 |
-| Guestbook (8 rows) | 1,161 | 1,160 |
-
-The initial all-BASIC Santa hit took 13,430 ticks. The final implementation
-precomputes immutable row DATA and uses the 8502 helper; this substantially
-reduces local overhead but may still be slower than a physical network
-LOAD. A direct DMA attempt above $4000 exposed the C128 BASIC ROM overlay
-in VICE; all transfer buffers are now asserted below that boundary.
-This was fixed in PETSGI, not firmware. The read-only inspector then
-reopened each saved image in a separate VICE instance, reported three
-valid headers and left the complete 256 KiB byte-for-byte identical.
-The fixture runner has a dedicated uppercase inspector disk entry
-to avoid VICE autostart case mismatch.
-
-Perl release tests: 43 files, 3,431 assertions with optional SQLite
-installed; Dist::Zilla with all 28 packed CGI examples: 43 files,
-3,458 assertions. Build PETSGI-0.006.tar.gz. No CPAN upload performed.
-Evidence on DC VM: /root/petsgi-checkpoints/c128-006-release-*,
-c128-006-fast-* and /tmp/petsgi-006/. Physical tests remain pending.
-
-### Regression and deployment
-
-The integrated fixture (GUEST-40-reu) passed cache and inspector in
-one run. The standalone inspector also passed both applications in both
-displays with entire image equality after inspection. The earlier 0.005
-stock VICE form/benchmark harness passed all ten native cases: Santa,
-Guestbook, BENCH, EDIT and CHECK in each display. The IEC harness passed
-all nine C64/native C128 form and S257/S16384 transfer-probe cases.
-All database and REU writes in these fixtures were isolated locally.
-
-The public reference deployment at petsgi.org was backed up and
-Apache configtest passed. Existing Meatloaf host HTTP-read replay
-reassembled 12 PRGs byte-for-byte, including both CACHE.PRG roots
-(Santa 12,187 bytes, Guestbook 8,111), both C_LIST handoff routes,
-two normal C128 roots, BENCH, REU, REUCACHE, two ordinary C64 roots
-and X16 Hello. PETdisk MAX's separate PCCDEMO length/range request
-returned 1,327 bytes and the first 512-byte chunk at $0401.
-Browser pages worked over HTTP and HTTPS; the standalone C128
-diagnostics download matched the generated copy byte-for-byte.
-This verifies HTTP and stock VICE separately, not operation of a
-physical S3. No Meatloaf firmware or protocol modification was made.
+A 30-letter and 20-greeting fixture crosses two BASIC LOADs. There is
+no page-two reload file and no ordinary Back file. The cached page-one
+file exists for R. The tests verify selection, counters, six repeated
+turns, refresh, REU absence, declined consent, the entire image outside
+the reserved area and an independent read-only inspector. All twelve
+application combinations and eight diagnostic runs passed. The private
+engine harness passed 31 checks per display, including malformed pages,
+wrong handoffs, reuse, eviction, the $FFFF boundary and speed restoration.
+It compared all 256 KiB against the expected image.

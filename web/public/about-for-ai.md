@@ -9,7 +9,7 @@
 Canonical guide: http://petsgi.org/about-for-ai.md  
 Short resource index: http://petsgi.org/llms.txt  
 Project: [PETSGI on GitHub](https://github.com/oodler577/p5-PETSGI)  
-Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.005,
+Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.007,
 a beta release; consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes)
 and [MetaCPAN](https://metacpan.org/dist/PETSGI) for the current published
 version and the source belonging to that version. Do not mix APIs or
@@ -49,7 +49,7 @@ system. Its name is a play on PSGI, PAGI and PETSCII.
 Start at the [device directory](http://petsgi.org/devices/) and the
 [machine/application portal](http://petsgi.org/). Distinguish the
 machine's target BASIC/display profile from the independent access
-method. Earlier evidence through 0.003:
+method. See each technical guide for the test conditions.
 
 | Machine / access method | BASIC program load address | Evidence |
 | --- | --- | --- |
@@ -57,9 +57,9 @@ method. Earlier evidence through 0.003:
 | Commander X16 / TexElec Serial & ESP32 Network Card | $0801 | R49 serial/network overlay, x16net and application-specific loader tested; physical card interoperability separate |
 | Commander X16 / native Meatloaf IEC device | $0801 | R49 emulator native LOAD/RUN and explicit HTTP/IEC forms tested; actual ESP32 firmware/physical compatibility not certified |
 | VIC-20 unexpanded / Meatloaf | $1001 | HTTP response and PRG structure tests only, 22 columns |
-| C64 / Meatloaf | $0801 | HTTP response and PRG structure tests only, 40 columns |
+| C64 / Meatloaf | $0801 | C64 and GO64 use these 40-column clients. Local VICE and HTTP tests are separate. |
 | C64 Ultimate / Meatloaf | $0801 | C64-compatible BASIC mode; HTTP/PRG tests only |
-| C128 / Meatloaf | $1C01 | Native 40-column BASIC 7; HTTP/PRG tests only, not GO64 |
+| C128 / Meatloaf | $1C01 | Native BASIC 7 in 40/80 columns. Stock VICE and HTTP tests are separate. Physical S3 checks are pending. |
 
 These addresses identify executable BASIC programs, not necessarily
 directory listing formats. An IEC listing may have a different header.
@@ -381,17 +381,22 @@ BENCH.PRG measures both memory pools and local search ticks; REU.PRG is a
 read-only, opt-in FETCH diagnostic, not a runtime dependency or capacity test.
 No Meatloaf firmware or PETSGI wire changes.
 
-## 0.006: optional native 1764 list cache
+## Optional native 1764 list cache in 0.007
 
-Use the native C128 Santa/Guestbook CGI URL with /CACHE.PRG to explicitly
-opt in. The default remains the ordinary two-page BASIC-variable cache.
-The Y consent prompt overwrites only a designated disposable REU bank 0
-$C000-$FFFF lease (16 KiB, six direct-mapped page slots). Do not assume
-the REU is empty or share this lease. Other keys continue normally.
-N/P and detail Back can reuse pages across LOAD, V shows local counters
-and last TI ticks, R refreshes, and mutation routes leave the session.
-Cache only read-only list rows; no offline writes, no code restore, no
-firmware changes. Generation is verified on new server reads; local hits
-can be stale until R. Cache performance is experimental. REUCACHE.PRG is
-a read-only lease-header inspector. A checked 121-byte 8502 helper validates scratch data, never executes cached bytes; buffers are below $4000. No external expansion needed for any
-ordinary application. See [technical and hardware guide](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache).
+Append /CACHE.PRG to the native C128 Santa or Guestbook CGI URL for
+the optional client. **Y overwrites REU bank 0 at $C000-$FFFF.** Use
+a disposable 16 KiB region. Any other key declines. Ordinary apps
+need no expansion. GO64 uses C64 routes.
+
+The 8502 code in the PRG can retrieve one packed PS07 list page in one
+2,560-byte transfer and render it in 40 or 80 columns. Six slots persist
+across BASIC LOADs. Never execute REU data. Start a new session after
+upgrading from 0.006. N/P and detail Back can reuse lists. A local hit
+may be stale until R or a server load reveals a generation change.
+Writes remain server operations and leave the cache session.
+
+V reports hit ticks through redraw. REUBENCH.PRG compares small and
+bulk FETCH operations. REUCACHE.PRG inspects headers. Both diagnostics
+are read-only. Keep local VICE timings distinct from the end-to-end
+comparison on a physical S3. See the [hardware walkthrough](https://petsgi.org/c128/meatloaf/#reu-cache)
+and [technical wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache).

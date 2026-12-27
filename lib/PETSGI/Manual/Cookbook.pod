@@ -211,11 +211,18 @@ L<https://github.com/oodler577/p5-PETSGI/blob/main/docs/C128-BASIC7.md>.
 
 =head2 Optional native C128 list cache
 
-C<PETSGI::Target::C128Cache> is an experimental internal renderer for the
-native Santa and Guestbook CACHE.PRG variants. It is not a general memory
-allocator or Page DSL keyword. Ordinary C128 and other target renderers
-remain unchanged. See L<PETSGI::Manual::Meatloaf> and
-F<docs/C128-REU-CACHE.md> for the explicitly disposable 16 KiB lease,
-one-use handoff, generation, and validation rules.
+C<PETSGI::Target::C128Cache> renders the optional Santa and Guestbook
+C<CACHE.PRG> variants. To study the implementation, follow the two-page
+snapshot in C<PETSGI::App::IECForms> into the cache renderer. The PRG
+includes the 8502 code that validates and displays a packed page. The
+REU stores data only. The ordinary renderer still uses BASIC 7 arrays.
+
+For a new application, keep a route that works without the REU. Test
+the ordinary and opt-in routes separately. Cache read-only lists and
+fetch authoritative records before editing. Treat a bad page as a miss.
+The internal format adds no public DSL keyword or memory allocator.
+See L<PETSGI::Manual::Meatloaf> and F<docs/C128-REU-CACHE.md> for the
+16 KiB disposable region, one-use handoff, generation checks and timing
+procedure.
 
 =cut

@@ -176,3 +176,13 @@ and emulator evidence are not physical hardware acceptance.
 
 Deployment backup: /root/petsgi-checkpoints/iec-004-deploy.jbB8s9.
 Logs and candidate archive on DC VM: /root/petsgi-checkpoints/iec-005-release/.
+
+## 0.007 development checkpoint (December 27, 2026)
+
+[Optional 1764 cache, measurements and hardware procedure](C128-REU-CACHE.md).
+On the build host use `perl tools/build-c128-cache.pl --check` with
+64tass before testing the distribution. The embedded C128Engine.pm ships
+with PETSGI. The CGI host needs no assembler. The C128 diagnostics
+standalone includes the read-only REUBENCH and REUCACHE programs.
+Use a fresh CACHE.PRG after upgrading. The old 0.006 handoff and pages
+are incompatible. The physical 1764 and S3 timing comparison is open.

@@ -3,7 +3,7 @@ package PETSGI;
 use strict;
 use warnings;
 
-our $VERSION = '0.006';
+our $VERSION = '0.007';
 
 sub run {
     my ($class, %args) = @_;
@@ -60,15 +60,19 @@ account. The synopsis below is a CGI for the X16 serial card.
 
 =head1 BETA STATUS
 
-PETSGI 0.006 is a beta release. Keywords may be added, renamed, or removed.
+PETSGI 0.007 is a beta release. Keywords may be added, renamed, or removed.
 Their meaning and the steps for setting up an application may change from
 release to release. Check F<Changes> and the documentation for the version
 you install.
 
-An optional native C128 REU cache can preserve read-only list pages
-across BASIC LOADs. It is off by default; explicit opt-in overwrites
-only a designated 16 KiB expansion bank region. See
-L<PETSGI::Manual::Meatloaf> for details, limitations and precautions.
+The native C128 Santa and Guestbook examples work without a RAM
+expansion unit (REU). Their optional C<CACHE.PRG> clients use an
+embedded 8502 routine to fetch, validate and display list pages across
+BASIC LOADs in 40 or 80 columns. Enabling the cache overwrites 16 KiB
+of REU bank 0 (C<$C000-$FFFF>). Use only a disposable region. See
+L<PETSGI::Manual::Meatloaf> for the opt-in procedure, read-only
+C<REUBENCH.PRG> diagnostic and hardware tests. The Meatloaf firmware
+and IEC protocol are unchanged.
 
 =head1 WHY PETSGI?
 

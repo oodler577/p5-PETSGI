@@ -112,8 +112,8 @@ for my $d (@$devices) {
     $home.='<article class="card"><h3>'.esc($d->{title}).'</h3><p>'.esc($d->{interface}).'</p><p>'.esc($d->{summary}).'</p>'.html_link("devices/$d->{id}/index.html",'Device overview','button').'</article>';
 }
 $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><div class="grid">
-<article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16, PET, C64 or C128.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a><a href="cgi-bin/c64/meatloaf/santa.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/santa.cgi">C128</a> <a href="c128/meatloaf/index.html">Optional 1764 cache</a></div></article>
-<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16, PET, C64 or C128. New greetings show the submitting client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a><a href="cgi-bin/c64/meatloaf/guestbook.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/guestbook.cgi">C128</a> <a href="c128/meatloaf/index.html">Optional 1764 cache</a></div></article>
+<article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16, PET, C64 or C128.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a><a href="cgi-bin/c64/meatloaf/santa.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/santa.cgi">C128</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
+<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16, PET, C64 or C128. New greetings show the submitting client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a><a href="cgi-bin/c64/meatloaf/guestbook.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/guestbook.cgi">C128</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
 </div></section><section><h2>All applications by platform</h2>};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -143,7 +143,11 @@ for my $id (sort keys %group) {
     $body.='<h2>Choose your computer and interface</h2>';
     for my $a (@apps) {
         my $p=$platform{$a->{platform}};
-        $body.='<section><h3>'.esc($p->{tag}).'</h3><p class="status">'.esc($p->{status}).'</p><p>'.esc($a->{description}).'</p><div class="actions">'.connect_link($a,'../../').' '.assets($a,'../../').' '.standalone_link($a,'../../').'</div>'.shortcode($a).'<p>'.html_link('../../'.$p->{id}.'/index.html','Platform instructions').'</p></section>';
+        $body.='<section><h3>'.esc($p->{tag}).'</h3><p class="status">'.esc($p->{status}).'</p><p>'.esc($a->{description}).'</p><div class="actions">'.connect_link($a,'../../').' '.assets($a,'../../').' '.standalone_link($a,'../../').'</div>'.shortcode($a).'<p>'.html_link('../../'.$p->{id}.'/index.html','Platform instructions');
+        if ($p->{id} eq 'c128/meatloaf' && $id =~ /\A(?:santa|guestbook|diagnostics)\z/) {
+            $body.=' · '.html_link('../../c128/meatloaf/index.html#reu-cache','Optional 1764 cache and benchmarks');
+        }
+        $body.='</p></section>';
     }
     $body.='<p><a href="../index.html">All applications</a></p>';
     page("applications/$id/index.html",$title,$body);
@@ -323,12 +327,41 @@ RUN</pre>
     if ($p->{id} eq 'c128/meatloaf') {
         my $diag=$origin.'/cgi-bin/c128/meatloaf/diagnostics.cgi';
         $body.=q{<h2>Native C128 BASIC 7</h2><p>Use native C128 mode, not GO64. Select 40 columns or use GRAPHIC 5 for the 80-column VDC display; GRAPHIC 0 returns to 40 columns. Santa and Guestbook adapt to the active display, cache up to two server pages in ordinary BASIC variables, and show a local preview. Cursor keys, F (find in cache) and N/P within the cache do not contact the server. R refreshes, Return opens, A adds/signs, E/C edit/check Santa. 80 columns give separate list and detail windows. No REU required.</p><h3>Memory and search benchmark</h3><p>BENCH.PRG reports FRE(0) and FRE(1), variable memory delta, and MID$ versus INSTR search ticks for the same workload. 80-column mode additionally tests 2 MHz and returns to SLOW. No network or DMA activity occurs in the timed loops.</p><h3>Optional 1764 read-only probe</h3><p>REU.PRG asks for Y before trying FETCH from four expansion RAM banks. It never STASHes or SWAPs data; it cannot prove capacity or write capability. Test first with a disposable emulator image, then optionally real hardware. Results are not uploaded. Disconnect or connect cartridges only with the computer powered off.</p>};
-        $body.=q{<h3>Optional cross-LOAD 1764 cache (0.006)</h3><p class="notice">Experimental and off by default. Press Y at the CACHE.PRG prompt only if the 16 KiB region in REU bank 0, $C000-$FFFF, is disposable: existing contents there will be overwritten. All other applications and GO64 continue without REU access.</p><p>Six bounded page slots survive BASIC LOAD. N/P can reuse a previously fetched page; Return still retrieves authoritative detail, and B can restore its list. V reports hits, misses, replacements, slot header count and ticks. R refreshes the server and invalidates old cached pages; writes leave this session, so reopen CACHE.PRG to opt in again. Performance depends on BASIC overhead and network speed. Physical validation pending; no firmware changes.</p>};
+        $body.=<<'HTML';
+<section id="reu-cache">
+<h2>Optional 1764 cache for Santa and Guestbook</h2>
+<p>When you load a new BASIC program, the old list normally disappears. The 0.007 cache client can bring back up to six list pages using the 1764 RAM expansion unit. Its 8502 code reads one 2,560-byte block per hit and draws the list and preview in 40 or 80 columns. No firmware change is needed.</p>
+<p class="notice"><strong>Press Y at the CACHE.PRG prompt only if you can lose everything in REU bank 0 at $C000-$FFFF (16 KiB).</strong> Any other key declines. Power off before attaching or removing the REU. The ordinary apps above work without it.</p>
+<p>Start in native C128 BASIC. Choose <code>GRAPHIC 0</code> for 40 columns or <code>GRAPHIC 5</code> for 80. Use the actual Meatloaf device number in place of 8. Load one program at a time.</p>
+HTML
         for my $kind (qw(santa guestbook)) {
             my $cache="$origin/cgi-bin/c128/meatloaf/$kind.cgi/CACHE.PRG";
-            $body.='<p>'.html_link($cache,"Download $kind CACHE.PRG").'</p><pre>'.esc('LOAD"'.uc($cache).'",8'."\nRUN").'</pre>';
+            my $name=$kind eq 'santa' ? 'Santa' : 'Guestbook';
+            $body.='<p>'.html_link($cache,"Download $name CACHE.PRG").'</p><pre>'.esc('LOAD"'.uc($cache).'",8'."\nRUN").'</pre>';
         }
-        $body.='<p>'.html_link($diag.'/REUCACHE.PRG','Download read-only REUCACHE.PRG inspector').'</p><pre>'.esc('LOAD"'.uc($diag).'/REUCACHE.PRG",8'."\nRUN").'</pre><p><a href="https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache">1764 cache guide, semantics and hardware tests</a>.</p>';
+        $body.=<<'HTML';
+<h3>Time a return to page two</h3>
+<ol>
+<li>Choose a list with at least three pages. In the ordinary app press <kbd>N</kbd> twice. The first N stays in main memory. The second loads page three.</li>
+<li>Press <kbd>P</kbd> and time how long it takes until page two accepts another key. This is your normal reload time.</li>
+<li>Repeat in the matching CACHE.PRG with the 1764 enabled. On page two, check that <strong>H</strong> increased and press <kbd>V</kbd>. <strong>LAST HIT TICKS</strong> includes redraw. The next hit replaces this reading.</li>
+<li>Leave the statistics screen. Press P again for page one. Return opens a fresh record from the server and B can restore the list. Repeat in the other display mode. Record startup time separately.</li>
+</ol>
+<p>F searches the loaded records. Local hits can show older data. Press R for a fresh list and a new session. Adding, editing, checking, signing or opening the workshop leaves the cache session. Reopen CACHE.PRG to opt in again.</p>
+<h3>How fast is a cached page?</h3>
+<p>Stock VICE x128 3.7.1, a local test disk and a 256 KiB REU. These BASIC TI ticks include validation and redraw. The median of six alternating N/P hits was about 0.27–0.32 seconds. Time your S3 separately.</p>
+<table><thead><tr><th scope="col">App</th><th scope="col">Columns</th><th scope="col">First P</th><th scope="col">N/P median</th><th scope="col">B from detail</th></tr></thead>
+<tbody><tr><td>Santa</td><td>40</td><td>19</td><td>18</td><td>23</td></tr><tr><td>Santa</td><td>80</td><td>19</td><td>19</td><td>23</td></tr><tr><td>Guestbook</td><td>40</td><td>15</td><td>16</td><td>19</td></tr><tr><td>Guestbook</td><td>80</td><td>16</td><td>17</td><td>22</td></tr></tbody></table>
+<p>Load a fresh copy each time. A BASIC text edit or SAVE can lose the machine code and list data that follow the BASIC program.</p>
+<h3>Read-only 1764 diagnostics</h3>
+<p>REUBENCH compares repeated BASIC 7 FETCH operations (13 × 192 bytes plus 64 bytes) with one 2,560-byte FETCH per pass. Both totals include BASIC overhead. REUCACHE checks the handoff and six slot headers. A valid header alone cannot establish that a page is complete or current.</p>
+<p>In stock VICE 3.7.1 at 1 MHz, 32 passes took 423 BASIC TI ticks in 40 columns and 424 in 80 columns with small reads. A single read per pass took 28 ticks in both modes. These timings exclude validation, redraw and network access.</p>
+HTML
+        for my $name (qw(REUBENCH REUCACHE)) {
+            my $url="$diag/$name.PRG";
+            $body.='<p>'.html_link($url,"Download $name.PRG").'</p><pre>'.esc('LOAD"'.uc($url).'",8'."\nRUN").'</pre>';
+        }
+        $body.=q{<p>Both diagnostics ask before reading expansion RAM. Neither writes to it. Compare a real S3 reload separately from these local timings and stock VICE tests. <a href="https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache">Cache implementation, measurements and hardware checklist</a>.</p></section><h3>Other native diagnostics</h3>};
         $body.='<div class="actions">'.html_link($diag.'/BENCH.PRG','Download BENCH.PRG').' '.html_link($diag.'/REU.PRG','Download REU.PRG').'</div><pre>'.esc('LOAD"'.uc($diag).'/BENCH.PRG",8'."\nRUN\n".'LOAD"'.uc($diag).'/REU.PRG",8'."\nRUN").'</pre><p><a href="https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764">C128 BASIC 7 and 1764 technical guide and test checklist</a>.</p>';
     }
     if ($p->{id} eq 'c64/meatloaf' || $p->{id} eq 'c128/meatloaf') {

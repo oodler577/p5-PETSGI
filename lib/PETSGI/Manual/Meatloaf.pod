@@ -550,7 +550,7 @@ in one SQLite read transaction. UP/DOWN, F (find a name or nickname
 substring), and N/P within cached pages perform no network I/O. R
 refreshes. Opening, adding, editing, checking and signing use the
 unchanged native IEC form transaction and read-only receipt. A new LOAD
-discards the cache. Do not write arbitrary addresses in bank 1.
+discards these BASIC arrays. Do not write arbitrary addresses in bank 1.
 
 Use the native C128 paths only in BASIC 7. The GO64 mode continues to
 use the C64 endpoints. At READY with the appropriate IEC unit:
@@ -583,41 +583,99 @@ from HTTP range tests. See the full instructions and limitations:
 L<https://petsgi.org/c128/meatloaf/> and
 L<https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764>.
 
-=head1 OPTIONAL CROSS-LOAD 1764 CACHE (0.006)
+=head1 OPTIONAL CROSS-LOAD 1764 CACHE (0.007)
 
-The ordinary roots above remain unchanged. Only native C128 can opt in:
+Use the ordinary URLs above to run without expansion memory. To try
+the optional client, choose C<GRAPHIC 0> for 40 columns or C<GRAPHIC 5>
+for 80 columns in native C128 BASIC 7. Run one command pair at a time.
+Replace 8 with your Meatloaf unit if necessary.
 
   LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI/CACHE.PRG",8
   RUN
+
   LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI/CACHE.PRG",8
   RUN
 
-At the prompt, press Y only if the 16 KiB REU bank zero region
-C<$C000-$FFFF> is disposable. B<Existing contents of this region are
-overwritten; other expansion bytes are outside the lease.> Any other key
-uses normal BASIC memory. The 1764 is optional, not required. Power off
+B<Press Y only if you can lose the contents of REU bank 0 at
+C<$C000-$FFFF>.> The cache overwrites this 16 KiB region. Any other
+key declines. Never share the region with another program. Power off
 before attaching or disconnecting expansion hardware.
 
-The cache stores at most six direct-mapped read-only list pages. N/P can
-reuse pages across BASIC LOAD; Return still reads detail from the server,
-and B can restore the prior list. V reports hits, misses, replacements,
-valid slot headers, last measured TI ticks and BASIC free space.
-The generation is checked on a new server LOAD. R refreshes; local hits
-may be stale until then. Mutations and workshop exit the cache session;
-reopen CACHE.PRG to opt in again. No write-back or offline writes.
-No new DSL or firmware/protocol changes.
+=head2 Navigating and measuring a hit
+
+On a list with at least three pages, press N, N, P, P. The first N
+uses the second page already in main memory. The next N loads page
+three from the server. Watch H rise as P retrieves earlier pages from
+the REU. M counts misses. F searches the names in the currently
+loaded records, up to two pages at startup and one after a hit. Return
+opens a record from the server. B can restore its list with the same
+record selected.
+
+Press V to inspect the counters, including C<REPLACEMENTS>.
+C<LAST HIT TICKS> covers the local hit through redraw and includes
+C<LOOKUP TICKS> for lookup and validation. C<STORE> measures list
+setup and storage in this program. BASIC TI ticks have limited resolution. In
+0.006 the retrieval timer stopped before redraw, so the two readings
+cover different work. For a real comparison, time from pressing P on
+page three to a usable page two on the same machine, first in the
+ordinary app and then in the cache client. Time opening the application
+separately. Repeat for each display and confirm H advanced on each
+measured hit.
+
+R requests fresh server data and starts a fresh session. A cached list
+may be out of date until a server request reveals a new generation.
+Adds, edits, checks, workshop and signing leave the session. Load
+C<CACHE.PRG> again to opt in. The server handles all writes.
+
+=head2 What crosses the LOAD
+
+The Perl renderer includes 8502 code in the PRG. Each of six slots holds
+one packed C<PS07> page. A hit transfers 2,560 bytes in a single direct
+memory access (DMA) operation. The client checks the page before drawing
+the list and preview in 40-column VIC or 80-column VDC memory. The
+program never executes data from the REU. Incompatible or corrupt pages
+cannot be hits. Start a new session when moving from 0.006.
+
+No assembler is required on the CGI host. This feature changes neither
+the IEC protocol nor Meatloaf firmware. GO64 continues to use C64 URLs.
+
+Only in 80 columns, the CPU briefly uses 2 MHz for RAM validation.
+It restores C<$D030> before returning. Always load the original PRG.
+Editing or saving just the BASIC source can lose the appended engine.
+
+=head2 Stock VICE application timings
+
+In x128 3.7.1 with a private D71 and 256 KiB REU, the median of six
+alternating N/P hits was 16 to 19 BASIC TI ticks through redraw.
+The first P goes from page three to two. B restores the selected row
+after a detail LOAD. Each column below reports ticks.
+
+  Application   Display    First P    N/P median    B
+  Santa           40          19          18       23
+  Santa           80          19          19       23
+  Guestbook       40          15          16       19
+  Guestbook       80          16          17       22
+
+=head2 Read-only diagnostics
+
+  LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUBENCH.PRG",8
+  RUN
 
   LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUCACHE.PRG",8
   RUN
 
-The optional inspector reads only seven lease headers. It does not
-modify REU contents or reveal user data; header validity is not full
-page integrity or a capacity test. Both cache-enabled programs use
-checked, owned BASIC DATA scratch below the ROM overlay and a small\n8502 validation helper in owned REM storage. Session and generation checks,
-weighted per-block sums and a page aggregate detect stale/accidentally
-corrupt records; this is not cryptographic authentication. Physical
-performance and compatibility must be tested separately from VICE.
+Each diagnostic asks before reading the REU. C<REUBENCH.PRG> compares
+equal byte counts with BASIC 7 FETCH. Each pass reads thirteen blocks
+of 192 bytes plus 64 bytes, or one block of 2,560 bytes. The totals
+include BASIC loop and setup costs. They exclude list validation,
+redraw and network time. C<REUCACHE.PRG> checks the handoff and six
+slot headers without showing their contents. A valid header alone
+cannot establish page integrity or freshness. Neither test writes to
+expansion memory or proves its capacity.
+
 See L<https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache>
-and F<docs/C128-REU-CACHE.md>.
+and F<docs/C128-REU-CACHE.md> for the VICE fixtures and physical checks.
+Only measurements on the C128, 1764 and S3 establish the actual
+difference from a Meatloaf LOAD.
 
 =cut

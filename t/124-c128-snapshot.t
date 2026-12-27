@@ -57,8 +57,11 @@ SKIP: {
         my $prg=PETSGI::Target::C128Cache->render($a,target=>'c128',app=>$kind,
             generation=>$a->{generation},selector=>'menu',url=>'http://example.test/form.cgi',tag=>'abcdef123456');
         ok length($prg)<16384,'bounded optional program';
-        my $off=index($prg,'"'.('A'x192).'"');
-        ok $off>=0,'owned scratch DATA found';
+        my %sym=%PETSGI::Target::C128Engine::addr;
+        my $base=unpack('v',$prg);
+        is substr($prg,2+$sym{unpack}-$base,16),
+           substr(PETSGI::Target::C128Engine::bytes(),$sym{unpack}-$sym{start},16),
+           'native unpack entry loaded at its linked address';
         if ($kind eq 'santa') {$app->{db}->do("UPDATE child SET checks=0,rev=rev+1")}
         else {$app->{db}->do("UPDATE entry SET message1='CHANGED'")}
         my $c=PETSGI::App::IECForms->snapshot($app,'menu',1,$kind);

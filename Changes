@@ -1,6 +1,14 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Speed up optional native C128 Santa and Guestbook cache hits with
+      one 2560-byte REU read, 8502 validation, direct VIC-IIe/VDC drawing
+      and selection recovery. Start a new session after upgrading.
+    - Add read-only REUBENCH.PRG, separate lookup and through-redraw
+      timing, stock VICE tests and a reproducible embedded engine build.
+      Keep the 16 KiB opt-in region and existing IEC and HTTP interfaces.
+
+0.006 2026-12-24
     - Add experimental, explicitly opt-in C128 1764 cache for Santa
       and Guestbook list pages across BASIC LOADs, with a bounded
       16 KiB lease, one-use handoff, generation and integrity checks,

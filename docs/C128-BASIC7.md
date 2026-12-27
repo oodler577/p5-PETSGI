@@ -1,6 +1,6 @@
 # PETSGI 0.005 — native C128 BASIC 7 and optional 1764
 
-For the new 0.006 opt-in cross-LOAD experiment, see [1764 cache](C128-REU-CACHE.md). The ordinary applications described here remain unchanged.
+For the 0.007 opt-in cross-LOAD cache, see [1764 cache](C128-REU-CACHE.md). The ordinary applications described here remain unchanged.
 
 [Live machine guide](https://petsgi.org/c128/meatloaf/) ·
 [Wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764) ·

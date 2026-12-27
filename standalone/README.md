@@ -1,7 +1,7 @@
-# PETSGI 0.006 single-file CGI downloads
+# PETSGI 0.007 single-file CGI downloads
 
-These are the **generated, self-contained Perl CGI examples** from the 0.006
-release, published here for convenient community sharing. They contain the
+These are the **generated, self-contained Perl CGI examples** from the 0.007
+source tree, published here for convenient community sharing. They contain the
 reviewed pure-Perl dependency closure and application assets. A normal Perl
 5.16+ CGI host is sufficient; no PETSGI or extra CPAN installation is needed
 on the hosting account. The reference tests use Perl 5.38.2.

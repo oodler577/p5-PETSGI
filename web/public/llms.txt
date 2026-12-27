@@ -11,7 +11,7 @@
 - [About PETSGI for AI](http://petsgi.org/about-for-ai.md): Canonical Markdown context guide covering architecture, supported devices and evidence, commands, deployment, APIs, source and how to find answers. Read this first.
 - [Project and source](https://github.com/oodler577/p5-PETSGI): Editable Perl library, CGI drivers, clients and tests.
 - [Published distribution](https://metacpan.org/dist/PETSGI): Published CPAN version, module POD and release archive.
-- [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes): Release history; this guide describes beta 0.004.
+- [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes): Release history; this guide describes beta 0.007.
 - [Project wiki](https://github.com/oodler577/p5-PETSGI/wiki): Device-specific compatibility, examples and instructions.
 
 ## Installed POD (raw source)
@@ -31,6 +31,7 @@
 - [Network devices](http://petsgi.org/devices/): Independent device access methods and capability evidence.
 - [PETdisk MAX](http://petsgi.org/devices/petdisk-max/): PET 4032, IEEE-488, firmware-backed VICE and PHP-protocol Perl work-alike.
 - [Meatloaf](http://petsgi.org/devices/meatloaf/): IEC-to-HTTP, X16 native emulator, experimental VIC-20/C64/C64 Ultimate/C128 profiles.
+- [C128 optional 1764 cache and timing tests](https://petsgi.org/c128/meatloaf/#reu-cache) for Santa and Guestbook in 40 or 80 columns. [Cache guide](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache) covers the disposable 16 KiB region and read-only diagnostics.
 - [Perl128 0.03 for C128](https://petsgi.org/perl128.cgi) offers a 40/80-column menu, PRGs and disks. The [native interpreter](https://github.com/oodler577/perl128/wiki) runs locally. PETSGI delivers the files.
 - [X16 serialcard](http://petsgi.org/devices/x16-serialcard/): TexElec card, x16net and explicit HTTP loader.
 

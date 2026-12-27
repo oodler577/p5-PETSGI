@@ -144,4 +144,9 @@ by application; [developer resources](https://petsgi.org/develop/) cover deploym
 
 ### Optional 1764 cache (C128 native mode)
 
-See [0.006 cache guide](docs/C128-REU-CACHE.md) for the opt-in cross-LOAD experiment, 16 KiB disposable lease, diagnostics and physical test checklist. All ordinary clients remain REU-independent.
+The [0.007 cache guide](docs/C128-REU-CACHE.md) covers 8502 list retrieval,
+40/80-column rendering and the read-only REUBENCH diagnostic. The
+[hardware walkthrough](https://petsgi.org/c128/meatloaf/#reu-cache)
+compares a return to a cached list with a fresh Meatloaf load. Use the
+optional client only with a disposable 16 KiB region in REU bank 0.
+Ordinary clients need no REU.

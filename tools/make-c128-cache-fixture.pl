@@ -15,10 +15,11 @@ my $orig=\&PETSGI::BASIC::Program::prg;
 for my $pair (['SANTA',$s,'santa'],['GUEST',$g,'guestbook']) {
     my ($file,$app,$kind)=@$pair;my $dest="$dir/$file";make_path($dest);
     my $root=PETSGI::App::IECForms->snapshot($app,'menu',1,$kind);
-    my $id=$root->{records}[0]{id};
+    my $id=$root->{records}[1]{id};
     my $detail=($kind eq 'santa'?'child_':'entry_').$id.'_1';
     my @spec=([$file,'menu','','abcdef123456'],['C_LIST_3','list_3','abcdef123456','123456abcdef'],
-      ['C_'.uc($detail),$detail,'123456abcdef','abcdefabcdef']);
+      ['C_'.uc($detail),$detail,'123456abcdef','abcdefabcdef'],
+      ['C_LIST_1','list_1','abcdefabcdef','fedcba654321']);
     for my $e (@spec) {
         my ($name,$selector,$incoming,$tag)=@$e;
         my $d=PETSGI::App::IECForms->snapshot($app,$selector,1,$kind);
@@ -35,11 +36,11 @@ for my $pair (['SANTA',$s,'santa'],['GUEST',$g,'guestbook']) {
         }
         open my $f,'>:raw',"$dest/$name" or die $!;print {$f} $bytes;close $f;
     }
-    # No REU fallback files for revisiting page 1/2 or Back: any actual
-    # network/IEC re-load attempt will fail. Only the forward page exists.
+    # C_LIST_1 exists only for the R refresh after Back. A page 2
+    # reload or ordinary detail Back cannot silently pass as a hit.
     my $d=PETSGI::App::IECForms->snapshot($app,'list_3');
     my $bytes=PETSGI::Target::IECForms->render($d,target=>'c128',url=>'http://example.test/form.cgi',tag=>'123456abcdef');
     open my $f,'>:raw',"$dest/P_LIST_3" or die $!;print {$f} $bytes;close $f;
     open $f,'>:raw',"$dest/REUCACHE" or die $!;
-    print {$f} PETSGI::App::IECLab::_c128_reucache()->prg;close $f;
+    print {$f} PETSGI::App::IECLab::_c128_reucache();close $f;
 }
