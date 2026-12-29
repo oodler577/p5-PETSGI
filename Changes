@@ -1,6 +1,13 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Send C64/GO64 and C128 Santa and Guestbook writes with Meatloaf
+      HTTP commands on secondary address 2. Read the status before
+      closing, check the receipt without resubmitting, and discard
+      stale negative receipt snapshots once a save commits.
+    - Give the native C128 Guestbook a Christmas mailbox, a selected
+      postcard and decorated signing and receipt screens in BASIC 7.
+      Retain both displays, the optional 1764 and the C64 client.
     - Give native BASIC 7 Santa a festive 40/80-column ledger, Christmas
       trees, two-check indicators, letter and form screens, and colored
       workshop readiness bar. Keep the same SQLite data, IEC transaction

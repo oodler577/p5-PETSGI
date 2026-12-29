@@ -11,6 +11,15 @@ my $catalog=decode_json(slurp('web/applications.json'));
 my $out=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--output',$out),0,'generate site from catalog';
 my $devices=decode_json(slurp('web/devices.json'));
+my $mailbox=slurp("$out/applications/guestbook/index.html");
+for my $view (qw(40 80 postcard sign)) {
+    my $asset="assets/c128-guestbook-$view.png";
+    like $mailbox,qr/\Q$asset\E/,"C128 Guestbook $view preview linked";
+    is substr(slurp("web/public/$asset"),0,8),"\x89PNG\r\n\x1a\n","$asset included";
+}
+for my $guide (qw(c64/meatloaf c128/meatloaf applications/santa applications/guestbook)) {
+    like slurp("$out/$guide/index.html"),qr/SAVED SUCCESSFULLY\./,"$guide explains how to verify a save";
+}
 my @pages=('index.html','about-for-ai.md','llms.txt','shared-hosting/index.html','devices/index.html',
     (map {"devices/$_->{id}/index.html"} @$devices),map {"$_->{id}/index.html"} @{$catalog->{platforms}});
 for my $page (@pages) {

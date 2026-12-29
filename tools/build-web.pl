@@ -159,6 +159,24 @@ for my $id (sort keys %group) {
     if ($id eq 'santa') {
         $body.=q{<h2>Native program previews</h2><p>The C128 edition features a festive Good List, two-check indicators, letter stationery and a workshop progress report. Use either 40 or 80 columns in native BASIC 7. The 1764 is optional.</p><div class="screen-grid"><figure><img class="shot" src="../../assets/c128-santa-40.png" width="384" height="272" alt="Festive Santa Good List on C128 VIC-IIe"><figcaption>C128 · 40-column ledger</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa.png" width="856" height="288" alt="Festive Santa Good List and side-by-side preview on C128 VDC"><figcaption>C128 · 80-column ledger and preview</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa-letter.png" width="384" height="272" alt="Letter to Santa with two check marks on C128"><figcaption>C128 · Letter to Santa</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa-workshop.png" width="384" height="272" alt="Santa workshop statistics and colored readiness bar on C128"><figcaption>C128 · Workshop report</figcaption></figure><figure><img class="shot" src="../../assets/c64-santa.png" width="384" height="272" alt="Santa's Good List in C64 BASIC on stock VICE"><figcaption>C64 · 40 columns</figcaption></figure></div><p class="muted">Stock VICE screenshots with fictional local fixture records.</p>};
     }
+    if ($id eq 'guestbook') {
+        $body.=q{<h2>Christmas post on the C128</h2>
+<p>Move the cursor to read a greeting. BASIC 7 shows the postcard below the mailbox in 40 columns or beside it in 80. You can browse two pages and find a nickname with <kbd>F</kbd> without another disk read. Press <kbd>RETURN</kbd> for the full card or <kbd>A</kbd> to sign. No REU is required.</p>
+<div class="screen-grid">};
+        for my $shot (
+            ['40',384,272,'40 columns · Mailbox with a greeting below the list and a Christmas tree'],
+            ['80',856,288,'80 columns · Mailbox and postcard side by side at the North Pole Post Office'],
+            ['postcard',856,288,'80 columns · An open card with the sender’s computer and UTC time'],
+            ['sign',384,272,'40 columns · Signing with a nickname and up to two lines of text']
+        ) {
+            my ($name,$w,$h,$desc)=@$shot;
+            $body.=qq{<figure><img class="shot" src="../../assets/c128-guestbook-$name.png" width="$w" height="$h" alt="$desc"><figcaption>$desc</figcaption></figure>};
+        }
+        $body.='</div><p class="muted">Stock VICE screenshots with fictional local greetings.</p>';
+    }
+    if ($id eq 'guestbook' || $id eq 'santa') {
+        $body.=q{<h2>Saving on C64, GO64 and C128</h2><p>Load a fresh copy from the links below. Press <kbd>Y</kbd> once to confirm. Wait for <strong>SAVED SUCCESSFULLY.</strong> on the returned card or letter. If the outcome is unknown, press <kbd>RETURN</kbd> to check just the receipt. Check the list before trying again. Use fictional names and public messages only.</p>};
+    }
     $body.='<h2>Choose your computer and interface</h2>';
     for my $a (@apps) {
         my $p=$platform{$a->{platform}};
@@ -386,6 +404,10 @@ HTML
     }
     if ($p->{id} eq 'c64/meatloaf' || $p->{id} eq 'c128/meatloaf') {
         my ($target)=split '/', $p->{id};
+        if ($target eq 'c128') {
+            $body.=q{<h2>Christmas Guestbook</h2><p>The mailbox shows a postcard beside the list in 80 columns and below it in 40. Find a nickname with <kbd>F</kbd>, open it with <kbd>RETURN</kbd> or press <kbd>A</kbd> to sign.</p><figure><a href="../../applications/guestbook/index.html"><img class="shot" src="../../assets/c128-guestbook-80.png" width="856" height="288" alt="C128 mailbox and selected greeting in 80 columns"></a><figcaption><a href="../../applications/guestbook/index.html">See both displays and the signing screen</a></figcaption></figure>};
+        }
+        $body.=q{<h2>Test a save with Meatloaf</h2><p>Load the current application. In Guestbook press <kbd>A</kbd> and use a public nickname. In Santa press <kbd>A</kbd> and use a fictional name. Confirm once with <kbd>Y</kbd> and wait for <strong>SAVED SUCCESSFULLY.</strong> If the result is uncertain, press <kbd>RETURN</kbd> to look up the receipt without submitting the form again. Check the list before retrying.</p>};
         $body.='<h2>Native Santa preview</h2><figure><img class="shot" src="../../assets/'.$target.'-santa.png" alt="Santa Good List in stock VICE"><figcaption>Generated PRG running in stock VICE, not a physical Meatloaf test.</figcaption></figure><p><a href="https://github.com/oodler577/p5-PETSGI/wiki/Native-IEC-Forms">Native form instructions and hardware test checklist</a>.</p>';
     }
     $body.='<h2>Applications</h2>' .app_table(\@apps,$root);

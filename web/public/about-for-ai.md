@@ -361,8 +361,11 @@ observations and upstream links, not just claims of compatibility.
 - [Native IEC forms and physical tests](https://github.com/oodler577/p5-PETSGI/blob/main/docs/IEC-FORMS.md).
 - [Application directory](https://petsgi.org/applications/) and [developer guide](https://petsgi.org/develop/).
 - C64/GO64 and native C128 Santa and Guestbook use the same models as PET and
-  X16. C128 display width is detected at runtime. Native writes are bounded
-  sequential POST/PUT, never mutations on GET. Guestbook origin labels name
+  X16. C128 display width is detected at runtime. The updated form clients
+  open WRITE.SEQ on secondary address 2 in Meatloaf full HTTP mode. They
+  send an explicit POST, read STATUS with GET# before CLOSE, then LOAD a
+  read-only receipt on HTTP 200. A HEAD probe alone cannot submit a form.
+  Guestbook origin labels name
   the endpoint-selected client profile, not a verified physical machine.
 - The Meatloaf binding serves complete representations and inclusive single
   byte ranges with exact lengths. Reference server snapshots are bounded.
@@ -372,8 +375,10 @@ observations and upstream links, not just claims of compatibility.
 ## 0.005: native BASIC 7 and optional 1764
 
 Native C128 Santa and Guestbook cache up to two consistent model pages
-with local preview and name/nickname search; GO64 uses the unchanged C64
-client. Explicit BASIC::Program dialect basic7 enables native tokens.
+with local preview and name/nickname search. The
+[Christmas Guestbook](https://petsgi.org/applications/guestbook/) shows
+a postcard below the list in 40 columns and beside it in 80 columns.
+GO64 uses the C64 client. Explicit BASIC::Program dialect basic7 enables native tokens.
 See [C128 guide](https://petsgi.org/c128/meatloaf/),
 [technical guide](https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764),
 and [source](https://github.com/oodler577/p5-PETSGI/blob/main/docs/C128-BASIC7.md).

@@ -1,4 +1,4 @@
-# PETSGI 0.004/0.005: C64 and C128 native Meatloaf applications
+# C64 and C128 native Meatloaf applications
 
 PETSGI is a Perl CGI distribution and application framework, not a firmware,
 BASIC interpreter, or Perl128 runtime. No Meatloaf firmware changes are
@@ -26,7 +26,7 @@ Use the C64 endpoints in C128 GO64 mode. In native C128 mode:
 Use 40 columns initially. In native C128 mode, select 80 columns with
 the 40/80 display selector and reset, or use GRAPHIC 5 at BASIC READY (GRAPHIC 0 returns to 40 columns);
 the program adapts to the active display. No REU required. All subsequent
-LOADs and sequential writes use the unit reported by the KERNAL after
+LOADs and form writes use the unit reported by the KERNAL after
 the initial LOAD (8-15; fall back to 8). Proposed shortcodes:
 C64SANTA, C64GUESTBOOK, C128SANTA, C128GUESTBOOK. They are not advertised
 as usable until registered and checked.
@@ -70,9 +70,12 @@ should adapt the paths, not blindly execute it elsewhere.
 The application renders via Target::IECForms from the existing model
 descriptors. Each native page contains a validated selector and a random
 navigation tag. GET/HEAD generate or retrieve the complete page;
-inclusive single HTTP ranges slice it. Simple IEC secondary address 1
-writes bounded comma-delimited text to WRITE.SEQ with POST or PUT,
-followed by a separate GET of R_<nonce-prefix>.PRG. The model checks nonce,
+inclusive single HTTP ranges slice it. The generated BASIC uses Meatloaf's
+existing full HTTP mode. It opens WRITE.SEQ on secondary address 2, sends
+M POST, H CONTENT-TYPE: APPLICATION/OCTET-STREAM, B followed by the
+bounded comma-delimited form, S and STATUS. GET# dispatches the request
+and reads the HTTP status before CLOSE. HTTP 200 triggers a separate
+read-only LOAD of R_<nonce-prefix>.PRG. The model checks nonce,
 revision, fields and transaction rules. Writes cannot occur on GET/HEAD.
 No public shared disk or BBS. The cache serializes creation and limits
 entries; snapshots can expire after 120 seconds (30 seconds in the X16
@@ -81,6 +84,44 @@ navigation step. Reopening the same URL in the same IP group can share
 a short-lived snapshot; nonce/revision checking protects the mutation.
 A failed write does not create a successful receipt. A CPAN installation
 alone does not publish public CGIs, configure Apache or install firmware.
+
+## Confirm a save
+
+Press Y once and wait for SAVED SUCCESSFULLY. on the returned letter
+or postcard. A 4xx response means the server rejected the form. On 409
+refresh before editing again. If the response is incomplete or uncertain,
+Return checks only the receipt. If BASIC stops, check the browser list
+before submitting again. A missing receipt is not proof of a successful
+write. The receipt cache includes the saved record ID so a lookup made
+before the transaction committed cannot hide a subsequent success.
+
+Previously the C64 and C128 forms sent bare SIGN, SAVE or CHECK on
+secondary address 1. Real requests from Meatloaf 20261223.05 showed a
+HEAD on WRITE.SEQ (405) and then a receipt read with no intervening
+POST or PUT. HEAD is only an existence check on this write-only resource.
+The [HTTP stream parser](https://github.com/idolpx/meatloaf/blob/c40d435aa8eeb1e976b99f06328dca7944b940c4/lib/meatloaf/network/http.cpp#L1211-L1244)
+can interpret initial S or C as a command. Closing that stream does not
+send the queued form. The client now sends an explicit
+request with the original form payload.
+
+## Save verification on December 29, 2026
+
+- In an isolated Apache instance, the deployed CGI files for both apps
+  on both platforms saved to disposable databases. All four returned a
+  success receipt through HEAD and ranged GET. Public verification used
+  read-only requests, including both short and legacy paths.
+- The X16 IEC test bridge ran unmodified Meatloaf S3 Pro firmware
+  20261223.05 (1.4.c40d435a) against private databases. A C64 Guestbook
+  SIGN produced one POST and a 645-byte receipt loaded in three ranges.
+  The guest displayed SAVED SUCCESSFULLY. C128 Santa SAVE and CHECK each
+  produced one POST, HTTP 200 and a matching receipt. The same letter
+  advanced from zero checks to one. The C128 receipts were checked
+  independently. Native BASIC execution was tested in stock VICE.
+- An older simulated S3 build (20261219.00 package) reproduced the
+  original missing POST and could reboot while loading a receipt after
+  a successful explicit POST. Check the browser view before retrying.
+  That reboot did not occur with the 20261223.05 Guestbook test.
+  Physical C128 and GO64 write confirmation remains pending.
 
 ## Physical S3 acceptance checklist
 
@@ -100,10 +141,9 @@ alone does not publish public CGIs, configure Apache or install firmware.
 5. If you have both 1571/1581 and Meatloaf attached, verify their actual
    distinct IEC device numbers before changing any drive settings. Repeat
    the loading tests with Meatloaf at unit 10. Do not change firmware.
-6. The 1764 is optional: repeat with it attached and detached; do not
-   execute REU memory writes or destructive tests. 0.005 adds the read-only
-   FETCH probe documented in [C128 BASIC 7](C128-BASIC7.md), not REU
-   acceleration or fast serial/SRQ use.
+6. Use the ordinary programs for these tests. The 1764 is optional.
+   See the [cache guide](C128-REU-CACHE.md) for the separate opt-in
+   session and its memory reservation.
 
 On any error report machine mode, columns, actual unit, exact LOAD/RUN
 and error/line, then LIST if possible. If 255/256 pass but 257 fails, report
@@ -131,12 +171,13 @@ physical acceptance status.
 ## Verification tools
 
     prove -lr t
-    VICE_ROM_PATH=/path/to/vice/data python3 tools/test-iec-forms-vice.py --probes
+    VICE_ROM_PATH=/path/to/vice/data python3 tools/test-iec-forms-vice.py --probes --errors
 
 The stock VICE harness generates private local disk fixtures and verifies
-keyboard-driven Guestbook entry, sequential write bytes, receipt navigation
+keyboard-driven Guestbook entry, HTTP command bytes, status parsing, receipt navigation
 and the 257/16384-byte checksums in C64, C128 40-column and C128 80-column
-modes. It remaps transport filenames to a disposable local disk; the CGI
+modes. It also exercises C64 Santa add, edit and check. A disposable disk
+captures the commands and supplies canned status bytes. The CGI
 transport and firmware-read replay are tested separately. The C128 checksum
 uses BASIC 7 BANK 0 to access RAM under the ROM, and restores BANK 15.
 

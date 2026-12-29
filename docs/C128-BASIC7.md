@@ -1,6 +1,6 @@
-# PETSGI 0.005 — native C128 BASIC 7 and optional 1764
+# Native C128 BASIC 7 and optional 1764
 
-For the 0.007 opt-in cross-LOAD cache, see [1764 cache](C128-REU-CACHE.md). The ordinary applications described here remain unchanged.
+For the 0.007 opt-in cross-LOAD cache, see [1764 cache](C128-REU-CACHE.md). Both ordinary applications work without a 1764.
 
 [Live machine guide](https://petsgi.org/c128/meatloaf/) ·
 [Wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-BASIC-7-and-1764) ·
@@ -70,8 +70,9 @@ conversion or new high-level Page DSL keywords. See Keywords POD.
 Target::C128Forms owns C128 list rendering. Target::IECForms remains the
 shared renderer for C64 and non-list forms, with explicit C128 BASIC 7
 syntax on the latter. The canonical URL, IEC unit capture, validated
-page selector, short-lived HTTP snapshot, sequential WRITE.SEQ,
-POST/PUT and nonce receipt semantics stay unchanged.
+page selector, short-lived HTTP snapshot and nonce receipts are shared.
+The C64 and C128 writers now issue an explicit POST to WRITE.SEQ and
+read STATUS before closing the channel. See [IEC forms](IEC-FORMS.md).
 Arrays and strings are ordinary BASIC-managed storage in bank 1; BASIC
 program bytes live in bank 0. No arbitrary POKE into bank 1.
 FRE(0) and FRE(1) measure separate free-memory pools, not total installed
@@ -207,3 +208,15 @@ letter stationery, check-status indicators and a workshop readiness bar.
 list, preview and totals. The optional cache keeps the 8502 hot path
 and adds only lightweight decorations on full redraw. See [Santa](SANTA.md)
 and the [live application preview](https://petsgi.org/applications/santa/).
+
+
+## Christmas Guestbook
+
+BASIC 7 WINDOW isolates the eight-row mailbox from the preview. In 40
+columns the selected greeting appears below the list. In 80 columns the
+right window holds the postcard. Moving the cursor repaints the old and
+new highlights and the preview. Crossing a page boundary redraws the
+mailbox. F searches the cached nicknames. A opens the signing form and
+Return opens the full card. The optional 1764 edition retains the compact
+assembly list and adds an envelope at full redraw.
+See the [controls](GUESTBOOK.md) and [VICE screenshots](https://petsgi.org/applications/guestbook/).

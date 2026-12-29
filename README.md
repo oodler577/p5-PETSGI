@@ -119,9 +119,11 @@ workflow, example selection, verification and shared-hosting deployment.
 ### Christmas guestbook
 
 The [PET 4032 Guestbook](docs/PET-GUESTBOOK.md) signs and reads the same
-SQLite data with a firmware-backed PETdisk MAX connection. The
-[read-only browser view](http://89.40.31.51/cgi-bin/web/guestbook.cgi)
-links to both native clients.
+SQLite data with a firmware-backed PETdisk MAX connection.
+[C64/GO64 and C128](docs/IEC-FORMS.md) use Meatloaf. The native
+[C128 mailbox](https://petsgi.org/applications/guestbook/) shows
+Christmas postcards in 40 or 80 columns. You can also
+[read the shared Guestbook in a browser](https://petsgi.org/cgi-bin/web/guestbook.cgi).
 
 [PETSGI-GUESTBOOK.zip](http://89.40.31.51/downloads/PETSGI-GUESTBOOK.zip):
 a native X16 greeting book with pagination, cursor highlighting and a

@@ -150,6 +150,10 @@ my $fancy_root=render({kind=>'ledger',page=>998,pages=>999,records=>\@kids,selec
     app=>'santa',url=>$long_url,selector=>'list_998');
 ok length($fancy_root)<16384,'decorated cache root fits bounded PRG';
 ok basic($fancy_root,'decorated root')->{105},'full redraw decoration';
+my $mailbox=render({kind=>'list',page=>998,pages=>999,records=>\@guests,selected=>16},
+    app=>'guestbook',url=>$long_url,selector=>'list_998');
+ok length($mailbox)<16384,'decorated Guestbook cache root fits bounded PRG';
+ok basic($mailbox,'mailbox root')->{1004},'full redraw envelope';
 my $odd = { id => 999999999, alias => "a\"\n\t\0\x{2603}b", message1 => 'w' x 64 };
 my $partial = render({%$empty, page => 999, pages => 999, selected => 5, records => [$odd]});
 my $partial_code = basic($partial, 'partial last page');

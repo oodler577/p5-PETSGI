@@ -1,11 +1,45 @@
 # Christmas Guestbook
 
-A simple, native Commander X16 guestbook for the conference. Visitors
+The [Christmas Guestbook](https://petsgi.org/applications/guestbook/)
+shares greetings between the C128, C64/GO64, PET and X16. Each signing
+CGI records the client platform and interface. Use a nickname and public
+greetings only. [Read the book](https://petsgi.org/cgi-bin/web/guestbook.cgi)
+to verify your entry from another device.
+
+## C128 and C64 with Meatloaf
+
+In native C128 BASIC 7, load a fresh copy using your actual IEC unit.
+
+    LOAD"HTTP://PETSGI.ORG/ML/C128/GUESTBOOK",8
+    RUN
+
+The VIC-IIe display shows a tree and a preview below the mailbox.
+On an 80-column monitor, select GRAPHIC 5 before loading to see the
+postcard beside the visitor list. GRAPHIC 0 selects 40 columns.
+Use Up/Down to pick, Return to open, B to go back and N/P to page.
+F finds a nickname on the two pages in memory. R refreshes the list.
+An REU is optional. Use the regular URL for the full artwork.
+
+On C64 or after GO64, load the 40-column C64 client.
+
+    LOAD"HTTP://PETSGI.ORG/ML/C64/GUESTBOOK",8
+    RUN
+
+Press A to sign. Enter a nickname and greeting, pressing Return after
+each field. Return alone skips the second greeting. Each field is at
+most 24 characters. Press Y once. Wait for SAVED SUCCESSFULLY. on the
+postcard. If the result is uncertain, Return checks only the receipt.
+Look for your nickname before trying again.
+See [native forms](IEC-FORMS.md) for error handling and hardware tests.
+
+## Commander X16
+
+The conference edition runs on a native Commander X16. Visitors
 browse a paginated list of greetings (newest first), highlight an entry,
 read its Christmas postcard, or sign the book. The server supplies every
 screen as linked tokenized BASIC, using the shared form and loader ABI.
 
-## Run
+### Run with the serial card
 
 Download http://89.40.31.51/downloads/PETSGI-GUESTBOOK.zip and extract the
 PRG and matching x16net.bin to a fresh writable device-8 folder.

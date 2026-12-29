@@ -55,6 +55,13 @@ def screen(sock, mode):
     return "\n".join("".join(chr(v+64) if 1 <= v <= 26 else chr(v) if 32 <= v <= 126 else "?"
                     for v in values[i:i+mode]).rstrip() for i in range(0,len(values),mode))
 
+forms = {
+    "MENU": (("a","TEST\\nHELLO\\nWORLD\\n","y"), rb"SIGN,1,[A-F0-9]{24},TEST,HELLO,WORLD"),
+    "ADD": (("VIXEN\\nTRAIN\\nBOOK\\n","y"), rb"SAVE,0,0,1,[A-F0-9]{24},VIXEN,TRAIN,BOOK"),
+    "EDIT": (("\\n\\n\\n","y"), rb"SAVE,1,1,1,[A-F0-9]{24},ANNA,DOLL HOUSE,SKATES"),
+    "CHECK": (("y",), rb"CHECK,2,1,1,[A-F0-9]{24}"),
+}
+
 def test(target, mode, program, status=b"200\r"):
     with socket.socket() as listener:
         listener.bind(("127.0.0.1",0))
@@ -88,9 +95,9 @@ def test(target, mode, program, status=b"200\r"):
             else:
                 raise TimeoutError(f"Autostart: {log}")
             time.sleep(2)
-            if program == "MENU":
-                # Actual guest editor and full-mode commands. The disk supplies the reply.
-                for key in ("a","TEST\\nHELLO\\nWORLD\\n","y"):
+            if program in forms:
+                # Actual form editor and full-mode commands. The disk supplies the reply.
+                for key in forms[program][0]:
                     with connect(port) as sock:
                         call(sock,"keybuf "+key)
                         sock.sendall(b"g\n")
@@ -113,11 +120,11 @@ def test(target, mode, program, status=b"200\r"):
             else:
                 raise AssertionError(f"{label}: {text}")
             proc.wait(timeout=8)
-            if program == "MENU":
+            if program in forms:
                 output=base/f"{label}.seq"
                 subprocess.run(["c1541",str(image),"-read","write",str(output)],check=True)
                 assert re.fullmatch(rb"M POST\rH CONTENT-TYPE: APPLICATION/OCTET-STREAM\rB "
-                                    rb"SIGN,1,[A-F0-9]{24},TEST,HELLO,WORLD\rS\rSTATUS\r",
+                                    + forms[program][1] + rb"\rS\rSTATUS\r",
                                     output.read_bytes()),output.read_bytes()
             print("PASS:",label,flush=True)
         finally:
@@ -125,6 +132,9 @@ def test(target, mode, program, status=b"200\r"):
                 os.killpg(proc.pid, signal.SIGTERM)
 for target,mode in (("c64",40),("c128",40),("c128",80)):
     test(target,mode,"MENU")
+    if target == "c64":  # Native C128 Santa is covered by test-c128-native-vice.py.
+        for program in ("ADD", "EDIT", "CHECK"):
+            test(target, mode, program)
     if args.errors:
         for status in (b"409\r", b"500\r", b"2\r", b"200", b"2000\r"):
             test(target,mode,"MENU",status)

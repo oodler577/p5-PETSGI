@@ -67,6 +67,26 @@ SKIP: {
         my $c=PETSGI::App::IECForms->snapshot($app,'menu',1,$kind);
         isnt $c->{generation},$a->{generation},'server data change invalidates generation';
     }
+    my $guest_prg = sub {
+        PETSGI::Target::IECForms->render($_[0],target=>'c128',url=>'http://example.test/'.('a'x79),tag=>'abcdef123456');
+    };
+    my $mail=$guest_prg->(PETSGI::App::IECForms->snapshot($g,'menu'));
+    like $mail,qr/NORTH POLE POST OFFICE/,'native VDC mailbox';
+    like $mail,qr/SELECTED GREETING/,'native postcard preview';
+    like $mail,qr/RETURN READ/,'mailbox read control';
+    my $sign=$guest_prg->($g->sign(1));
+    like $sign,qr/SIGN OUR GUESTBOOK/,'festive signing form';
+    like $sign,qr/OPTIONAL/,'second line remains optional';
+    my $card=$guest_prg->($g->detail(1,1,'SAVED SUCCESSFULLY.'));
+    like $card,qr/SPECIAL DELIVERY/,'native postcard';
+    like $card,qr/VIA: C128 .* MEATLOAF/,'origin survives rendering';
+    like $card,qr/SAVED SUCCESSFULLY/,'save receipt on the postcard';
+    $g->{db}->do("UPDATE entry SET alias=?,message1=?,message2=?",undef,'Z'x24,'M'x24,'N'x24);
+    ok length($guest_prg->(PETSGI::App::IECForms->snapshot($g,'menu')))<8192,
+        'two full pages of maximum-width greetings fit the native form bound';
+    $g->{db}->do('DELETE FROM entry');
+    like $guest_prg->(PETSGI::App::IECForms->snapshot($g,'menu')),
+        qr/NO GREETINGS YET. PRESS A TO SIGN/,'empty mailbox invites first greeting';
     # Add maximum-width model values; a complete two-page cache remains
     # within the old native form delivery bound.
     my $db=$s->{db};

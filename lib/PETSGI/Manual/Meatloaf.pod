@@ -62,7 +62,10 @@ the examples below assume Meatloaf is configured as device 10.
 The pinned firmware selects the HTTP method from the stream open mode.
 A simple LOAD opens an input stream (GET); a simple SAVE or write
 channel opens an output stream (POST). The buffered bytes are sent
-when the channel closes. The driver has an internal append mode that
+when the channel closes if the stream stays in simple mode. A leading
+command letter such as S or C can switch the stream to HTTP command
+mode. Use explicit HTTP mode for text forms such as SIGN, SAVE and CHECK.
+The driver has an internal append mode that
 selects PUT, but the filename parser does not provide a documented
 append-to-PUT shortcut. Use full HTTP mode to request PUT deliberately.
 The firmware may issue HEAD before reading; HEAD must not commit state.
@@ -519,9 +522,21 @@ CGIs share the existing application models. The C128 screen uses PEEK(215)
 to select a 40- or 80-column layout. A BASIC LOAD chains each native
 screen. Explicit, administrator-selected C<PETSGI_MEATLOAF_URL>,
 C<PETSGI_SANTA_DB> or C<PETSGI_GUESTBOOK_DB>, and C<PETSGI_IEC_CACHE>
-(a dedicated writable private directory) are required. Forms send a
-bounded sequential write to WRITE.SEQ and then load a read-only receipt
-PRG. No PETSGI mutations occur on GET or HEAD.
+(a dedicated writable private directory) are required.
+
+The native writers use C<OPEN 2,U,2,Z$> with the URL of C<WRITE.SEQ>.
+They issue C<M POST>, a content type, C<B > followed by the bounded
+form, C<S> and C<STATUS>. The first C<GET#> dispatches the request.
+The program reads the three-digit HTTP status before closing the
+channel. On HTTP 200 it loads a read-only receipt PRG. Look for
+C<SAVED SUCCESSFULLY.> on the returned letter or postcard. GET and
+HEAD never submit a form.
+
+On a 4xx rejection, refresh and reopen the form. On an uncertain
+result, Return checks the receipt without sending another POST.
+Check the public list before retrying a save. A HEAD request to
+C<WRITE.SEQ> alone is an existence check and a 405 is expected.
+Use a fresh copy of the program after upgrading from an older client.
 
 Meatloaf GET responses for complete native entities support inclusive
 single byte ranges, exact Content-Length, Accept-Ranges and an ETag.
@@ -548,8 +563,8 @@ at most two pages (24 Santa records or 16 Guestbook greetings) in
 BASIC-managed arrays, within the variable bank. Both pages are read
 in one SQLite read transaction. UP/DOWN, F (find a name or nickname
 substring), and N/P within cached pages perform no network I/O. R
-refreshes. Opening, adding, editing, checking and signing use the
-unchanged native IEC form transaction and read-only receipt. A new LOAD
+refreshes. Opening a record loads a detail page. Adding, editing,
+checking and signing use the HTTP transaction and read-only receipt. A new LOAD
 discards these BASIC arrays. Do not write arbitrary addresses in bank 1.
 
 Santa's native C128 screens feature a festive 40/80-column ledger,
@@ -558,6 +573,13 @@ workshop readiness bar. Use the ordinary Santa root for the fullest
 presentation; the optional REU path retains its assembly-optimized
 list renderer with a lightweight decoration on full redraws.
 Neither edition requires firmware changes or a new data format.
+
+The Christmas Guestbook shows the selected greeting below the mailbox
+in 40 columns and beside it in 80 columns. A opens the signing screen.
+Enter a public nickname and a greeting. Leave the second greeting blank
+with Return if desired. Press Y once. The postcard shows the client
+platform, network interface and UTC time. The regular application has
+the full artwork. The optional 1764 list uses a compact envelope.
 
 Use the native C128 paths only in BASIC 7. The GO64 mode continues to
 use the C64 endpoints. At READY with the appropriate IEC unit:
