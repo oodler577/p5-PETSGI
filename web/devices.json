@@ -80,7 +80,7 @@
       ]
     ],
     "commands": "LOAD\"ML:X16HELLO\",10\nRUN",
-    "setup": "Use native Meatloaf in X16 For All Time (device 10 by default), or a compatible physical IEC device with its actual unit. The four registered X16 shortcodes belong to the reference service; use direct URLs for your own CGI. Other IEC profiles use unit 8 in examples; see each machine guide.",
+    "setup": "Use native Meatloaf in X16 For All Time (device 10 by default), or a compatible physical IEC device with its actual unit. The C64, C128 and X16 shortcodes load the PETSGI reference applications. Use direct URLs for your own CGI. Other IEC profiles use unit 8 in examples; see each machine guide.",
     "evidence": "The R49 native Meatloaf compatibility device ran X16 LOAD/RUN and Santa/Guestbook forms using isolated SQLite copies. The author also verified the standalone Hello over HTTPS on independent shared hosting. VIC-20, C64, C64 Ultimate and native 40-column C128 endpoints have server/PRG tests only. The emulator is not the ESP32 firmware runtime; physical firmware interoperability remains unverified.",
     "links": [
       [

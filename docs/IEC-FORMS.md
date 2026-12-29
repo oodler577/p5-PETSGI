@@ -27,9 +27,9 @@ Use 40 columns initially. In native C128 mode, select 80 columns with
 the 40/80 display selector and reset, or use GRAPHIC 5 at BASIC READY (GRAPHIC 0 returns to 40 columns);
 the program adapts to the active display. No REU required. All subsequent
 LOADs and form writes use the unit reported by the KERNAL after
-the initial LOAD (8-15; fall back to 8). Proposed shortcodes:
-C64SANTA, C64GUESTBOOK, C128SANTA, C128GUESTBOOK. They are not advertised
-as usable until registered and checked.
+the initial LOAD (8-15; fall back to 8). The registered shortcuts are
+ML:C64SANTA and ML:C64GUESTBOOK for C64 or GO64, and ML:C128SANTA and
+ML:C128GUESTBOOK for native C128. See the [shortcode table](IEC-LAB.md).
 
 Use UP/DOWN and Return to open, N/P to page, R to reload, Q to quit.
 For Santa: A adds a fictional child, W gives workshop stats, E edits

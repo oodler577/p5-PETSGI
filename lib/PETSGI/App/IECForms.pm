@@ -15,7 +15,7 @@ sub run_cgi {
     my $title=$kind eq 'santa'?"Santa's Good List":'Christmas Guestbook';
     return if browser_info(title=>$title,description=>'Shared native BASIC application. Read, navigate and submit forms over IEC.',
         platform=>'meatloaf',target_id=>$target,machine=>$target eq 'c64'?'Commodore 64 / GO64':'Commodore 128',
-        device=>8,view=>$kind,native_forms=>1);
+        device=>8,view=>$kind,native_forms=>1,shortcode=>uc($target.$kind));
     my $db=$ENV{$kind eq 'santa'?'PETSGI_SANTA_DB':'PETSGI_GUESTBOOK_DB'};
     my $url=$ENV{PETSGI_MEATLOAF_URL};
     my $root=$ENV{PETSGI_IEC_CACHE};

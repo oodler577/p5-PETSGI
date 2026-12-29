@@ -177,8 +177,11 @@ LOAD"ML:X16HELLO",10
 RUN
 ```
 
-Other registered X16 public shortcodes are X16PETSGI (conference
-executable), X16SANTA and X16GUESTBOOK. For your own host use an explicit
+On petsgi.org, use a C64, C128 or X16 prefix followed by HELLO, STATUS,
+PETSGIDIAG, SANTA or GUESTBOOK. The conference codes are C64CONF,
+C128CONF and X16PETSGI. GO64 uses C64 codes. See the
+[registered shortcode table](https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-IEC-Lab).
+For your own host use an explicit
 URL, e.g. `LOAD"HTTP://YOUR-DOMAIN/CGI-BIN/HELLO.CGI",10`. Other IEC
 profiles use unit 8 in the examples; match the actual device number.
 On PET, map a CGI to a unit in PETDISK.CFG and use a named LOAD (the

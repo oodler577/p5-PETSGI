@@ -11,8 +11,8 @@ Reference server: <https://petsgi.org/> (plain <http://petsgi.org/> retained for
 | /shared-hosting/ | Upload-only first CGI, download and connection checker |
 | /x16/serialcard/ | X16 card, emulator, bootstrap PRG, per-app ZIP/PRG and CGI URLs |
 | /pet40/petdisk-max/ | Physical PETdisk MAX and modified VICE, download configurations, BASIC commands, and upstream PHP link |
-| /x16/meatloaf/ | Four registered shortcodes, native applications, direct URLs and IEC probes |
-| /vic20/meatloaf/, /c64/meatloaf/, /c64u/meatloaf/, /c128/meatloaf/ | Initial hello, conference, status and diagnostics test endpoints; no hardware claim |
+| /x16/meatloaf/, /c64/meatloaf/, /c128/meatloaf/ | [Six registered shortcuts per platform](IEC-LAB.md), native applications and direct URLs |
+| /vic20/meatloaf/, /c64u/meatloaf/ | Initial hello, conference, status and diagnostics test endpoints |
 | /cgi-bin/web/santa.cgi | Read-only shared Santa ledger |
 | /cgi-bin/web/guestbook.cgi | Read-only X16 guestbook |
 

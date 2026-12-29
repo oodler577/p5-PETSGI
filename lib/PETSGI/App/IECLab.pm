@@ -27,13 +27,13 @@ sub run_cgi {
     my ($class, $id, $kind) = @_;
     die "unknown lab application\n" unless exists $title{$kind};
     my $target = PETSGI::Target::IEC->new(id => $id);
-    my %c64_codes=(hello=>'C64HELLO',status=>'C64STATUS',conference=>'C64CONF',diagnostics=>'C64PETSGIDIAG');
+    my %suffix=(hello=>'HELLO',status=>'STATUS',diagnostics=>'PETSGIDIAG',
+        conference=>($id eq 'x16' ? 'PETSGI' : 'CONF'));
     return if browser_info(
         title => $title{$kind}, description => $description{$kind}, standalone_id => "$id-$kind",
         platform => 'meatloaf', machine => $target->name, target_id => $id,
         device => $id eq 'x16' ? 10 : 8,
-        ($id eq 'x16' && $kind eq 'hello' ? (shortcode => 'X16HELLO') : ()),
-        ($id eq 'c64' ? (shortcode=>$c64_codes{$kind}) : ()),
+        ($id =~ /\A(?:c64|c128|x16)\z/ ? (shortcode=>uc($id).$suffix{$kind}) : ()),
         diagnostics => $kind eq 'diagnostics',
     );
     PETSGI->run(

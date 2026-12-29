@@ -38,7 +38,7 @@ Use the 40/80-display selector before loading, in native C128 mode:
     LOAD"HTTP://PETSGI.ORG/ML/C128/SANTA",8
     RUN
 
-Or use your existing ML:C128SANTA registration if configured. Replace 8
+Or enter LOAD"ML:C128SANTA",8 followed by RUN. Replace 8
 with the device number of your Meatloaf. Both displays use native color
 and character-art Christmas trees. 40 columns show a compact ledger,
 selected letter and totals. 80 columns show a 12-row ledger, side-by-side

@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Show all 18 verified Meatloaf shortcodes in the C64, C128 and X16
+      reference guides and browser views. Keep private deployments separate.
     - Send C64/GO64 and C128 Santa and Guestbook writes with Meatloaf
       HTTP commands on secondary address 2. Read the status before
       closing, check the receipt without resubmitting, and discard
