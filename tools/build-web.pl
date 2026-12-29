@@ -93,7 +93,6 @@ sub assets {
 }
 sub shortcode {
     my ($a)=@_;
-    return '<br><small>Proposed shortcode (not registered): <code>ML:'.esc($a->{pending_shortcode}).'</code></small>' if $a->{pending_shortcode} && $demo_shortcodes;
     return '' unless $a->{shortcode};
     return '<br><small>Shortcode: <code>ML:'.esc($a->{shortcode}).'</code></small>';
 }
@@ -306,7 +305,7 @@ RUN</pre>
 <pre>x16emu -rom rom.bin -meatloaf -bas PETSGI-MEATLOAF-SANTA.bas</pre><h2>Load directly from BASIC</h2>};
         if ($demo_shortcodes) {
         $body.='<h3>Registered Meatloaf shortcodes</h3><pre>'.esc(join("\n\n", map {'LOAD"ML:'.$_->{shortcode}.'",10'."\nRUN"} grep {$_->{shortcode}} @apps)).'</pre>';
-        $body.='<p>These four shortcodes resolve through Meatloaf. X16HELLO uses conference.cgi/HELLO.PRG; X16PETSGI now loads the executable demo. The previous read-only directory is explicitly available at <code>conference.cgi/DISK/</code>.</p>';
+        $body.='<p><code>X16HELLO</code> loads <code>conference.cgi/HELLO.PRG</code>. <code>X16PETSGI</code> loads the executable conference demo. The read-only directory remains available at <code>conference.cgi/DISK/</code>.</p>';
         }
         $body.='<h3>Direct CGI URLs</h3>';
         my @commands;
@@ -334,10 +333,15 @@ RUN</pre>
                 html_link("$suite/kit.d81",'1581 kit (D81)').' '.
                 html_link("$suite/perl128.d81",'Original Perl128 D81').'</div>';
         }
-        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory. The C128 lab demos use 40-column-safe text in native mode; Santa and Guestbook adapt to 40 or 80 columns. Use correct memory configuration before loading. Only the verified aliases shown below are registered. Use direct URLs for unregistered or proposed codes.</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. Use the displayed HTTP URL; only load executable programs from a trusted server.</p>};
-        my @commands;
         my @aliases=map {'LOAD"ML:'.$_->{shortcode}.'",8'."\nRUN"} grep {$_->{shortcode}} @apps;
-        $body.='<h3>Verified Meatloaf shortcodes</h3><pre>'.esc(join("\n\n",@aliases)).'</pre>' if @aliases;
+        $body.=q{<h2>Experimental IEC test bench</h2><p>Configure a network-connected Meatloaf IEC device for your computer. Use its actual IEC unit number (8 in the examples). A normal emulated 1541 is not a Meatloaf device. Check the upstream <a href="https://meatloaf.cc/">Meatloaf project</a> for compatible firmware and instructions. The server generates a native BASIC program for this target; it does not emulate the client.</p><p class="notice">These profiles are initial test endpoints, not a hardware-support claim. VIC-20 tests target unexpanded memory. The C128 lab demos use 40-column-safe text in native mode; Santa and Guestbook adapt to 40 or 80 columns. Use correct memory configuration before loading.};
+        $body.=' Only the verified aliases shown below are registered. Use direct URLs for unregistered or proposed codes.' if $demo_shortcodes && !@aliases;
+        $body.='</p><h2>Load directly from BASIC</h2><p>Type LOAD, then RUN. Change 8 to the actual Meatloaf unit. ';
+        $body .= @aliases
+            ? 'Choose a shortcode or its direct HTTP URL. If a shortcode fails, try the direct URL. Only load programs from a trusted server.</p>'
+            : 'Use the displayed HTTP URL; only load executable programs from a trusted server.</p>';
+        my @commands;
+        $body.='<h3>Registered Meatloaf shortcodes</h3><pre>'.esc(join("\n\n",@aliases)).'</pre><h3>Direct CGI URLs</h3>' if @aliases;
         for my $a (@apps) {
             next if $a->{menu}; # Dedicated menu instructions appear before the lab.
             my $url=$origin.'/'.cgi_path($a->{cgi});

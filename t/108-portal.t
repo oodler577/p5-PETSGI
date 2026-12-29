@@ -31,7 +31,9 @@ like slurp("$out/about-for-ai.md"),qr{standalone/meatloaf-files[.]cgi},'AI guide
 like slurp("$out/about-for-ai.md"),qr{standalone/petdisk-files[.]cgi},'AI guide links bundled PETdisk CGI';
 like slurp("$out/index.html"),qr{href="about-for-ai[.]md"},'AI guide discoverable on homepage';
 like slurp("$out/devices/meatloaf/index.html"),qr{href="../../about-for-ai[.]md"},'AI guide linked on device pages';
-for my $page (qw(applications/index.html applications/santa/index.html applications/guestbook/index.html develop/index.html)) {
+for my $page (qw(applications/index.html applications/santa/index.html applications/guestbook/index.html
+                  applications/conference/index.html applications/hello/index.html applications/status/index.html
+                  applications/diagnostics/index.html develop/index.html)) {
     is slurp("$out/$page"),slurp("web/public/$page"),"$page reproducible";
 }
 like slurp("$out/applications/index.html"),qr{assets/filter-apps[.]js},'accessible directory filter';
@@ -92,10 +94,25 @@ like $cfg,qr{^9,[^\n]+/santa-write$}m,'Guestbook preserves writable Santa';
 is scalar(grep {/^\d+,/} split /\n/,$cfg),4,'only four VICE network units';
 unlike $cfg,qr{/petdisk\.cgi},'file service not double mapped';
 like slurp("$out/pet40/petdisk-max/PETSGI-GUESTBOOK.bat"),qr{-petdiskmaxwrite8 -petdiskmaxwrite9},'enabled writes on both application disks';
-for my $shortcode (qw(X16HELLO X16PETSGI X16SANTA X16GUESTBOOK)) {
-    like slurp("$out/index.html"),qr/ML:$shortcode/,"$shortcode on portal";
-    like slurp("$out/x16/meatloaf/index.html"),qr/LOAD&quot;ML:$shortcode&quot;,10/,"$shortcode native commands";
+my @shortcode_apps=qw(hello conference status diagnostics santa guestbook);
+for my $machine (qw(x16 c64 c128)) {
+    my $unit=$machine eq 'x16' ? 10 : 8;
+    my $guide=slurp("$out/$machine/meatloaf/index.html");
+    my $conference=$machine eq 'x16' ? 'PETSGI' : 'CONF';
+    my %expected;
+    @expected{@shortcode_apps}=map {uc($machine).$_} ('HELLO',$conference,qw(STATUS PETSGIDIAG SANTA GUESTBOOK));
+    my %actual=map {$_->{id}=>$_->{shortcode}}
+        grep {$_->{platform} eq "$machine/meatloaf" && $_->{shortcode}} @{$catalog->{apps}};
+    is_deeply \%actual,\%expected,"$machine registered application mappings";
+    for my $id (@shortcode_apps) {
+        my $code=$expected{$id};
+        like slurp("$out/index.html"),qr{ML:$code</code>},"$code on portal";
+        like slurp("$out/applications/$id/index.html"),qr{ML:$code</code>},"$code on application page";
+        like $guide,qr{LOAD&quot;ML:$code&quot;,$unit\nRUN},"$code native commands";
+    }
+    unlike $guide,qr{Proposed shortcode|not registered},"$machine omits obsolete pending labels";
 }
+like slurp("$out/x16/meatloaf/index.html"),qr{X16HELLO.*conference[.]cgi/HELLO[.]PRG},'existing X16 Hello mapping';
 for my $id (qw(vic20 c64 c64u c128)) {
     my $html=slurp("$out/$id/meatloaf/index.html");
     like $html,qr/Experimental/,"$id experimental label";
@@ -113,9 +130,11 @@ for my $e (@$standalone) {
 like slurp("$out/shared-hosting/index.html"),qr{general-purpose.*planned but has not yet been released},'advanced packager status';
 my $custom=tempdir(CLEANUP=>1);
 is system($^X,'tools/build-web.pl','--origin','http://example.test','--output',$custom),0,'custom-host guide generated';
-unlike slurp("$custom/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom portal omits demo shortcodes';
-unlike slurp("$custom/x16/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom guide omits demo shortcodes';
-unlike slurp("$custom/devices/meatloaf/index.html"),qr/ML:X16(?:HELLO|SANTA|GUESTBOOK|PETSGI)/,'custom device page omits reference shortcodes';
+for my $path ('index.html','devices/meatloaf/index.html',
+              (map {"$_/meatloaf/index.html"} qw(x16 c64 c128)),
+              (map {"applications/$_/index.html"} @shortcode_apps)) {
+    unlike slurp("$custom/$path"),qr/ML:(?:X16|C64|C128)/,"custom $path omits reference shortcodes";
+}
 like slurp("$custom/devices/meatloaf/index.html"),qr{HTTP://EXAMPLE[.]TEST/CGI-BIN/X16/MEATLOAF/HELLO[.]CGI}, 'custom device page uses direct URL';
 like slurp("$custom/x16/meatloaf/PETSGI-MEATLOAF-HELLO.bas"),qr/HTTP:\/\/EXAMPLE[.]TEST/,'custom host in bootstrap';
 like slurp("$custom/c128/meatloaf/index.html"),qr{LOAD&quot;HTTP://EXAMPLE[.]TEST/PERL128[.]CGI&quot;,8},'custom host in Perl128 menu command';

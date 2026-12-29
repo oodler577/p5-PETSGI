@@ -276,7 +276,8 @@
       "title": "Live Server Status",
       "description": "Fresh UTC server timestamp and target information.",
       "cgi": "x16/meatloaf/status.cgi",
-      "bootstrap": "PETSGI-MEATLOAF-STATUS.bas"
+      "bootstrap": "PETSGI-MEATLOAF-STATUS.bas",
+      "shortcode": "X16STATUS"
     },
     {
       "platform": "x16/meatloaf",
@@ -284,7 +285,8 @@
       "title": "IEC Read/Write Probe",
       "description": "Load a PRG and test a fixed SEQ marker; no data is persisted.",
       "cgi": "x16/meatloaf/diagnostics.cgi",
-      "bootstrap": "PETSGI-MEATLOAF-DIAGNOSTICS.bas"
+      "bootstrap": "PETSGI-MEATLOAF-DIAGNOSTICS.bas",
+      "shortcode": "X16PETSGIDIAG"
     },
     {
       "platform": "vic20/meatloaf",
@@ -388,28 +390,32 @@
       "id": "hello",
       "title": "Hello World",
       "description": "Minimal generated BASIC, with native screen dimensions.",
-      "cgi": "c128/meatloaf/hello.cgi"
+      "cgi": "c128/meatloaf/hello.cgi",
+      "shortcode": "C128HELLO"
     },
     {
       "platform": "c128/meatloaf",
       "id": "conference",
       "title": "Conference Demo",
       "description": "Interactive menu explaining PETSGI, IEC and Perl.",
-      "cgi": "c128/meatloaf/conference.cgi"
+      "cgi": "c128/meatloaf/conference.cgi",
+      "shortcode": "C128CONF"
     },
     {
       "platform": "c128/meatloaf",
       "id": "status",
       "title": "Live Server Status",
       "description": "Fresh UTC server timestamp and target information.",
-      "cgi": "c128/meatloaf/status.cgi"
+      "cgi": "c128/meatloaf/status.cgi",
+      "shortcode": "C128STATUS"
     },
     {
       "platform": "c128/meatloaf",
       "id": "diagnostics",
       "title": "IEC Read/Write Probe",
       "description": "Test IEC transfers, measure BASIC 7 memory and search, or compare read-only 1764 transfers with REUBENCH.PRG.",
-      "cgi": "c128/meatloaf/diagnostics.cgi"
+      "cgi": "c128/meatloaf/diagnostics.cgi",
+      "shortcode": "C128PETSGIDIAG"
     },
     {
       "platform": "c64/meatloaf",
@@ -418,7 +424,7 @@
       "description": "Read and edit fictional letters, check twice, and view workshop readiness.",
       "cgi": "c64/meatloaf/santa.cgi",
       "view": "santa",
-      "pending_shortcode": "C64SANTA"
+      "shortcode": "C64SANTA"
     },
     {
       "platform": "c64/meatloaf",
@@ -427,7 +433,7 @@
       "description": "Read and sign a shared guestbook with automatic client attribution.",
       "cgi": "c64/meatloaf/guestbook.cgi",
       "view": "guestbook",
-      "pending_shortcode": "C64GUESTBOOK"
+      "shortcode": "C64GUESTBOOK"
     },
     {
       "platform": "c128/meatloaf",
@@ -436,7 +442,7 @@
       "description": "Native BASIC 7: cached 40/80-column list and preview, local find, edit letters, check twice, workshop.",
       "cgi": "c128/meatloaf/santa.cgi",
       "view": "santa",
-      "pending_shortcode": "C128SANTA"
+      "shortcode": "C128SANTA"
     },
     {
       "platform": "c128/meatloaf",
@@ -445,7 +451,7 @@
       "description": "Native BASIC 7: cached 40/80-column list, local find and preview, sign with client attribution.",
       "cgi": "c128/meatloaf/guestbook.cgi",
       "view": "guestbook",
-      "pending_shortcode": "C128GUESTBOOK"
+      "shortcode": "C128GUESTBOOK"
     }
   ],
   "legacy": [
