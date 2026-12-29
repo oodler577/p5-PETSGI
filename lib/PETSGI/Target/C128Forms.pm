@@ -4,6 +4,7 @@ use warnings;
 use PETSGI::BASIC::Program;
 use PETSGI::App::Guestbook ();
 use PETSGI::Target::C128Santa ();
+use PETSGI::Target::C128Guestbook ();
 
 # Native BASIC 7 list: bounded, BASIC-managed snapshot; no reserved RAM
 # addresses, external RAM requirement or changes to the write protocol.
@@ -42,7 +43,10 @@ ENDBASIC
         # DATA fields are quoted and sanitized; user text remains inert.
         $p->line($ln++,'DATA '.join(',',map {'"'.$clean->($_,38).'"'} @values));
     }
-    $p->lines(sprintf <<'ENDBASIC',$clean->($d->{title},38));
+    if (!$santa) {
+        PETSGI::Target::C128Guestbook::list($p,$d);
+    } else {
+        $p->lines(sprintf <<'ENDBASIC',$clean->($d->{title},38));
     100 WINDOW 0,0,W-1,24:SCNCLR
     101 CP=FP:IF CT>0 THEN CP=FP+INT((M-1)/PP)
     102 PRINT CHR$(18);"%s";CHR$(146)
@@ -68,7 +72,6 @@ ENDBASIC
     136 PRINT D4$(M)
     150 WINDOW 0,21,W-1,24,1
 ENDBASIC
-    if ($santa) {
         my %theme=(
             100 => PETSGI::Target::C128Santa::palette(),
             102 => PETSGI::Target::C128Santa::banner("SANTA'S GOOD LIST"),
@@ -104,18 +107,19 @@ ENDBASIC
         my $tn=1101;
         $p->line($tn++,$_) for PETSGI::Target::C128Santa::tree();
         $p->line($tn,'RETURN');
+        $p->line(151,'PRINT "A ADD  E EDIT  C CHECK  W WORKSHOP"');
+        $p->line(152,'PRINT "F FIND IN CACHE (NAME/NICKNAME)"');
     }
-    $p->line(151,$santa?'PRINT "A ADD  E EDIT  C CHECK  W WORKSHOP"':'PRINT "A SIGN GUESTBOOK"');
-    $p->lines(<<'ENDBASIC');
-    152 PRINT "F FIND IN CACHE (NAME/NICKNAME)"
+    my $move=$santa?100:180;
+    $p->lines(sprintf <<'ENDBASIC',$move,$move);
     153 GETKEY K$
     154 IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END
     155 IF K$="R" THEN D$="LIST_"+MID$(STR$(CP),2):GOTO 900
     156 IF K$="N" THEN NP=CP+1:GOTO 300
     157 IF K$="P" THEN NP=CP-1:GOTO 300
     158 IF K$="F" AND CT>0 THEN 350
-    159 IF K$=CHR$(145) AND M>1 THEN M=M-1:GOTO 100
-    160 IF K$=CHR$(17) AND M<CT THEN M=M+1:GOTO 100
+    159 IF K$=CHR$(145) AND M>1 THEN M=M-1:GOTO %d
+    160 IF K$=CHR$(17) AND M<CT THEN M=M+1:GOTO %d
 ENDBASIC
     $p->line(161,'PC$=MID$(STR$(CP),2)');
     $p->line(162,'IF K$="A" THEN D$="'.($santa?'ADD_':'SIGN_').'"+PC$:GOTO 900');

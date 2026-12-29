@@ -4,6 +4,7 @@ use warnings;
 use PETSGI::BASIC::Program;
 use PETSGI::App::Guestbook ();
 use PETSGI::Target::C128Santa ();
+use PETSGI::Target::C128Guestbook ();
 
 sub render {
     my ($class,$d,%opt)=@_;
@@ -36,6 +37,9 @@ sub render {
         return 'D$="'.uc($selector).'":GOTO 900';
     };
     my $kind=$d->{kind};
+    my $guest=$id eq 'c128' && ($kind eq 'detail' ||
+        ($kind eq 'form' && $d->{form}{submit}{action} eq 'sign') ||
+        ($kind eq 'error' && $d->{title} eq 'GUESTBOOK MESSAGE'));
     my $festive=$id eq 'c128' && ($kind =~ /\A(?:letter|check|workshop)\z/ ||
         ($kind eq 'form' && $d->{form}{submit}{action} eq 'save') ||
         ($kind eq 'error' && $d->{title} eq 'NORTH POLE MESSAGE'));
@@ -46,7 +50,9 @@ sub render {
     3 W=40
 ENDBASIC
     $p->line(4,'IF PEEK(215)=128 THEN W=80') if $id eq 'c128';
-    if ($festive) {
+    if ($guest) {
+        PETSGI::Target::C128Guestbook::stationery($p,$d,$emit);
+    } elsif ($festive) {
         $p->line(5,PETSGI::Target::C128Santa::palette());
         $emit->('IF W=80 THEN GOSUB 1100');
         $emit->('WINDOW INT((W-40)/2),0,INT((W+40)/2)-1,24,1');
@@ -120,7 +126,11 @@ ENDBASIC
         %keys=%{$d->{actions}};
     } elsif ($kind eq 'form' || $kind eq 'check') {
         my $form=$d->{form};my $h=$form->{submit}{hidden};
-        $screen->('PUBLIC DEMO - NO PRIVATE INFORMATION.');
+        if ($guest) {
+            $emit->('PRINT CHR$(30);CHR$(18);"  C128 / MEATLOAF    PUBLIC GUESTBOOK ";CHR$(146);CHR$(5)');
+        } else {
+            $screen->('PUBLIC DEMO - NO PRIVATE INFORMATION.');
+        }
         $screen->($d->{message});
         if ($kind eq 'check') {
             my $r=$d->{record};
@@ -139,9 +149,9 @@ ENDBASIC
         my @vars=qw(A$ B$ C$);
         for my $i (0..$#fields) {
             my $f=$fields[$i];
-            $emit->('PRINT CHR$(158);') if $festive;
-            $screen->($f->{label}.':');
-            $emit->('PRINT CHR$(5);') if $festive;
+            $emit->('PRINT CHR$(158);') if $festive || $guest;
+            $screen->($f->{label}.($guest && !$f->{required}?' (OPTIONAL)':'').':');
+            $emit->('PRINT CHR$(5);') if $festive || $guest;
             $emit->('I$="'.$f->{value}.'":MX='.$f->{maxlength}.':PRINT I$;:GOSUB 600');
             $emit->("IF LEN(I\$)=0 THEN GOTO ".($n-1)) if $f->{required};
             $emit->("$vars[$i]=I\$");
@@ -194,6 +204,8 @@ ENDBASIC
                     $screen->($r->{name});$screen->('TOY 1: '.($r->{toy1}||'(OPEN)'));
                     $screen->('TOY 2: '.($r->{toy2}||'(OPEN)'));$screen->("CHECKS: $r->{checks} OF 2");
                 }
+            } elsif ($guest) {
+                PETSGI::Target::C128Guestbook::postcard($r,$emit,$screen);
             } else {
                 $screen->('FROM: '.$r->{alias});$screen->($r->{message1});$screen->($r->{message2});
                 $screen->(uc(PETSGI::App::Guestbook::origin_label($r)));$screen->($r->{created}.' UTC');
@@ -229,7 +241,7 @@ ENDBASIC
     # Preserve the canonical origin rather than the Host header.
     $p->line(6,'ZU$="'.uc($url).'/":TG$="'.uc($tag).'"');
     $p->line(500,$id eq 'c128'?'GETKEY K$':'GET K$:IF K$="" THEN 500');
-    $p->line(509,$festive?'IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END':'IF K$="Q" THEN END');
+    $p->line(509,($festive || $guest)?'IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END':'IF K$="Q" THEN END');
     my $k=510;
     for my $key (sort keys %keys) {$p->line($k++,'IF K$="'.$key.'" THEN '.$go->($keys{$key}))}
     $p->line(599,'GOTO 500');
@@ -240,7 +252,7 @@ ENDBASIC
     930 LOAD Z$,U
     940 END
 ENDBASIC
-    if ($festive) {
+    if ($festive || $guest) {
         for my $line (@{$p->lines}) {
             $line->[1]='WINDOW 0,0,W-1,24:SCNCLR:PRINT "CONTACTING PETSGI..."' if $line->[0]==920;
         }
