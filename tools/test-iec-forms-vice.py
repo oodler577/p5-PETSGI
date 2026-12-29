@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Test the generated BASIC on stock VICE with local disk fixtures.
-This is not a Meatloaf emulator or a physical IEC network test.
+A disk records the real command bytes and returns a prebuilt HTTP status.
+This test does not emulate the network device.
 Set VICE_ROM_PATH to your installed, licensed VICE ROM/data search path.
 """
 import argparse
@@ -16,6 +17,7 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output", type=Path, help="write emulator logs and evidence here")
 parser.add_argument("--probes", action="store_true", help="test 257 and 16384 byte diagnostic programs, too")
+parser.add_argument("--errors", action="store_true", help="exercise rejected and uncertain writes")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 rom = os.environ["VICE_ROM_PATH"]
@@ -53,16 +55,20 @@ def screen(sock, mode):
     return "\n".join("".join(chr(v+64) if 1 <= v <= 26 else chr(v) if 32 <= v <= 126 else "?"
                     for v in values[i:i+mode]).rstrip() for i in range(0,len(values),mode))
 
-def test(target, mode, program):
+def test(target, mode, program, status=b"200\r"):
     with socket.socket() as listener:
         listener.bind(("127.0.0.1",0))
         port = listener.getsockname()[1]
     d = base / target
     label = f"{target}-{mode}-{program}"
+    if status != b"200\r":
+        label += "-" + status.hex()
+    (d/"REPLY").write_bytes(status)
     ext = "d64" if target == "c64" else "d71"
     image = base / f"{label}.{ext}"
     subprocess.run(["c1541", "-format", "FIXTURE,01", ext, str(image), "-write", str(d/program), program,
-                    "-write", str(d/"FORM"), "form", "-write", str(d/"RECEIPT"), "receipt"],check=True)
+                    "-write", str(d/"FORM"), "form", "-write", str(d/"RECEIPT"), "receipt",
+                    "-write", str(d/"REPLY"), "reply"],check=True)
     command = ["xvfb-run","-a","x64sc" if target=="c64" else "x128","-default"]
     if target == "c128":
         command += [f"-{mode}col"]
@@ -83,18 +89,21 @@ def test(target, mode, program):
                 raise TimeoutError(f"Autostart: {log}")
             time.sleep(2)
             if program == "MENU":
-                # Actual guest BASIC editor and ordinary IEC sequential write.
+                # Actual guest editor and full-mode commands. The disk supplies the reply.
                 for key in ("a","TEST\\nHELLO\\nWORLD\\n","y"):
                     with connect(port) as sock:
                         call(sock,"keybuf "+key)
                         sock.sendall(b"g\n")
                     time.sleep(2)
-                expected = "LOCAL FIXTURE RECEIPT"
+                expected = ("SAVE REJECTED" if status.startswith(b"409") else
+                            "LOCAL FIXTURE RECEIPT" if status in (b"200",b"200\r") else "SAVE OUTCOME UNKNOWN")
             else:
                 expected = f"PASS {program[1:]} BYTES"
             for attempt in range(35):
                 with connect(port) as sock:
                     text = screen(sock,mode)
+                    if "ERROR IN" in text or "PETSGI ERROR" in text:
+                        raise AssertionError(f"{label}: {text}")
                     if expected in text:
                         (base/f"{label}.txt").write_text(text+"\n")
                         sock.sendall(b"quit\n")
@@ -107,13 +116,18 @@ def test(target, mode, program):
             if program == "MENU":
                 output=base/f"{label}.seq"
                 subprocess.run(["c1541",str(image),"-read","write",str(output)],check=True)
-                assert re.fullmatch(rb"SIGN,1,[A-F0-9]{24},TEST,HELLO,WORLD\r",output.read_bytes()),output.read_bytes()
+                assert re.fullmatch(rb"M POST\rH CONTENT-TYPE: APPLICATION/OCTET-STREAM\rB "
+                                    rb"SIGN,1,[A-F0-9]{24},TEST,HELLO,WORLD\rS\rSTATUS\r",
+                                    output.read_bytes()),output.read_bytes()
             print("PASS:",label,flush=True)
         finally:
             if proc.poll() is None:
                 os.killpg(proc.pid, signal.SIGTERM)
 for target,mode in (("c64",40),("c128",40),("c128",80)):
     test(target,mode,"MENU")
+    if args.errors:
+        for status in (b"409\r", b"500\r", b"2\r", b"200", b"2000\r"):
+            test(target,mode,"MENU",status)
     if args.probes:
         for program in ("S257","S16384"):
             test(target,mode,program)

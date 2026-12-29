@@ -148,19 +148,29 @@ BASIC
 930 LOAD Z$,U
 940 END
 BASIC
-    if ($s && $list) {
+    if ($list) {
         for my $line (@{$p->lines}) {
             $line->[1]=PETSGI::Target::C128Santa::palette() if $line->[0]==6;
         }
         # Only full redraws; cursor moves and cache hits retain their fast
-        # assembly path untouched. The tree lives outside assembly's spans.
+        # assembly path untouched. Artwork lives outside assembly's spans.
         $p->line(105,'GOSUB 1000');
-        $p->lines(<<'BASIC');
+        if ($s) {
+            $p->lines(<<'BASIC');
 1000 IF W=40 THEN WINDOW 30,5,39,13,1:ELSE WINDOW 65,11,78,20,1
 1001 PRINT CHR$(158);"    *":PRINT CHR$(30);"   ";CHR$(18);"   ";CHR$(146)
 1002 PRINT "  ";CHR$(18);"     ";CHR$(146):PRINT " ";CHR$(18);"       ";CHR$(146)
 1003 PRINT CHR$(149);"    +";CHR$(5):WINDOW 0,0,W-1,24:RETURN
 BASIC
+        } else {
+            $p->lines(<<'BASIC');
+1000 IF W=40 THEN WINDOW 26,6,39,13,1:ELSE WINDOW 53,12,69,19,1
+1001 PRINT CHR$(158);"  *  *  *":PRINT CHR$(5);CHR$(18);"           ";CHR$(146)
+1002 PRINT CHR$(18);"  ";CHR$(31);"  ";CHR$(5);"   ";CHR$(31);"  ";CHR$(5);"  ";CHR$(146)
+1003 PRINT CHR$(18);"    ";CHR$(28);"   ";CHR$(5);"    ";CHR$(146)
+1004 PRINT CHR$(18);"           ";CHR$(146):WINDOW 0,0,W-1,24:RETURN
+BASIC
+        }
     }
     if (!$list) {
         my $r=$d->{record};

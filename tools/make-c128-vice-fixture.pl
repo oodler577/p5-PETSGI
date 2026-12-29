@@ -24,8 +24,8 @@ save('WORKSHOP',PETSGI::Target::IECForms->render($s->workshop,target=>'c128',url
 save('BENCH',PETSGI::App::IECLab::_c128_bench()->prg);
 save('REU',PETSGI::App::IECLab::_c128_reu()->prg);
 
-# Adapt just the disk filenames in standalone edit/check fixtures.
-# Preserve all native BASIC editor logic and the POST/receipt payload.
+# Redirect the HTTP device to a command capture and a canned status file.
+# Leave the editor, PRINT# commands, GET# status parser and receipt branch intact.
 my $orig=\&PETSGI::BASIC::Program::prg;
 for my $spec (['ADD',$s->edit(0,1)],['EDIT',$s->edit(1,1)],['CHECK',$s->check_page(2,1)],
     ['RECEIPT',$s->error('LOCAL SANTA RECEIPT','list_1')]) {
@@ -36,8 +36,10 @@ for my $spec (['ADD',$s->edit(0,1)],['EDIT',$s->edit(1,1)],['CHECK',$s->check_pa
             $line->[1]='ZU$="":TG$="ABCDEF123456"' if $line->[0]==6;
             $line->[1]='Z$=D$' if $line->[0]==910;
             $line->[1]='Z$="WRITE"' if $line->[0]==810;
+            $line->[1]='OPEN 2,U,1,Z$:IF ST<>0 THEN 850' if $line->[0]==811;
             $line->[1]='D$="RECEIPT":GOTO 910' if $line->[0]==830;
         }
+        $p->line(818,'CLOSE 2:OPEN 2,U,0,"REPLY"') if (grep {$_->[0]==816} @{$p->lines}) && !grep {$_->[0]==818} @{$p->lines};
         return $orig->($p);
     };
     save($spec->[0],PETSGI::Target::IECForms->render($spec->[1],target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));

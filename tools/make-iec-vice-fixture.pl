@@ -20,14 +20,16 @@ for my $t (qw(c64 c128)) {
         no warnings 'redefine';
         local *PETSGI::BASIC::Program::prg=sub {
             my $p=shift;
-            # Adapt URL resolution to a local image, not a Meatloaf simulation.
+            # Capture the HTTP command bytes on disk and read a canned status on a second file.
             for my $line (@{$p->lines}) {
                 $line->[1]='ZU$="":TG$="ABCDEF123456"' if $line->[0]==6;
                 $line->[1]='D$="FORM"' if $line->[0]==900;
                 $line->[1]='Z$=D$' if $line->[0]==910;
                 $line->[1]='Z$="WRITE"' if $line->[0]==810;
+                $line->[1]='OPEN 2,U,1,Z$:IF ST<>0 THEN 850' if $line->[0]==811;
                 $line->[1]='D$="RECEIPT":GOTO 910' if $line->[0]==830;
             }
+            $p->line(818,'CLOSE 2:OPEN 2,U,0,"REPLY"') if (grep {$_->[0]==816} @{$p->lines}) && !grep {$_->[0]==818} @{$p->lines};
             return $orig->($p);
         };
         my $prg=PETSGI::Target::IECForms->render($spec->[1],target=>$t,url=>'http://example.test/form.cgi',tag=>'abcdef123456');

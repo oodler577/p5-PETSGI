@@ -157,7 +157,7 @@ ENDBASIC
         $screen->('Y CONFIRM  N CANCEL');
         $emit->('GOTO 500');
         $keys{N}=$form->{cancel}{page};
-        $p->line(501,'IF K$="Y" THEN GOTO 800');
+        $p->line(501,'IF K$="Y" THEN GOTO 799');
         $p->line(502,'IF K$=CHR$(157) THEN '.$go->($form->{cancel}{page}));
         if (@fields) {
             $p->line(600,$id eq 'c128'?'GETKEY K$':'GET K$:IF K$="" THEN 600');
@@ -175,15 +175,7 @@ ENDBASIC
             700 I$=I$+K$:PRINT K$;:GOTO 600
 ENDBASIC
         }
-        if ($id eq 'c128') {
-            $p->line(799,'SF=1:RC$="R_'.uc(substr($h->{nonce},0,12)).'.PRG"');
-        }
-        $p->lines(sprintf <<'ENDBASIC',uc(substr($h->{nonce},0,12)));
-        800 PRINT "SENDING. PLEASE WAIT..."
-        810 Z$=ZU$+"WRITE.SEQ"
-        820 OPEN 2,U,1,Z$:PRINT#2,P$:CLOSE 2
-        830 D$="R_%s":GOTO 910
-ENDBASIC
+        _post_form($p,$id,uc(substr($h->{nonce},0,12)));
     } else {
         if ($kind eq 'letter' || $kind eq 'detail') {
             my $r=$d->{record};
@@ -260,5 +252,49 @@ ENDBASIC
     }
     my $bytes=$p->prg;die 'native form too large' if length($bytes)>8192;
     return $bytes;
+}
+
+# A channel-1 raw PRINT# is ambiguous. In Meatloaf's HTTP stream, a leading
+# S or C may start a command, and closing a full-mode stream does not send
+# the queued request. Use the same explicit exchange on C64 and C128.
+# The first GET# dispatches the POST. Keep its ST before any more I/O.
+sub _post_form {
+    my ($p,$id,$prefix)=@_;
+    die 'invalid receipt prefix' unless $prefix =~ /\A[A-F0-9]{12}\z/;
+    $p->lines(sprintf <<'BASIC',$prefix,$prefix);
+    799 SF=1:RC$="R_%s.PRG"
+    800 PRINT "SENDING. PLEASE WAIT..."
+    810 Z$=ZU$+"WRITE.SEQ"
+    811 OPEN 2,U,2,Z$:IF ST<>0 THEN 850
+    812 PRINT#2,"M POST":IF ST<>0 THEN 850
+    813 PRINT#2,"H CONTENT-TYPE: APPLICATION/OCTET-STREAM":IF ST<>0 THEN 850
+    814 PRINT#2,"B ";P$:IF ST<>0 THEN 850
+    815 PRINT#2,"S":IF ST<>0 THEN 850
+    816 PRINT#2,"STATUS":ZS$=""
+    820 GET#2,ZA$:ZT=ST:IF (ZT AND 191)<>0 THEN 850
+    821 IF ZA$=CHR$(13) THEN 825
+    822 IF ZA$<"0" OR ZA$>"9" OR LEN(ZS$)>=3 THEN 850
+    823 ZS$=ZS$+ZA$:IF (ZT AND 64)=0 THEN 820
+    825 IF LEN(ZS$)<>3 THEN 850
+    826 CLOSE 2:IF ZS$<>"200" THEN 859
+    830 D$="R_%s":GOTO 910
+    850 CLOSE 2:ZS$="UNKNOWN"
+    860 PRINT CHR$(147);"HTTP STATUS: ";ZS$
+    861 IF LEFT$(ZS$,1)="4" THEN 880
+    862 PRINT "SAVE OUTCOME UNKNOWN."
+    863 PRINT "CHECKING RECEIPT ONLY.":PRINT RC$
+    864 PRINT "RETURN CHECKS. Q QUITS."
+    865 GET K$:IF K$="Q" THEN END
+    866 IF K$<>CHR$(13) THEN 865
+    867 GOTO 830
+    880 PRINT "SAVE REJECTED. REOPEN THE FORM."
+    881 IF ZS$="409" THEN PRINT "CHECK FOR CHANGES OR INVALID FIELDS."
+    882 PRINT "RETURN TO LIST. Q QUITS."
+    883 GET K$:IF K$="Q" THEN END
+    884 IF K$<>CHR$(13) THEN 883
+    885 SF=0:D$="LIST_1":GOTO 900
+BASIC
+    # Reset the editable window before diagnostic output, including Q.
+    $p->line(859,$id eq 'c128'?'WINDOW 0,0,W-1,24':'REM FULL SCREEN');
 }
 1;

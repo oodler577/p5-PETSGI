@@ -35,7 +35,8 @@ def run(program,mode,reu=False):
     disk=base/(label+".d71")
     disk_cmd=["c1541","-format","FIXTURE,01","d71",str(disk),"-write",str(base/program),program]
     if program in ("ADD","EDIT","CHECK"):
-        disk_cmd+=["-write",str(base/"RECEIPT"),"receipt"]
+        (base/"REPLY").write_bytes(b"200\r")
+        disk_cmd+=["-write",str(base/"RECEIPT"),"receipt","-write",str(base/"REPLY"),"reply"]
     subprocess.run(disk_cmd,check=True)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1",0)); port=listener.getsockname()[1]
@@ -124,7 +125,8 @@ def run(program,mode,reu=False):
                 out=base/(label+".seq")
                 subprocess.run(["c1541",str(disk),"-read","write",str(out)],check=True)
                 pat=(rb"SAVE,0,0,1,[A-F0-9]{24},VIXEN,TRAIN,BOOK\r" if program=="ADD" else rb"SAVE,1,1,1,[A-F0-9]{24},ANNA,DOLL HOUSE,SKATES\r" if program=="EDIT" else rb"CHECK,2,1,1,[A-F0-9]{24}\r")
-                assert re.fullmatch(pat,out.read_bytes()),out.read_bytes()
+                assert re.fullmatch(rb"M POST\rH CONTENT-TYPE: APPLICATION/OCTET-STREAM\rB "+pat+
+                                    rb"S\rSTATUS\r",out.read_bytes()),out.read_bytes()
             print("PASS",label,flush=True)
         finally:
             if proc.poll() is None: os.killpg(proc.pid,signal.SIGTERM)

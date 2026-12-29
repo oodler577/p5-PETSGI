@@ -59,14 +59,18 @@ sub run_cgi {
                 else {$status=404}
                 if ($status==200) {
                     my $cache=PETSGI::Materializer::File->new(root=>$root,ttl=>120,max_entries=>1024);
+                    # A missing receipt must not mask a later committed write
+                    # for 120 seconds. Scope snapshots to the canonical URL
+                    # as well, so old and short follow-up paths never mix.
+                    my $saved_id=$receipt ? ($kind eq 'santa' ?
+                        $app->receipt_child($receipt) : $app->receipt_entry($receipt)) : undef;
                     $body=$cache->get_or_create(
-                        key=>join("\0",'iec-form',$target,$kind,$ENV{REMOTE_ADDR}//'',lc($path)),
+                        key=>join("\0",'iec-post-v1',$target,$kind,$url,$ENV{REMOTE_ADDR}//'',lc($path),$saved_id//''),
                         refresh=>($method eq 'GET' && !length($ENV{HTTP_RANGE}//'')),create=>sub {
                             my $desc;
                             if ($receipt) {
                                 # Receipts are read-only. A failed or stale write never becomes a success.
-                                my $id=$kind eq 'santa'?$app->receipt_child($receipt):$app->receipt_entry($receipt);
-                                $desc=$id?$app->detail($id,1,'SAVED SUCCESSFULLY.'):
+                                $desc=$saved_id?$app->detail($saved_id,1,'SAVED SUCCESSFULLY.'):
                                     $app->error('NO SAVE RECEIPT. REOPEN FORM AND TRY AGAIN.','list_1');
                              } else {$desc=$target eq 'c128' ? $class->snapshot($app,$page,$cached,$kind) : $app->get($page)}
                             if ($cached && $desc->{kind} =~ /\A(?:ledger|list|letter|detail)\z/) {
