@@ -68,6 +68,8 @@ views of Santa and the guestbook. Signing or editing is done on native clients.
 The [network device directory](http://petsgi.org/devices/) provides
 shareable PETdisk MAX, Meatloaf and X16 serialcard overviews, including
 upstream links, protocol mapping and the detailed technical wiki.
+The reference server also supports [short URLs](docs/SHORT-URLS.md) under
+`/ml/`, `/x16/` and `/pet/`; the original CGI URLs remain supported.
 See [portal sources and deployment](docs/WEB-PORTAL.md), the
 [PETdisk MAX file service](docs/PETDISK-FILE-SERVICE.md) and the
 [release handoff](docs/RELEASE-HANDOFF.md).

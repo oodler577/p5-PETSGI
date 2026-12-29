@@ -15,10 +15,10 @@ Power off before attaching hardware. Give each IEC device a unique number.
 Use native C128 BASIC 7 and select GRAPHIC 0 for 40 columns or GRAPHIC 5
 for 80 columns. Use your Meatloaf unit instead of 8 if different.
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI/CACHE.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/SANTA/CACHE.PRG",8
     RUN
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI/CACHE.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/GUESTBOOK/CACHE.PRG",8
     RUN
 
 **Y authorizes destruction of 16 KiB in REU bank 0 at $C000–$FFFF.**
@@ -55,10 +55,10 @@ or saving just the BASIC text can lose the appended code and rows.
 
 ### Read-only diagnostics
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUBENCH.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/DIAGNOSTICS/REUBENCH.PRG",8
     RUN
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REUCACHE.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/DIAGNOSTICS/REUCACHE.PRG",8
     RUN
 
 Both ask before reading. REUCACHE checks the handoff and six raw headers

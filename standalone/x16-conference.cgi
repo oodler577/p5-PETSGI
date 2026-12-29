@@ -4492,9 +4492,12 @@ $fatpacked{"PETSGI/BrowserInfo.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
       $host='' unless $host =~ /\A[A-Za-z0-9.-]+(?::[0-9]{1,5})?\z/;
       my $path=$ENV{SCRIPT_NAME}//'';
       $path='' unless $path =~ m{\A/[A-Za-z0-9_./-]+\z};
-      my $scheme=$info{platform} eq 'meatloaf' && ($ENV{HTTPS}//'') =~ /\A(?:on|1)\z/i ? 'https' : 'http';
+      my $short = !$standalone && $ENV{PETSGI_SHORT_URL};
+      # This environment is set by the administrator, never by a client header.
+      $path=$short if $short && $short =~ m{\A/(?:ml/[a-z0-9]+|x16|pet)/[a-z0-9-]+\z};
+      my $scheme=!$short && $info{platform} eq 'meatloaf' && ($ENV{HTTPS}//'') =~ /\A(?:on|1)\z/i ? 'https' : 'http';
       my $url=_escape("$scheme://$host$path");
-      my $base=$path;
+      my $base=$short ? '' : $path;
       $base =~ s{/cgi-bin/.*\z}{};
       $base='' unless $base =~ m{\A(?:/[A-Za-z0-9_-]+)*\z};
       $base=$standalone ? 'http://petsgi.org' : _escape($base);

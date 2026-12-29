@@ -62,10 +62,25 @@ sub device_link {
     my $d=$device{$p->{device}} or die "Unknown device for $p->{id}\n";
     return html_link($root.'devices/'.$d->{id}.'/index.html','About '.$d->{title});
 }
+# Only the reference VPS guarantees these Apache mappings.
+my $short_urls=$origin eq $reference;
+sub cgi_path {
+    my ($cgi)=@_;
+    return 'cgi-bin/'.$cgi unless $short_urls;
+    if ($cgi =~ m{\A([^/]+)/meatloaf/([a-z0-9-]+)\.cgi\z}) { return "ml/$1/$2" }
+    if ($cgi =~ m{\Apet40/petdisk-max/([a-z0-9-]+)\.cgi\z}) { return "pet/$1" }
+    if ($cgi =~ m{\Ax16/serialcard/([a-z0-9-]+)\.cgi\z}) {
+        my %short=('hello-world'=>'hello',x16files=>'files',wikipedia=>'wiki',conference=>'conf');
+        return 'x16/'.($short{$1}//$1);
+    }
+    return 'cgi-bin/'.$cgi;
+}
 sub connect_link {
     my ($a,$root)=@_;
     return html_link($prefix.$a->{public_path},'Downloads and setup','button') if $a->{public_path};
-    return html_link($root.'cgi-bin/'.$a->{cgi},'Connect / CGI','button');
+    my $path=cgi_path($a->{cgi});
+    my $link=html_link($root.$path,'Connect / CGI','button');
+    return $path eq 'cgi-bin/'.$a->{cgi} ? $link : $link.' '.html_link($root.'cgi-bin/'.$a->{cgi},'Original CGI');
 }
 sub view_link {
     my ($a,$root)=@_;return '' unless $a->{view};
@@ -85,7 +100,7 @@ sub shortcode {
 sub iec_client {
     my ($a,$root)=@_;
     return html_link("$prefix$a->{public_path}/$a->{menu}",'Menu PRG') if $a->{menu};
-    return html_link($root.'cgi-bin/'.$a->{cgi}.'?download=1','Generated PRG').
+    return html_link($root.cgi_path($a->{cgi}).'?download=1','Generated PRG').
         ($a->{bootstrap}?' · '.html_link($root.'x16/meatloaf/'.$a->{bootstrap},'BASIC bootstrap'):'');
 }
 sub standalone_link {
@@ -115,6 +130,10 @@ $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><d
 <article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16, PET, C64 or C128.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a><a href="cgi-bin/c64/meatloaf/santa.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/santa.cgi">C128</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
 <article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16, PET, C64 or C128. New greetings show the submitting client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a><a href="cgi-bin/c64/meatloaf/guestbook.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/guestbook.cgi">C128</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
 </div></section><section><h2>All applications by platform</h2>};
+if ($short_urls) {
+    $home =~ s{href="cgi-bin/((?:x16/serialcard|pet40/petdisk-max|[^/]+/meatloaf)/[a-z0-9-]+\.cgi)"}{'href="'.cgi_path($1).'"'}ge;
+    $home.='<p>Short URLs use /x16/ for the serial card, /ml/ for Meatloaf and /pet/ for PETdisk MAX. Original CGI paths still work. Use HTTP on vintage clients and HTTPS in your browser.</p>';
+}
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
     $home.='<h3>'.esc($p->{tag}).'</h3>'.app_table(\@apps,'');
@@ -175,7 +194,7 @@ for my $d (@$devices) {
     # ML: registration belongs to the reference origin, never a custom portal.
     my $commands=$d->{commands};
     if ($d->{id} eq 'meatloaf') {
-        my $direct='LOAD"'.uc($origin.'/cgi-bin/x16/meatloaf/hello.cgi').'",10'."\nRUN";
+        my $direct='LOAD"'.uc($origin.'/'.cgi_path('x16/meatloaf/hello.cgi')).'",10'."\nRUN";
         $commands=$demo_shortcodes ? "$commands\n\n$direct" : $direct;
     }
     $body.='<pre>'.esc($commands).'</pre><h3>Machine-specific setup and applications</h3><ul>';
@@ -226,11 +245,12 @@ for my $p (@{$data->{platforms}}) {
         $body.=q{<h2>Hardware and emulator</h2><p>Use the physical Serial &amp; ESP32 Network Card, or the R49 serial-network overlay in <a href="https://github.com/retrodores/x16-for-all-time/releases">X16 For All Time</a>. Select the serial card, 8 MHz 65C02 and 2 MB banked RAM. Emulator testing covers the demo applications; physical card testing is separate.</p>
 <div class="actions"><a class="button" href="../../downloads/PETSGI-X16-ALL.zip">All X16 demo clients</a><a href="../../downloads/x16net.bin">x16net.bin driver</a><a href="https://github.com/oodler577/x16-emulator/releases/tag/serial-network-v0.2.1">R49 serial-network overlay</a><a href="https://github.com/retrodores/x16net">x16net project</a></div>
 <h2>Run an application</h2><ol><li>Extract the app ZIP to a writable directory with its matching x16net.bin. Use that directory as the emulator filesystem, or copy both files to your hardware SD card.</li><li>Start the application PRG. Press Return at the welcome screen. To change endpoints, press U, type the HTTP CGI URL, then Return. Return again to connect.</li><li>For the physical card, configure networking using its firmware instructions. Use the corresponding PRG on your SD card.</li></ol><pre>x16emu -rom rom.bin -serialcard -fsroot . -prg PETSGI-X16.PRG -run</pre><p class="notice">The client loads executable BASIC and needs plain HTTP with valid binary Content-Length. Connect only to trusted endpoints.</p>};
+        $body.='<p>Reference Hello World URL: <code>'.esc($origin.'/'.cgi_path('x16/serialcard/hello-world.cgi')).'</code></p>';
     } elsif ($p->{guide} eq 'pet') {
-        my $cfg="8,$host/cgi-bin/pet40/petdisk-max/petdisk.cgi\n9,$host/cgi-bin/pet40/petdisk-max/santa.cgi\n10,$host/cgi-bin/pet40/petdisk-max/conference.cgi\n11,$host/cgi-bin/pet40/petdisk-max/pilot.cgi\nssid,Your2.4GHzNetwork\npassword,YourWifiPassword\n";
-        (my $write=$cfg)=~s{/santa\.cgi}{/santa-write.cgi};
+        my $cfg=join("\n", map {my ($unit,$app)=split /:/; "$unit,$host/".cgi_path("pet40/petdisk-max/$app.cgi")} qw(8:petdisk 9:santa 10:conference 11:pilot))."\nssid,Your2.4GHzNetwork\npassword,YourWifiPassword\n";
+        (my $write=$cfg)=~s{/santa(\.cgi)?(?=\n)}{'/santa-write'.($1//'')}e;
         write_text("$p->{id}/PETDISK.CFG.example",$cfg);write_text("$p->{id}/PETDISK-WRITE.CFG.example",$write);
-        (my $guestbook=$write)=~s{/petdisk\.cgi}{/guestbook.cgi};
+        (my $guestbook=$write)=~s{/petdisk(\.cgi)?(?=\n)}{'/guestbook'.($1//'')}e;
         write_text("$p->{id}/PETDISK-GUESTBOOK.CFG",$guestbook);
         write_text("$p->{id}/PETSGI-GUESTBOOK.bat",join("\r\n",
           '@echo off','cd /d "%~dp0"',
@@ -273,7 +293,7 @@ RUN</pre>
         $body.='<h3>Direct CGI URLs</h3>';
         my @commands;
         for my $a (@apps) {
-            my $url=$origin.'/cgi-bin/'.$a->{cgi};
+            my $url=$origin.'/'.cgi_path($a->{cgi});
             $url.='/'.$a->{resource} if $a->{resource};
             my $text='LOAD"'.uc($url).'",10'. "\nRUN\n";
             write_text("$p->{id}/$a->{bootstrap}",$text);
@@ -302,17 +322,17 @@ RUN</pre>
         $body.='<h3>Verified Meatloaf shortcodes</h3><pre>'.esc(join("\n\n",@aliases)).'</pre>' if @aliases;
         for my $a (@apps) {
             next if $a->{menu}; # Dedicated menu instructions appear before the lab.
-            my $url=$origin.'/cgi-bin/'.$a->{cgi};
+            my $url=$origin.'/'.cgi_path($a->{cgi});
             push @commands,'LOAD"'.uc($url).'",8'."\nRUN";
         }
         $body.='<pre>'.esc(join("\n\n",@commands)).'</pre>';
     }
     if ($p->{guide} eq 'iec' || $p->{guide} eq 'meatloaf') {
         my ($a)=grep {$_->{id} eq 'diagnostics'} @apps;
-        my $url=$origin.'/cgi-bin/'.$a->{cgi}.'/PROBE.SEQ';
+        my $url=$origin.'/'.cgi_path($a->{cgi}).'/PROBE.SEQ';
         my $unit=$p->{guide} eq 'iec'?8:10;
-        my $prefix=uc($origin.'/cgi-bin/');
-        my $suffix=uc($a->{cgi}.'/PROBE.SEQ');
+        my $prefix=uc($origin.'/');
+        my $suffix=uc(cgi_path($a->{cgi}).'/PROBE.SEQ');
         my $basic=join("\n",'NEW', '10 U$="'.$prefix.'"', '20 U$=U$+"'.$suffix.'"',
             "30 OPEN 2,$unit,0,U\$", '40 INPUT#2,A$:CLOSE 2:PRINT A$',
             "50 OPEN 2,$unit,1,U\$", '60 PRINT#2,"PETSGI-OK":CLOSE 2',
@@ -320,12 +340,12 @@ RUN</pre>
             '90 PRINT E;M$', 'RUN');
         $body.='<h2>Read/write probe (no persistence)</h2><p>LOAD and RUN the diagnostics CGI first. At READY, enter this small BASIC program to read the fixed marker and send it back using an ordinary IEC output channel (secondary address 1). It destroys only the current BASIC program with NEW. Device/firmware support for raw sequential writes varies; 0 and an OK status indicate device acceptance. Confirm HTTP status in the client trace. Nothing is persisted.</p><pre>'.esc($basic).'</pre>';
         if ($p->{id} ne 'vic20/meatloaf') {
-            $body.='<h3>Transfer boundary tests</h3><p>Each PRG checks its padding bytes in memory, then reports PASS. Replace the IEC unit with your actual Meatloaf unit. Use the full URL; these files require no shortcode and do not write data.</p><div class="actions">'.join(' ',map {html_link($root.'cgi-bin/'.$a->{cgi}."/S$_.PRG","$_ bytes")} (255,256,257,512,1024,4096,8192,16384)).'</div><pre>'.esc('LOAD"'.uc($origin.'/cgi-bin/'.$a->{cgi}.'/S257.PRG').'",'.$unit."\nRUN").'</pre>';
+            $body.='<h3>Transfer boundary tests</h3><p>Each PRG checks its padding bytes in memory, then reports PASS. Replace the IEC unit with your actual Meatloaf unit. Use the full URL; these files require no shortcode and do not write data.</p><div class="actions">'.join(' ',map {html_link($root.cgi_path($a->{cgi})."/S$_.PRG","$_ bytes")} (255,256,257,512,1024,4096,8192,16384)).'</div><pre>'.esc('LOAD"'.uc($origin.'/'.cgi_path($a->{cgi}).'/S257.PRG').'",'.$unit."\nRUN").'</pre>';
         }
         $body.='<p>From a modern terminal, the following checks the server separately from the IEC transport. GET must return PETSGI-OK followed by CR. POST and PUT accept only that marker (optional CR), with HTTP 200 and no stored data. A rejected marker returns 400.</p><pre>'.esc("curl -i '$url'\ncurl -i -X POST --data-binary 'PETSGI-OK' '$url'\ncurl -i -X PUT --data-binary 'PETSGI-OK' '$url'").'</pre>';
     }
     if ($p->{id} eq 'c128/meatloaf') {
-        my $diag=$origin.'/cgi-bin/c128/meatloaf/diagnostics.cgi';
+        my $diag=$origin.'/'.cgi_path('c128/meatloaf/diagnostics.cgi');
         $body.=q{<h2>Native C128 BASIC 7</h2><p>Use native C128 mode, not GO64. Select 40 columns or use GRAPHIC 5 for the 80-column VDC display; GRAPHIC 0 returns to 40 columns. Santa and Guestbook adapt to the active display, cache up to two server pages in ordinary BASIC variables, and show a local preview. Cursor keys, F (find in cache) and N/P within the cache do not contact the server. R refreshes, Return opens, A adds/signs, E/C edit/check Santa. 80 columns give separate list and detail windows. No REU required.</p><h3>Memory and search benchmark</h3><p>BENCH.PRG reports FRE(0) and FRE(1), variable memory delta, and MID$ versus INSTR search ticks for the same workload. 80-column mode additionally tests 2 MHz and returns to SLOW. No network or DMA activity occurs in the timed loops.</p><h3>Optional 1764 read-only probe</h3><p>REU.PRG asks for Y before trying FETCH from four expansion RAM banks. It never STASHes or SWAPs data; it cannot prove capacity or write capability. Test first with a disposable emulator image, then optionally real hardware. Results are not uploaded. Disconnect or connect cartridges only with the computer powered off.</p>};
         $body.=<<'HTML';
 <section id="reu-cache">
@@ -335,7 +355,7 @@ RUN</pre>
 <p>Start in native C128 BASIC. Choose <code>GRAPHIC 0</code> for 40 columns or <code>GRAPHIC 5</code> for 80. Use the actual Meatloaf device number in place of 8. Load one program at a time.</p>
 HTML
         for my $kind (qw(santa guestbook)) {
-            my $cache="$origin/cgi-bin/c128/meatloaf/$kind.cgi/CACHE.PRG";
+            my $cache=$origin.'/'.cgi_path("c128/meatloaf/$kind.cgi").'/CACHE.PRG';
             my $name=$kind eq 'santa' ? 'Santa' : 'Guestbook';
             $body.='<p>'.html_link($cache,"Download $name CACHE.PRG").'</p><pre>'.esc('LOAD"'.uc($cache).'",8'."\nRUN").'</pre>';
         }

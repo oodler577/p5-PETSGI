@@ -75,11 +75,11 @@ for my $file (qw(dist.ini cpanfile MANIFEST.SKIP AGENTS.md docs/ARCHITECTURE.md 
     ok -f $file,"$file included";
 }
 like slurp("$out/index.html"),qr{cgi-bin/web/santa\.cgi},"Santa live view";
-like slurp("$out/index.html"),qr{<a href="cgi-bin/x16/serialcard/guestbook\.cgi">Sign on X16</a>},"sign links to native instructions";
-like slurp("$out/index.html"),qr{<a href="cgi-bin/pet40/petdisk-max/guestbook\.cgi">Sign on PET</a>},'PET sign links to instructions';
+like slurp("$out/index.html"),qr{<a href="x16/guestbook">Sign on X16</a>},"sign links to native instructions";
+like slurp("$out/index.html"),qr{<a href="pet/guestbook">Sign on PET</a>},'PET sign links to instructions';
 my $cfg=slurp("$out/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG");
-like $cfg,qr{^8,[^\n]+/guestbook\.cgi$}m,'Guestbook substitutes unit 8';
-like $cfg,qr{^9,[^\n]+/santa-write\.cgi$}m,'Guestbook preserves writable Santa';
+like $cfg,qr{^8,[^\n]+/guestbook$}m,'Guestbook substitutes unit 8';
+like $cfg,qr{^9,[^\n]+/santa-write$}m,'Guestbook preserves writable Santa';
 is scalar(grep {/^\d+,/} split /\n/,$cfg),4,'only four VICE network units';
 unlike $cfg,qr{/petdisk\.cgi},'file service not double mapped';
 like slurp("$out/pet40/petdisk-max/PETSGI-GUESTBOOK.bat"),qr{-petdiskmaxwrite8 -petdiskmaxwrite9},'enabled writes on both application disks';
@@ -117,12 +117,17 @@ for my $page (qw(index.html applications/santa/index.html applications/guestbook
     like slurp("$out/$page"),qr{c128/meatloaf/index[.]html#reu-cache}, "$page links to native cache and benchmarks";
 }
 for my $kind (qw(santa guestbook)) {
-    like $c128,qr{href="http://petsgi[.]org/cgi-bin/c128/meatloaf/$kind[.]cgi/CACHE[.]PRG"}, "$kind optional cache download";
+    like $c128,qr{href="http://petsgi[.]org/ml/c128/$kind/CACHE[.]PRG"}, "$kind optional cache download";
     like slurp("$custom/c128/meatloaf/index.html"),qr{LOAD&quot;HTTP://EXAMPLE[.]TEST/CGI-BIN/C128/MEATLOAF/\U$kind\E[.]CGI/CACHE[.]PRG&quot;,8\nRUN},"custom native $kind cache LOAD";
 }
 for my $name (qw(BENCH REU REUCACHE REUBENCH)) {
-    like slurp("$out/c128/meatloaf/index.html"),qr{diagnostics\.cgi/$name\.PRG},"native C128 $name link";
+    like slurp("$out/c128/meatloaf/index.html"),qr{ml/c128/diagnostics/$name\.PRG},"native C128 $name link";
     like slurp("$custom/c128/meatloaf/index.html"),qr{http://example\.test/cgi-bin/c128/meatloaf/diagnostics\.cgi/$name\.PRG},"custom native C128 $name link";
     unlike slurp("$out/c64/meatloaf/index.html"),qr{diagnostics\.cgi/$name\.PRG},"C64 not offered native $name";
 }
+like slurp("$out/x16/serialcard/index.html"), qr{href="../../x16/hello"}, 'serialcard shortened hello';
+like slurp("$out/x16/serialcard/index.html"), qr{href="../../x16/files"}, 'serialcard shortened files';
+like slurp("$custom/x16/serialcard/index.html"), qr{href="../../cgi-bin/x16/serialcard/hello-world[.]cgi"}, 'custom host canonical URLs';
+like slurp("$custom/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG"),qr{8,example.test/cgi-bin/pet40/petdisk-max/guestbook[.]cgi},'custom PET config';
+like slurp("$out/c128/meatloaf/index.html"), qr{HTTP://PETSGI[.]ORG/ML/C128/SANTA}, 'short C128 command';
 done_testing;

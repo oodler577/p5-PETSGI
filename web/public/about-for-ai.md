@@ -400,3 +400,7 @@ bulk FETCH operations. REUCACHE.PRG inspects headers. Both diagnostics
 are read-only. Keep local VICE timings distinct from the end-to-end
 comparison on a physical S3. See the [hardware walkthrough](https://petsgi.org/c128/meatloaf/#reu-cache)
 and [technical wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache).
+
+## Short URLs
+
+See [short reference URLs](https://github.com/oodler577/p5-PETSGI/blob/main/docs/SHORT-URLS.md). Original CGI paths remain supported. Use HTTP for retro clients and HTTPS for browsers. The C128 REU cache remains opt-in.

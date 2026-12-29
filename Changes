@@ -1,6 +1,8 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Add short, backward-compatible reference-host routes /ml/, /x16/
+      and /pet/ with shorter X16 launcher defaults and platform guides.
     - Speed up optional native C128 Santa and Guestbook cache hits with
       one 2560-byte REU read, 8502 validation, direct VIC-IIe/VDC drawing
       and selection recovery. Start a new session after upgrading.

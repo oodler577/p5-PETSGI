@@ -18,9 +18,9 @@ the boot display; at READY, GRAPHIC 5 selects the 80-column display and
 GRAPHIC 0 selects 40-column text. Save any current program before LOAD.
 Use your actual Meatloaf IEC unit (8 below; change to 10 if appropriate).
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/SANTA",8
     RUN
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/GUESTBOOK",8
     RUN
 
 Both native screens have a compact 40-column list and preview, or a
@@ -81,7 +81,7 @@ The public BASIC 7 screens leave the machine at SLOW.
 
 ## Benchmark and transfer tests
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/BENCH.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/DIAGNOSTICS/BENCH.PRG",8
     RUN
 
 BENCH measures program space, the free variable pool before and after
@@ -94,7 +94,7 @@ The delta is the cost of this synthetic string fixture, not a byte
 measurement of all application state. Use repeat measurements and the
 same mode and ROM; timing varies by PAL/NTSC and implementation.
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/S257.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/DIAGNOSTICS/S257.PRG",8
     RUN
 
 Repeat S255, S256, S512, S1024, S4096, S8192 and S16384. Expect PASS and
@@ -103,7 +103,7 @@ Meatloaf range compatibility fix. See [IEC forms](IEC-FORMS.md).
 
 ## 1764: optional read-only diagnostic
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/DIAGNOSTICS.CGI/REU.PRG",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/DIAGNOSTICS/REU.PRG",8
     RUN
 
 Confirm Y only if you want the read-only DMA test. Other keys quit.

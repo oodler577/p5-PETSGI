@@ -11,7 +11,7 @@ Get http://89.40.31.51/downloads/PETSGI-SANTA.zip, extract into a fresh
 writable device-8 folder, and keep PETSGI-SANTA.PRG beside x16net.bin.
 In X16 For All Time, choose the R49 serial-network overlay, -serialcard,
 65C02 at 8 MHz, 2048 KiB banked RAM. Run and accept the default URL:
-http://89.40.31.51/cgi-bin/x16/serialcard/santa.cgi.
+http://petsgi.org/x16/santa.
 
 * Arrow keys highlight a child. Return retrieves the letter.
 * A adds a child. E edits from the letter. Up/Down change fields,

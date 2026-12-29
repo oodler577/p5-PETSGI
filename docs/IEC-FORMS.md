@@ -11,16 +11,16 @@ still pending. See [the portal](https://petsgi.org/applications/) and the
 At the BASIC READY prompt with Meatloaf on device 8 (use 10 if that is your
 actual IEC unit):
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C64/MEATLOAF/SANTA.CGI",8
+    LOAD"HTTP://PETSGI.ORG/ML/C64/SANTA",8
     RUN
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C64/MEATLOAF/GUESTBOOK.CGI",8
+    LOAD"HTTP://PETSGI.ORG/ML/C64/GUESTBOOK",8
     RUN
 
 Use the C64 endpoints in C128 GO64 mode. In native C128 mode:
 
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/SANTA.CGI",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/SANTA",8
     RUN
-    LOAD"HTTP://PETSGI.ORG/CGI-BIN/C128/MEATLOAF/GUESTBOOK.CGI",8
+    LOAD"HTTP://PETSGI.ORG/ML/C128/GUESTBOOK",8
     RUN
 
 Use 40 columns initially. In native C128 mode, select 80 columns with
@@ -87,7 +87,7 @@ alone does not publish public CGIs, configure Apache or install firmware.
 1. In GO64 test existing C64HELLO, C64STATUS, C64CONF, C64PETSGIDIAG
    if registered. Use direct URLs if a shortcode fails. RUN after each LOAD.
 2. On C64 and native C128 check the transfer boundaries:
-   LOAD"HTTP://PETSGI.ORG/CGI-BIN/C64/MEATLOAF/DIAGNOSTICS.CGI/S257.PRG",8
+   LOAD"HTTP://PETSGI.ORG/ML/C64/DIAGNOSTICS/S257.PRG",8
    (change c64 to c128 for native C128). Repeat S255, S256, S512, S1024,
    S4096, S8192 and S16384; end in .PRG. Expected: PASS followed by size.
    The program checks the padding bytes in RAM in addition to executing.

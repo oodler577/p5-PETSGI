@@ -79,4 +79,16 @@ for my $delta (
         like $html,qr{Content-Type: text/html}i,"$path serves setup HTML without DBI";
     }
 }
+{
+    local %ENV=(%ENV,%normal,HTTP_HOST=>'petsgi.org',HTTPS=>'on',
+       SCRIPT_NAME=>'/ML/C128/SANTA.CGI',PETSGI_SHORT_URL=>'/ml/c128/santa');
+    delete @ENV{qw(QUERY_STRING HTTP_X_PETSGI_LOADER PATH_INFO)};
+    open my $fh,'-|',$^X,'-Ilib','-MPETSGI::BrowserInfo=browser_info','-e',
+        'browser_info(title=>"Santa",description=>"Demo",platform=>"meatloaf",target_id=>"c128",view=>"santa",native_forms=>1)' or die $!;
+    my $out=do {local $/; <$fh>};close $fh;
+    like $out,qr{LOAD"HTTP://PETSGI[.]ORG/ML/C128/SANTA},'short HTTP hardware command from HTTPS';
+    like $out,qr{href="/c128/meatloaf/index.html"},'site-root guide link';
+    like $out,qr{href="/cgi-bin/web/santa[.]cgi"},'browser list still links';
+    unlike $out,qr{href="/ml/c128/santa/cgi-bin},'no bogus alias-relative path';
+}
 done_testing;

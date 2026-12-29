@@ -268,4 +268,15 @@ All distributed CGI entry points carry their own MIT notice, so users
 may copy and adapt the driver scripts. The distribution itself keeps
 its Perl_5 license, and third-party assets retain their original notices.
 
+=head1 SHORT REFERENCE URLS
+
+The reference VPS offers C</ml/c128/santa> (Meatloaf),
+C</x16/santa> (X16 serial card), and C</pet/santa> (PETdisk MAX).
+Application names are mapped internally, with optional C<.cgi>
+extensions. Existing C</cgi-bin/> paths and Meatloaf shortcodes work.
+Use HTTP for vintage clients and HTTPS in a modern browser. Do not
+redirect vintage clients to HTTPS. A custom hosting provider need not
+install the aliases. See F<docs/SHORT-URLS.md> for the reference Apache
+deployment and configurable portal.
+
 =cut
