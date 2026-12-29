@@ -5,6 +5,7 @@ use Digest::SHA qw(sha256_hex);
 use PETSGI::BASIC::Program;
 use PETSGI::Target::C128Engine;
 use PETSGI::App::Guestbook ();
+use PETSGI::Target::C128Santa ();
 
 # The only bytes after BASIC's end marker are the reviewed engine and
 # bounded, inert rows. No POKE loop installs code and no REU bytes execute.
@@ -147,6 +148,20 @@ BASIC
 930 LOAD Z$,U
 940 END
 BASIC
+    if ($s && $list) {
+        for my $line (@{$p->lines}) {
+            $line->[1]=PETSGI::Target::C128Santa::palette() if $line->[0]==6;
+        }
+        # Only full redraws; cursor moves and cache hits retain their fast
+        # assembly path untouched. The tree lives outside assembly's spans.
+        $p->line(105,'GOSUB 1000');
+        $p->lines(<<'BASIC');
+1000 IF W=40 THEN WINDOW 30,5,39,13,1:ELSE WINDOW 65,11,78,20,1
+1001 PRINT CHR$(158);"    *":PRINT CHR$(30);"   ";CHR$(18);"   ";CHR$(146)
+1002 PRINT "  ";CHR$(18);"     ";CHR$(146):PRINT " ";CHR$(18);"       ";CHR$(146)
+1003 PRINT CHR$(149);"    +";CHR$(5):WINDOW 0,0,W-1,24:RETURN
+BASIC
+    }
     if (!$list) {
         my $r=$d->{record};
         my ($back)=$s?map {$_->[2]} grep {$_->[0] eq 'B'} @{$d->{choices}}:$d->{back};

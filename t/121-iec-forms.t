@@ -70,4 +70,17 @@ for my $target (qw(c64 c128)) {
         }
     }
 }
+# Native C128 Santa decorations, without touching other target renderers.
+my %opts=(url=>'http://example.test/ml/c128/santa',tag=>'abcdef123456');
+my $native=PETSGI::Target::IECForms->render(
+    PETSGI::App::IECForms->snapshot($santa,'menu'),target=>'c128',%opts);
+like $native,qr/NORTH POLE TOY DEPARTMENT/,'80-column decorative summary';
+like $native,qr/MERRY CHRISTMAS!/,'native Santa preview';
+my $letter=PETSGI::Target::IECForms->render($santa->detail(1,1),target=>'c128',%opts);
+like $letter,qr/SPECIAL DELIVERY/,'letter layout';
+like $letter,qr/CHECK 1 \[X\]   CHECK 2 \[X\]/,'two checks visibly marked';
+my $workshop=PETSGI::Target::IECForms->render($santa->workshop,target=>'c128',%opts);
+like $workshop,qr/CHRISTMAS READINESS:/,'readiness progress';
+unlike(PETSGI::Target::IECForms->render($santa->detail(1,1),target=>'c64',%opts),qr/DEAR SANTA/,'C64 renderer remains unchanged');
+unlike(PETSGI::Target::IECForms->render($guest->listing(1),target=>'c128',%opts),qr/NORTH POLE TOY DEPARTMENT/,'Guestbook renderer remains unchanged');
 done_testing;

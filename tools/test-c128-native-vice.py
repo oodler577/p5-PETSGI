@@ -34,7 +34,7 @@ def run(program,mode,reu=False):
     label=f"{program}-{mode}"+("-reu" if reu else "")
     disk=base/(label+".d71")
     disk_cmd=["c1541","-format","FIXTURE,01","d71",str(disk),"-write",str(base/program),program]
-    if program in ("EDIT","CHECK"):
+    if program in ("ADD","EDIT","CHECK"):
         disk_cmd+=["-write",str(base/"RECEIPT"),"receipt"]
     subprocess.run(disk_cmd,check=True)
     with socket.socket() as listener:
@@ -87,6 +87,14 @@ def run(program,mode,reu=False):
                 key("n");expect("next","VISITOR 12","PAGE 2")
                 key("f");expect("search","FIND NAME OR NICKNAME")
                 key("VISITOR 07\\n");expect("found","VISITOR 07","FROM C128")
+            elif program=="LETTER":
+                expect("letter","SPECIAL DELIVERY","DEAR SANTA","MY NAME IS ANNA","TOY 1: DOLL HOUSE","CHECK 1","CHECK 2")
+            elif program=="WORKSHOP":
+                expect("workshop","GOOD CHILDREN","TOYS ASSIGNED","CHRISTMAS READINESS","MERRY CHRISTMAS")
+            elif program=="ADD":
+                expect("prompt","ADD A CHILD","CHILD NAME")
+                key("VIXEN\\nTRAIN\\nBOOK\\n");expect("confirm","SAVE THIS LETTER?","Y CONFIRM")
+                key("y");expect("receipt","LOCAL SANTA RECEIPT")
             elif program=="EDIT":
                 expect("prompt","EDIT LETTER TO SANTA","ANNA")
                 key("\\n\\n\\n");expect("confirm","SAVE THIS LETTER?","Y CONFIRM")
@@ -112,16 +120,16 @@ def run(program,mode,reu=False):
             proc.wait(timeout=8)
             if program=="REUWRITE":
                 assert image.read_bytes()==b"".join(bytes([i+1])*65536 for i in range(4))
-            if program in ("EDIT","CHECK"):
+            if program in ("ADD","EDIT","CHECK"):
                 out=base/(label+".seq")
                 subprocess.run(["c1541",str(disk),"-read","write",str(out)],check=True)
-                pat=rb"SAVE,1,1,1,[A-F0-9]{24},ANNA,DOLL HOUSE,SKATES\r" if program=="EDIT" else rb"CHECK,2,1,1,[A-F0-9]{24}\r"
+                pat=(rb"SAVE,0,0,1,[A-F0-9]{24},VIXEN,TRAIN,BOOK\r" if program=="ADD" else rb"SAVE,1,1,1,[A-F0-9]{24},ANNA,DOLL HOUSE,SKATES\r" if program=="EDIT" else rb"CHECK,2,1,1,[A-F0-9]{24}\r")
                 assert re.fullmatch(pat,out.read_bytes()),out.read_bytes()
             print("PASS",label,flush=True)
         finally:
             if proc.poll() is None: os.killpg(proc.pid,signal.SIGTERM)
 
-cases=[(p,m,False) for m in (40,80) for p in ("SANTA","GUEST","BENCH","EDIT","CHECK")]
+cases=[(p,m,False) for m in (40,80) for p in ("SANTA","GUEST","BENCH","LETTER","WORKSHOP","ADD","EDIT","CHECK")]
 cases += [("REU",40,False),("REU",40,True),("REU",80,True),("REUWRITE",40,True),("REUWRITE",80,True)]
 for p,m,r in cases:
     if len(sys.argv)==2 or p in sys.argv[2:]:

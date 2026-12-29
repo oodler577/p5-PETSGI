@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use PETSGI::BASIC::Program;
 use PETSGI::App::Guestbook ();
+use PETSGI::Target::C128Santa ();
 
 sub render {
     my ($class,$d,%opt)=@_;
@@ -35,6 +36,9 @@ sub render {
         return 'D$="'.uc($selector).'":GOTO 900';
     };
     my $kind=$d->{kind};
+    my $festive=$id eq 'c128' && ($kind =~ /\A(?:letter|check|workshop)\z/ ||
+        ($kind eq 'form' && $d->{form}{submit}{action} eq 'save') ||
+        ($kind eq 'error' && $d->{title} eq 'NORTH POLE MESSAGE'));
     $p->line(1,$id eq 'c64'?'POKE 45,000:POKE 46,000:CLR':'CLR:SLOW');
     # IEC LOAD sets the KERNAL device number. Capture it on each new page.
     $p->lines(<<'ENDBASIC');
@@ -42,11 +46,27 @@ sub render {
     3 W=40
 ENDBASIC
     $p->line(4,'IF PEEK(215)=128 THEN W=80') if $id eq 'c128';
-    $p->line(5,$id eq 'c128'?'WINDOW 0,0,W-1,24:SCNCLR:PRINT CHR$(18);':'PRINT CHR$(147);CHR$(18);');
-    $screen->($d->{title});
-    $emit->('PRINT CHR$(146);');
-    $screen->('POWERED BY PERL PETSGI');
-    $screen->('');
+    if ($festive) {
+        $p->line(5,PETSGI::Target::C128Santa::palette());
+        $emit->('IF W=80 THEN GOSUB 1100');
+        $emit->('WINDOW INT((W-40)/2),0,INT((W+40)/2)-1,24,1');
+        $emit->(PETSGI::Target::C128Santa::banner($d->{title}));
+        $emit->('PRINT CHR$(158);"NORTH POLE / POWERED BY PERL PETSGI";CHR$(5)');
+        $screen->($d->{subtitle});
+        $screen->('');
+        $p->line(1100,'WINDOW 4,7,17,19,1');
+        my $tn=1101;
+        $p->line($tn++,$_) for PETSGI::Target::C128Santa::tree();
+        $p->line($tn++,'WINDOW 66,7,78,19,1');
+        $p->line($tn++,$_) for PETSGI::Target::C128Santa::tree();
+        $p->line($tn,'RETURN');
+    } else {
+        $p->line(5,$id eq 'c128'?'WINDOW 0,0,W-1,24:SCNCLR:PRINT CHR$(18);':'PRINT CHR$(147);CHR$(18);');
+        $screen->($d->{title});
+        $emit->('PRINT CHR$(146);');
+        $screen->('POWERED BY PERL PETSGI');
+        $screen->('');
+    }
     if ($id eq 'c128') {
         $p->line(7,'TRAP 10000');
         $p->lines(<<'ENDBASIC');
@@ -104,7 +124,13 @@ ENDBASIC
         $screen->($d->{message});
         if ($kind eq 'check') {
             my $r=$d->{record};
-            $screen->($r->{name});$screen->($r->{toy1});$screen->($r->{toy2});
+            if ($festive) {
+                $emit->('PRINT CHR$(158);');$screen->('DEAR SANTA,');
+                $emit->('PRINT CHR$(5);');$screen->($r->{name});
+                $screen->('TOY 1: '.($r->{toy1}||'(OPEN)'));
+                $screen->('TOY 2: '.($r->{toy2}||'(OPEN)'));
+                $emit->('PRINT CHR$(30);');$screen->("CHECKS: $r->{checks} OF 2");$emit->('PRINT CHR$(5);');
+            } else {$screen->($r->{name});$screen->($r->{toy1});$screen->($r->{toy2})}
         } else {
             $screen->('RETURN ACCEPTS. DEL ERASES.');
             $screen->('HOME CLEARS. LEFT CANCELS.');
@@ -112,7 +138,10 @@ ENDBASIC
         my @fields=@{$form->{fields}};
         my @vars=qw(A$ B$ C$);
         for my $i (0..$#fields) {
-            my $f=$fields[$i];$screen->($f->{label}.':');
+            my $f=$fields[$i];
+            $emit->('PRINT CHR$(158);') if $festive;
+            $screen->($f->{label}.':');
+            $emit->('PRINT CHR$(5);') if $festive;
             $emit->('I$="'.$f->{value}.'":MX='.$f->{maxlength}.':PRINT I$;:GOSUB 600');
             $emit->("IF LEN(I\$)=0 THEN GOTO ".($n-1)) if $f->{required};
             $emit->("$vars[$i]=I\$");
@@ -159,17 +188,44 @@ ENDBASIC
         if ($kind eq 'letter' || $kind eq 'detail') {
             my $r=$d->{record};
             if ($kind eq 'letter') {
-                $screen->($r->{name});$screen->('TOY 1: '.($r->{toy1}||'(OPEN)'));
-                $screen->('TOY 2: '.($r->{toy2}||'(OPEN)'));$screen->("CHECKS: $r->{checks} OF 2");
+                if ($festive) {
+                    $emit->('PRINT CHR$(158);CHR$(18);"       SPECIAL DELIVERY       ";CHR$(146);CHR$(5)');
+                    $screen->('');$screen->('DEAR SANTA,');$screen->('MY NAME IS '.$r->{name}.'.');
+                    $screen->('THIS CHRISTMAS I WOULD LIKE...');
+                    $emit->('PRINT CHR$(30);');$screen->('TOY 1: '.($r->{toy1}||'(OPEN)'));
+                    $screen->('TOY 2: '.($r->{toy2}||'(OPEN)'));$emit->('PRINT CHR$(5);');
+                    $screen->('LOVE, '.$r->{name});
+                    $emit->('PRINT CHR$(158);');$screen->("CHECKS: $r->{checks} OF 2");
+                    $emit->('PRINT "CHECK 1 ['.($r->{checks}>=1?'X':' ').']   CHECK 2 ['.($r->{checks}>=2?'X':' ').']"');
+                    $emit->('PRINT CHR$(5);');
+                } else {
+                    $screen->($r->{name});$screen->('TOY 1: '.($r->{toy1}||'(OPEN)'));
+                    $screen->('TOY 2: '.($r->{toy2}||'(OPEN)'));$screen->("CHECKS: $r->{checks} OF 2");
+                }
             } else {
                 $screen->('FROM: '.$r->{alias});$screen->($r->{message1});$screen->($r->{message2});
                 $screen->(uc(PETSGI::App::Guestbook::origin_label($r)));$screen->($r->{created}.' UTC');
             }
         } elsif ($kind eq 'workshop') {
             my $s=$d->{stats};
-            for my $k (qw(total toys ready once_count unchecked)) {$screen->(uc($k).': '.$s->{$k})}
             my $pct=$s->{total}?int(100*$s->{ready}/$s->{total}):0;
-            $screen->('READINESS '.$pct.' PERCENT');$screen->('['.('*'x int($pct/5)).('-'x(20-int($pct/5))).']');
+            if ($festive) {
+                for my $v (['GOOD CHILDREN',$s->{total}],['TOYS ASSIGNED',$s->{toys}],
+                    ['TOYS STILL UNASSIGNED',2*$s->{total}-$s->{toys}],
+                    ['CHECKED ONCE',$s->{once_count}],['CHECKED TWICE',$s->{ready}],
+                    ['NOT CHECKED',$s->{unchecked}]) {
+                    $screen->(sprintf('%-28s %4d',@$v));
+                }
+                $screen->('');$emit->('PRINT CHR$(158);');
+                $screen->('CHRISTMAS READINESS: '.$pct.' PERCENT');
+                my $filled=int($pct*30/100);
+                $emit->('PRINT CHR$(18);CHR$(30);"'.(' 'x$filled).'";CHR$(28);"'.(' 'x(30-$filled)).'";CHR$(146);CHR$(5)');
+                $screen->(($s->{total}-$s->{ready}).' LETTERS STILL NEED CHECKING.');
+                $screen->('MERRY CHRISTMAS!');
+            } else {
+                for my $k (qw(total toys ready once_count unchecked)) {$screen->(uc($k).': '.$s->{$k})}
+                $screen->('READINESS '.$pct.' PERCENT');$screen->('['.('*'x int($pct/5)).('-'x(20-int($pct/5))).']');
+            }
             $keys{B}='list_1';
         }
         $screen->($d->{message}) if $d->{message};
@@ -181,7 +237,7 @@ ENDBASIC
     # Preserve the canonical origin rather than the Host header.
     $p->line(6,'ZU$="'.uc($url).'/":TG$="'.uc($tag).'"');
     $p->line(500,$id eq 'c128'?'GETKEY K$':'GET K$:IF K$="" THEN 500');
-    $p->line(509,'IF K$="Q" THEN END');
+    $p->line(509,$festive?'IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END':'IF K$="Q" THEN END');
     my $k=510;
     for my $key (sort keys %keys) {$p->line($k++,'IF K$="'.$key.'" THEN '.$go->($keys{$key}))}
     $p->line(599,'GOTO 500');
@@ -192,6 +248,11 @@ ENDBASIC
     930 LOAD Z$,U
     940 END
 ENDBASIC
+    if ($festive) {
+        for my $line (@{$p->lines}) {
+            $line->[1]='WINDOW 0,0,W-1,24:SCNCLR:PRINT "CONTACTING PETSGI..."' if $line->[0]==920;
+        }
+    }
     if ($id eq 'c64') {
         my $end=$p->start+length($p->prg)-2;
         my ($first)=grep {$_->[0]==1} @{$p->lines};

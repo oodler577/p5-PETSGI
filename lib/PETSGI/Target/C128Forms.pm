@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use PETSGI::BASIC::Program;
 use PETSGI::App::Guestbook ();
+use PETSGI::Target::C128Santa ();
 
 # Native BASIC 7 list: bounded, BASIC-managed snapshot; no reserved RAM
 # addresses, external RAM requirement or changes to the write protocol.
@@ -67,6 +68,43 @@ ENDBASIC
     136 PRINT D4$(M)
     150 WINDOW 0,21,W-1,24,1
 ENDBASIC
+    if ($santa) {
+        my %theme=(
+            100 => PETSGI::Target::C128Santa::palette(),
+            102 => PETSGI::Target::C128Santa::banner("SANTA'S GOOD LIST"),
+            103 => 'PRINT CHR$(158);"NORTH POLE / POWERED BY PERL PETSGI";CHR$(5)',
+            104 => 'PRINT CHR$(30);"PAGE";CP;"/";PG;" CACHE";FP;"-";LP;CHR$(5)',
+            107 => 'IF W=80 THEN WINDOW 0,5,36,18,1:ELSE WINDOW 0,5,28,13,1',
+            108 => 'IF CT=0 THEN PRINT "NO ENTRIES. PRESS A.":GOTO 149',
+            113 => 'PRINT CHR$(5);:IF J=M THEN PRINT CHR$(158);CHR$(18);',
+            114 => 'PRINT LEFT$(NM$(J)+"                        ",24);:CK=VAL(MID$(D3$(J),9,1)):PRINT "[";LEFT$("XX",CK);LEFT$("--",2-CK);"]";CHR$(146);CHR$(5)',
+            131 => 'IF CT=0 THEN 149',
+            132 => 'PRINT CHR$(158);CHR$(18);NM$(M);CHR$(146);CHR$(5)',
+            135 => 'PRINT CHR$(30);D3$(M);CHR$(5)',
+            136 => 'PRINT CHR$(158);"MERRY CHRISTMAS!";CHR$(5)',
+            150 => 'WINDOW 0,21,W-1,24,1:PRINT CHR$(5);',
+        );
+        for my $line (@{$p->lines}) {
+            $line->[1]=$theme{$line->[0]} if exists $theme{$line->[0]};
+        }
+        # Summary beside the preview on 80 columns, below it on 40.
+        my ($children,$toys,$ready)=($d->{message}//'')=~/(\d+) CHILDREN\s+(\d+) TOYS\s+(\d+) CHECKED TWICE/;
+        for my $line (@{$p->lines}) {
+            $line->[1].=':IF W=80 THEN GOSUB 1150' if $line->[0]==106;
+        }
+        $p->line(137,'IF W=40 THEN PRINT "CHILDREN: '.($children//0).'  TOYS: '.($toys//0).'"');
+        $p->line(138,'IF W=40 THEN PRINT "CHECKED TWICE: '.($ready//0).'";');
+        $p->line(149,'GOSUB 1100');
+        $p->line(1150,'WINDOW 39,0,79,4,1');
+        $p->line(1151,PETSGI::Target::C128Santa::banner('NORTH POLE TOY DEPARTMENT',30));
+        $p->line(1152,'PRINT CHR$(158);"CHILDREN: '.($children//0).'  TOYS: '.($toys//0).'";CHR$(5)');
+        $p->line(1153,'PRINT CHR$(30);"CHECKED TWICE: '.($ready//0).'";CHR$(5)');
+        $p->line(1154,'PRINT "FICTIONAL DEMO RECORDS":RETURN');
+        $p->line(1100,'IF W=40 THEN WINDOW 30,5,39,13,1:ELSE WINDOW 65,11,78,20,1');
+        my $tn=1101;
+        $p->line($tn++,$_) for PETSGI::Target::C128Santa::tree();
+        $p->line($tn,'RETURN');
+    }
     $p->line(151,$santa?'PRINT "A ADD  E EDIT  C CHECK  W WORKSHOP"':'PRINT "A SIGN GUESTBOOK"');
     $p->lines(<<'ENDBASIC');
     152 PRINT "F FIND IN CACHE (NAME/NICKNAME)"

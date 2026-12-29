@@ -1,6 +1,10 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Give native BASIC 7 Santa a festive 40/80-column ledger, Christmas
+      trees, two-check indicators, letter and form screens, and colored
+      workshop readiness bar. Keep the same SQLite data, IEC transaction
+      and optimized optional REU engine. Add stock VICE previews.
     - Add short, backward-compatible reference-host routes /ml/, /x16/
       and /pet/ with shorter X16 launcher defaults and platform guides.
     - Speed up optional native C128 Santa and Guestbook cache hits with

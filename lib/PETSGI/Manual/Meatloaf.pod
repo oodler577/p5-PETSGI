@@ -552,6 +552,13 @@ refreshes. Opening, adding, editing, checking and signing use the
 unchanged native IEC form transaction and read-only receipt. A new LOAD
 discards these BASIC arrays. Do not write arbitrary addresses in bank 1.
 
+Santa's native C128 screens feature a festive 40/80-column ledger,
+tree character art, check marks, letter stationery and a colored
+workshop readiness bar. Use the ordinary Santa root for the fullest
+presentation; the optional REU path retains its assembly-optimized
+list renderer with a lightweight decoration on full redraws.
+Neither edition requires firmware changes or a new data format.
+
 Use the native C128 paths only in BASIC 7. The GO64 mode continues to
 use the C64 endpoints. At READY with the appropriate IEC unit:
 

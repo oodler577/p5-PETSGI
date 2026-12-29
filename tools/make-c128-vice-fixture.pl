@@ -19,13 +19,15 @@ for my $pair (['SANTA',$s],['GUEST',$g]) {
     my $d=PETSGI::App::IECForms->snapshot($app,'menu');
     save($name,PETSGI::Target::IECForms->render($d,target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));
 }
+save('LETTER',PETSGI::Target::IECForms->render($s->detail(1,1),target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));
+save('WORKSHOP',PETSGI::Target::IECForms->render($s->workshop,target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));
 save('BENCH',PETSGI::App::IECLab::_c128_bench()->prg);
 save('REU',PETSGI::App::IECLab::_c128_reu()->prg);
 
 # Adapt just the disk filenames in standalone edit/check fixtures.
 # Preserve all native BASIC editor logic and the POST/receipt payload.
 my $orig=\&PETSGI::BASIC::Program::prg;
-for my $spec (['EDIT',$s->edit(1,1)],['CHECK',$s->check_page(2,1)],
+for my $spec (['ADD',$s->edit(0,1)],['EDIT',$s->edit(1,1)],['CHECK',$s->check_page(2,1)],
     ['RECEIPT',$s->error('LOCAL SANTA RECEIPT','list_1')]) {
     no warnings 'redefine';
     local *PETSGI::BASIC::Program::prg=sub {

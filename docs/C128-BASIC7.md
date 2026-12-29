@@ -198,3 +198,12 @@ checking browser pages over both HTTP and HTTPS. The stock VICE editor
 fixtures also captured the exact native Santa edit and check payloads
 and reached a local receipt in both display modes. No public database
 mutations, physical S3 runs, or physical REU writes were performed.
+
+## Festive Santa edition
+
+The native C128 Santa root now has a color ledger, Christmas trees,
+letter stationery, check-status indicators and a workshop readiness bar.
+40-column layouts use all 25 text rows; 80 columns add side-by-side
+list, preview and totals. The optional cache keeps the 8502 hot path
+and adds only lightweight decorations on full redraw. See [Santa](SANTA.md)
+and the [live application preview](https://petsgi.org/applications/santa/).
