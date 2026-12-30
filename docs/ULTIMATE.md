@@ -11,7 +11,18 @@ best effort and you can override it at the menu with U or C.
 - [UCI register and socket implementation](../client/ultimate/README-net.md)
 - [Wiki](https://github.com/oodler577/p5-PETSGI/wiki/Ultimate-Command-Interface)
 
-## Scope
+## Resident BASIC launcher
+
+[Install via FTP and run the physical checks](../client/ultimate/README.md).
+PETSGI-UCI.PRG uses the two additional prg.cgi drivers. See the Ultimate
+POD for the memory map and restricted BASIC grammar. In VICE, each generated
+page was compared with RAM starting at $0801. The launcher returned to BASIC
+and restored its original top of memory. Fault tests covered broken link
+pointers, unexpected SYS, wrong load addresses and MIME type, and truncated
+transfers. A passive FTP upload and readback matched the original bytes on
+a loopback server. Physical FTP and UCI tests remain pending.
+
+## Data client scope
 
 Keep the existing C64U Meatloaf pilot and IEC commands separate. The two
 new sets of six CGI drivers use PETSGI::Binding::Ultimate, a shared
@@ -19,7 +30,7 @@ PETSGI::App::Ultimate and the existing Santa and Guestbook models.
 No new BASIC dialect, new database or firmware is needed. Forms use the
 existing transaction and input checks. No ML shortcode is used here.
 
-The network carries compact text records and binary diagnostics. Keep the
+For PETSGI.PRG the network carries compact text records and binary diagnostics. Keep the
 executable client local. The reference transport is unauthenticated HTTP.
 Do not execute a downloaded network response, including a response which
 happens to start with the BASIC load address. Obtain the program from the

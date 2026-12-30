@@ -58,9 +58,10 @@ locally, or visit L<http://petsgi.org/shared-hosting/> for downloadable
 single-file CGI examples that need no CPAN installation on the hosting
 account. The synopsis below is a CGI for the X16 serial card.
 
-On a stock Commodore 64 Ultimate or a C64 with Ultimate-II+, run the
-L<local Ultimate client|https://petsgi.org/uci/> from USB or a D64. It
-uses UCI TCP sockets to fetch data, display pages and submit forms.
+On a stock Commodore 64 Ultimate or a C64 with Ultimate-II+, use
+L<PETSGI-UCI.PRG|https://petsgi.org/uci/> to run CGI-generated BASIC V2
+programs in RAM. Install via FTP or load the disk image. PETSGI.PRG
+uses the same network to fetch data, display pages and submit forms.
 See L<PETSGI::Manual::Ultimate> for installation and hardware tests.
 
 =head1 BETA STATUS

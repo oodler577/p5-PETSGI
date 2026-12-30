@@ -164,9 +164,14 @@
     "interface": "C64U and C64 + Ultimate-II+ · Native TCP",
     "summary": "A local C64 program opens a TCP connection through the computer or cartridge. Try the shared Guestbook, Santa’s Good List and four other applications.",
     "wiki": "Ultimate-Command-Interface",
-    "why": "UCI lets the C64 use the Ultimate network stack. The program stays on your machine and asks Perl for data. You can use the built-in network without a second computer, an IEC network device or a firmware change.",
-    "flow": "PETSGI.PRG → UCI network target $03 → TCP port 80 → Perl CGI",
+    "why": "UCI lets the C64 use the Ultimate network stack. PETSGI-UCI.PRG runs BASIC pages from the CGI in memory. PETSGI.PRG displays data and submits forms. You can use the built-in network without a second computer, an IEC network device or a firmware change.",
+    "flow": "C64 client → UCI network target $03 → TCP port 80 → Perl CGI",
     "operations": [
+      [
+        "Run a BASIC page with PETSGI-UCI.PRG",
+        "HTTP GET",
+        "A validated BASIC V2 program for the resident loader"
+      ],
       [
         "Hello, Status and Conference",
         "HTTP GET",

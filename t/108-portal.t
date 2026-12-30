@@ -168,10 +168,13 @@ like slurp("$out/index.html"),qr{href="uci/index[.]html"},'Ultimate hub on the p
 like $uci,qr{src="[.][.]/assets/ultimate-menu[.]png".*VICE with simulated UCI},'menu capture states test boundaries';
 is substr(slurp("web/public/assets/ultimate-menu.png"),0,8),"\x89PNG\r\n\x1a\n",'Ultimate menu capture included';
 like $uci,qr{LOAD&quot;PETSGI&quot;,8\nRUN},'mount the local disk before LOAD';
+like $uci,qr{LOAD&quot;PETSGI-UCI&quot;,8\nRUN},'dedicated BASIC launcher on the disk';
+like $uci,qr{ftp://%ULT%/Temp/PETSGI-UCI.PRG},'FTP example uses volatile storage first';
+like $uci,qr{assets/ultimate-basic[.]png},'actual generated BASIC screenshot';
 my @uci_apps=qw(hello status conference santa guestbook diagnostics);
 for my $page (qw(uci uci/c64u uci/c64 devices/ultimate)) {
     my $html=slurp("$out/$page/index.html");
-    for my $file (qw(PETSGI.PRG PETSGI.d64 PETSGI-0.008-Ultimate.zip PETSGI-0.008-Ultimate-Hardware.pdf)) {
+    for my $file (qw(PETSGI-UCI.PRG PETSGI.PRG PETSGI.d64 PETSGI-0.008-Ultimate.zip PETSGI-0.008-Ultimate-Hardware.pdf)) {
         like $html,qr{downloads/ultimate/\Q$file\E"},"$page links $file";
     }
     unlike $html,qr{(?:LOAD&quot;(?:ML:|HTTP)|[?]download=1|/PROBE[.]SEQ)}, "$page distinguishes UCI data from IEC operations";

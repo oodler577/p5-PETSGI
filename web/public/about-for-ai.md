@@ -59,8 +59,8 @@ method. See each technical guide for the test conditions.
 | VIC-20 unexpanded / Meatloaf | $1001 | HTTP response and PRG structure tests only, 22 columns |
 | C64 / Meatloaf | $0801 | C64 and GO64 use these 40-column clients. Local VICE and HTTP tests are separate. |
 | C64 Ultimate / Meatloaf | $0801 | C64-compatible BASIC mode; HTTP/PRG tests only |
-| C64 Ultimate / built-in UCI | Local PETSGI.PRG | 40-column TCP client. Physical Wi-Fi and Ethernet tests pending. |
-| C64 / Ultimate-II+ | Same local program | Cartridge Ethernet. Physical tests pending. |
+| C64 Ultimate / built-in UCI | PETSGI-UCI.PRG or PETSGI.PRG | 40-column TCP client. Physical Wi-Fi and Ethernet tests pending. |
+| C64 / Ultimate-II+ | Same two clients | Cartridge Ethernet. Physical tests pending. |
 | C128 / Meatloaf | $1C01 | Native BASIC 7 in 40/80 columns. Stock VICE and HTTP tests are separate. Physical S3 checks are pending. |
 
 These addresses identify executable BASIC programs, not necessarily
@@ -93,6 +93,8 @@ interoperability.
   [X16 For All Time](https://github.com/retrodores/x16-for-all-time/releases).
 
 ## Native Ultimate networking in 0.008
+
+[PETSGI-UCI.PRG](https://petsgi.org/downloads/ultimate/PETSGI-UCI.PRG) runs CGI-generated BASIC in RAM. [FTP installation](https://petsgi.org/uci/#ftp) needs no USB stick. The [C64U](https://petsgi.org/uci/c64u/prg) and [cartridge](https://petsgi.org/uci/c64/prg) endpoints take `?p=0` through `?p=7` for the menu and pages. Only the restricted BASIC grammar in `client/ultimate/profile.c` is accepted. Pages use resident SYS slots and need the launcher. Plain HTTP is unauthenticated. Santa and Guestbook previews are read-only. Use PETSGI.PRG for writes.
 
 Choose [C64 Ultimate](https://petsgi.org/uci/c64u/) or
 [C64 with Ultimate-II+](https://petsgi.org/uci/c64/). Both use the

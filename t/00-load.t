@@ -7,6 +7,7 @@ my @modules = qw(
     PETSGI::App::Demo
     PETSGI::App::Files
     PETSGI::App::Ultimate
+    PETSGI::App::UltimatePRG
     PETSGI::Binding::Ultimate
     PETSGI::Application
     PETSGI::BASIC::Program

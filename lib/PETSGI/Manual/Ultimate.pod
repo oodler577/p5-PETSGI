@@ -4,6 +4,90 @@ PETSGI::Manual::Ultimate - native TCP clients for the C64 Ultimate and Ultimate-
 
 =head1 START HERE
 
+Two programs share native UCI TCP on the Commodore 64 Ultimate and a C64
+with an Ultimate-II+ cartridge. Enable Command Interface in Memory settings
+and check the machine has an IP address. Start at 1 MHz.
+
+=over 4
+
+=item L<PETSGI-UCI.PRG|https://petsgi.org/downloads/ultimate/PETSGI-UCI.PRG>
+
+Use this loader for executable CGI-generated BASIC pages. It loads each
+program directly into RAM. It needs no local file after startup.
+
+=item L<PETSGI.PRG|https://petsgi.org/downloads/ultimate/PETSGI.PRG>
+
+Use the local six-app client for writes, diagnostics and optional REU caching.
+
+=back
+
+=head1 INSTALL WITHOUT USB
+
+Put your PC and Ultimate on the same trusted LAN. Open the C64U menu
+with Commodore + RESTORE, or press the cartridge's middle button. Use
+F2 to configure the device. Enable FTP File Service under Network Services
+& Timezone or Network Settings. Save changes and note the IP address.
+
+From Windows Command Prompt replace the example address with your own.
+If a Network Password is set, add C<--user petsgi> to each FTP command and
+enter the password at the prompt. FTP sends credentials in clear text.
+
+    set "ULT=192.168.1.64"
+    curl.exe -fsS -o PETSGI-UCI.PRG https://petsgi.org/downloads/ultimate/PETSGI-UCI.PRG
+    curl.exe -fsS --disable-epsv -T PETSGI-UCI.PRG ftp://%ULT%/Temp/PETSGI-UCI.PRG
+    curl.exe -fsS --disable-epsv -o CHECK.PRG ftp://%ULT%/Temp/PETSGI-UCI.PRG
+    fc.exe /b PETSGI-UCI.PRG CHECK.PRG
+
+Expect identical files. Select Temp, the file and Run in the Ultimate
+Disk File Browser. Disable FTP after use. Temp is volatile. For persistence
+use F</Flash/> in both commands only if the volume is listed, writable,
+has free space and the destination filename is available. Verify after
+power cycling. The alternative on a mounted D64 at drive 8 is
+
+    LOAD"PETSGI-UCI",8
+    RUN
+
+=head1 BASIC PAGES IN RAM
+
+Select B<U> for C64U or B<C> for the cartridge at startup. Expect
+PETSGI PROGRAMS. Press B<1> for Hello and B<B> for the menu. Try B<2>,
+wait a few seconds and press B<R> for a new UTC time. In Conference (B<3>),
+use B<N>, B<N>, B<P> to reach the second slide again. The latest Santa
+letter (B<4>) and Guestbook entry (B<5>) are read-only. Press B<Q> to
+restore BASIC memory and return to READY. Verify with C<PRINT 2+2>.
+
+To try a different endpoint, press B<L> at startup or B<U> in the
+downloaded menu. Enter C<PETSGI.ORG/UCI/C64U/PRG?P=2> or
+C<PETSGI.ORG/UCI/C64/PRG?P=2>. The URL is folded to lowercase and may
+contain up to 96 characters. Use C<http://host[:port]/path[?p=0..7]>.
+The scheme is optional. The path must serve this page format. Plain HTTP
+does not authenticate the host. Use only trusted servers and networks.
+
+The two F<ultimate/prg.cgi> endpoints receive C<?p=0> for the menu,
+C<1> for Hello, C<2> for UTC, C<3> through C<5> for slides, C<6> for
+Santa and C<7> for Guestbook. A bare browser visit shows setup instructions.
+C<PETSGI::App::UltimatePRG> generates actual tokenized C64 BASIC V2.
+A page depends on a running loader and cannot be launched independently.
+
+The startup stub relocates the loader from $0900 to $4000. Each GET must
+return HTTP 200 with a single Content-Length, application/octet-stream
+and a complete PRG of at most 4096 bytes including its $0801 address.
+F<profile.c> checks all links, line numbers, terminators and a closed
+grammar before replacing any BASIC text. Each page prints literal rows,
+reads K$ and dispatches keys through IF/THEN SYS. A final GOTO loops to
+the GET. Slots at 16384 + 3 * N accept N from 0 through 7 for pages,
+8 for quit and 9 for URL entry. Other operations and machine code are
+rejected. Database strings are filtered before tokenization.
+
+F<gate.s> saves zero page around the C client. BASIC's memory limit is
+$4000 while a page runs. The loader installs text at $0801, sets VARTAB
+after the final link and uses the stock BASIC V2 RUN and NEWSTT routines.
+A failed transfer leaves the prior text in memory. B<R> retries and B<B>
+returns to the reference server. B<Q> clears the page and restores the
+original memory ceiling. No staging disk is used.
+
+=head1 LOCAL DATA CLIENT
+
 Download L<PETSGI.PRG|https://petsgi.org/downloads/ultimate/PETSGI.PRG>,
 connect your Ultimate to the network, and enable B<Command Interface>
 under Memory in the Ultimate configuration. Use Ethernet or Wi-Fi on the
@@ -134,7 +218,10 @@ first build step. Run VICE integration tests from the full PETSGI source.
 
     python3 client/ultimate/build.py /tmp/petsgi-008
     python3 client/ultimate/vice.py /tmp/petsgi-008
-    prove -l t/126-ultimate.t
+    python3 client/ultimate/test-profile.py
+    python3 client/ultimate/build.py /tmp/petsgi-loader
+    python3 -B client/ultimate/vice-loader.py /tmp/petsgi-loader
+    prove -l t/126-ultimate.t t/127-ultimate-prg.t
 
 Set C<VICE_ROM_PATH> to the VICE data search path for a licensed C64 ROM set.
 The Linux integration fixture uses x64sc, xvfb-run, Perl CGI dependencies
@@ -148,6 +235,9 @@ simulated register FIFOs. Install py65 in a test environment before running
 
 The opt-in C<python3 client/ultimate/live.py> uses a host TCP socket for
 read-only tests against petsgi.org. Hardware acceptance remains separate.
+The loader test uses private CGI responses by default. Set C<UCI_LIVE=1>
+for read-only Internet GETs through a host socket. Use C<REALTIME=1> for
+normal-speed PRG tests. Use a fresh directory for each private run.
 See F<docs/ULTIMATE.md> for evidence.
 
 Deploy the Perl libraries, CGI directories and generated portal together.

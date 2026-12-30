@@ -1,5 +1,40 @@
 # PETSGI 0.008 · Ultimate hardware preview
 
+## Run CGI-generated BASIC directly in RAM
+
+[PETSGI-UCI.PRG](https://petsgi.org/downloads/ultimate/PETSGI-UCI.PRG) is the standalone bootstrap for the C64 Ultimate and an original C64 with Ultimate-II+. The program asks a Perl CGI for a new tokenized BASIC V2 program each time you choose a page. No disk writes, REU, plug-in or custom firmware are needed. Use [PETSGI.PRG](https://petsgi.org/downloads/ultimate/PETSGI.PRG) for signing the Guestbook, changing Santa letters and measuring transfers.
+
+### Install once with FTP
+
+1. Connect both computers to the same trusted network. For the C64U use Ethernet or Wi-Fi. Open its menu with Commodore + RESTORE. For the Ultimate-II+ use Ethernet and the cartridge's middle button. Note the Ultimate's IP address.
+2. Press F2 (Shift + F1). Set **Command Interface** to **Enabled** in Memory or Memory & ROMs. Enable **FTP File Service** in Network Services & Timezone or Network Settings and save. Keep the service on your LAN. It uses unencrypted FTP on port 21.
+3. On Windows, open Command Prompt in a writable folder. Change the example IP below. For an Ultimate with a Network Password, add `--user petsgi` to the FTP commands so curl prompts for it. Never include a password in a public URL.
+
+```bat
+set "ULT=192.168.1.64"
+curl.exe -fsS -o PETSGI-UCI.PRG https://petsgi.org/downloads/ultimate/PETSGI-UCI.PRG
+curl.exe -fsS --disable-epsv -T PETSGI-UCI.PRG ftp://%ULT%/Temp/PETSGI-UCI.PRG
+curl.exe -fsS --disable-epsv -o CHECK.PRG ftp://%ULT%/Temp/PETSGI-UCI.PRG
+fc.exe /b PETSGI-UCI.PRG CHECK.PRG
+```
+
+Expect a byte-for-byte match. With a graphical FTP client, choose plain FTP, passive mode and binary transfer. Anonymous login works when no Network Password is configured. Use an ordinary username and the configured password otherwise.
+
+**Temp is a RAM disk.** For persistence, use `/Flash/PETSGI-UCI.PRG` instead of `/Temp/PETSGI-UCI.PRG` in both FTP commands only if Flash is listed, writable, has free space and you can safely create that filename. Leave ROM and configuration files untouched. Otherwise use writable storage listed by your device. Select the PRG in Disk File Browser and choose **Run**. Disable FTP after transfer. Check persistence by power cycling and launching again.
+
+### Physical checks at 1 MHz
+
+- At startup choose **U** for built-in networking or **C** for the cartridge. **RETURN** accepts the suggested profile. Expect PETSGI PROGRAMS and the correct machine. If the probe fails, check the IP and Command Interface, then press **R**.
+- **1** opens Hello. **B** brings back the menu. **2** shows UTC. Wait a few seconds and press **R**. Each refresh runs a new BASIC program with a later time.
+- From the menu press **3**, **N**, **N**, **P**. Confirm the second slide reappears. **4** shows the latest Santa letter and **5** shows the latest postcard. These two pages are read-only.
+- Press **U** on the downloaded menu to open a URL, or **L** on the startup screen. Enter `PETSGI.ORG/UCI/C64U/PRG?P=2` or `PETSGI.ORG/UCI/C64/PRG?P=2` and press RETURN. The loader folds input to lowercase. Only use trusted HTTP servers. The accepted form is `http://host[:port]/path[?p=0..7]`, up to 96 characters. The scheme may be omitted. The selected path supplies all following pages.
+- Press **Q** for READY, then enter `PRINT 2+2`. Expect 4. Record machine, firmware, connection, PAL/NTSC, key sequence and any error. If you used RUN/STOP to interrupt BASIC, use `RUN` then **Q** for a clean exit or reset the computer.
+- To test disk startup instead, mount the supplied D64 as drive 8 and enter `LOAD"PETSGI-UCI",8` followed by `RUN`. Only the bootstrap needs a local file. Downloaded page files rely on its resident SYS table.
+
+The launcher's TCP connection uses plain HTTP. A strict BASIC grammar limits accepted code. It cannot authenticate the server. Do not send private information. See the [C64U manual](https://downloads.commodore.net/documentation/C64U/c64cu-user-guide-1.2.pdf#page=151) and [Ultimate-II+ guide](https://1541u-documentation.readthedocs.io/en/latest/quick_guide.html).
+
+## Local data client and diagnostics
+
 Start with PETSGI.PRG. It contains all six applications. Each app also has its own launcher. Each launcher is self-contained and includes the same network driver and a way back to the menu. No additional disk files are needed after startup.
 
 1. Connect a stock Commodore 64 Ultimate to Ethernet or Wi-Fi, or connect an original C64 with an Ultimate-II+ cartridge to Ethernet. Allow time for DHCP.
@@ -34,7 +69,7 @@ Requires Python 3.9+, cc65 including cl65 and ca65, and VICE c1541. Run from the
     cd /tmp/ultimate-build/build
     sha256sum -c SHA256SUMS.txt
 
-The PRGs share a code image with a single startup selector byte. The builder checks $0801, the BASIC SYS entry and every PETSCII directory name, then reads every program back from the D64. The ZIP contains the complete client source. For the server, the private VICE integration fixture and full documentation use the [PETSGI source](https://github.com/oodler577/p5-PETSGI/tree/ultimate-008) and PETSGI::Manual::Ultimate. See [driver notes](client/ultimate/README-net.md) in the ZIP or README-net.md in the source folder.
+The seven data client PRGs share a code image with a single startup selector byte. The builder checks $0801, the BASIC SYS entry and every PETSCII directory name, then reads every program back from the D64. The ZIP contains the complete client source. For the server, the private VICE integration fixture and full documentation use the [PETSGI source](https://github.com/oodler577/p5-PETSGI/tree/ultimate-008) and PETSGI::Manual::Ultimate. The driver notes are in `client/ultimate/README-net.md` inside the kit.
 
 This is an experimental hardware preview. A successful simulated run cannot qualify a physical Ultimate. [Machine guides and printable test sheet](https://petsgi.org/uci/).
 

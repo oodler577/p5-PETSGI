@@ -85,9 +85,9 @@ def emulator(name,reu=False):
     cmd=['xvfb-run','-a','x64sc','-default','-directory',rom,'-warp','+sound',
          '-remotemonitor','-remotemonitoraddress','ip4://127.0.0.1:%d'%port,
          '-autostartprgmode','1','-autostart',str(prgs/(name+'.PRG'))]
-    if name=='DISK':
-        cmd[-2:]=['-drive8type','1541','-drive8truedrive','-8',str(prgs/'PETSGI.d64'),'-autostart',str(prgs/'PETSGI.d64')+':petsgi']
-    if os.getenv("REALTIME") and name!='DISK':
+    if name in ("DISK","LOADERDISK"):
+        cmd[-2:]=['-drive8type','1541','-drive8truedrive','-8',str(prgs/'PETSGI.d64'),'-autostart',str(prgs/'PETSGI.d64')+(":petsgi" if name=="DISK" else ":petsgi-uci")]
+    if os.getenv("REALTIME") and name not in ("DISK","LOADERDISK"):
         cmd.remove('-warp')
         cmd+=['-speed','100']
     if reu:cmd+=['-reu','-reusize','256']

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and verify seven Ultimate PRGs, disk, and downloadable source kit."""
+"""Build and verify eight Ultimate PRGs, disk, and downloadable source kit."""
 import argparse, hashlib, shutil, subprocess, zipfile
 from pathlib import Path
 src=Path(__file__).resolve().parent
@@ -13,7 +13,8 @@ if out==src or src in out.parents or (root/'lib/PETSGI.pm').exists() and (root==
 build=out/'build'
 build.mkdir(parents=True,exist_ok=True)
 names='PETSGI HELLO STATUS CONFERENCE SANTA GUESTBOOK UCIDIAG'.split()
-for fn in ('main.c','cache.c','cache.h','ascii.h','net.c','net.h','xfer.s','xfer.h'):
+for fn in ('main.c','cache.c','cache.h','ascii.h','net.c','net.h','xfer.s','xfer.h',
+           'gate.s','loader.c','loader.cfg','profile.c','profile.h'):
     shutil.copyfile(src/fn,build/fn)
 def run(*cmd):
     subprocess.run(cmd,cwd=build,check=True,stdout=subprocess.DEVNULL)
@@ -32,6 +33,17 @@ for i,name in enumerate(names):
     path.write_bytes(data)
     files.append(path)
     cmd+=['-write',path.name,name.lower()]
+run('cl65','-t','c64','-C','loader.cfg','-D','PETSGI_LOADER','-Oirs','-Ln','loader.sym',
+    '-m','loader.map','-o','PETSGI-UCI.PRG','gate.s','loader.c','profile.c','net.c','xfer.s')
+loader=build/'PETSGI-UCI.PRG'
+image=loader.read_bytes()
+if image[:14]!=bytes.fromhex('01 08 0b 08 0a 00 9e 32 30 36 31 00 00 00'):
+    raise ValueError('bad loader entry point')
+if not all(image[257+3*i]==0x4c for i in range(10)):
+    raise ValueError('missing resident SYS table')
+names.append('PETSGI-UCI')
+files.append(loader)
+cmd+=['-write',loader.name,'petsgi-uci']
 run(*cmd)
 files.append(build/disk)
 # Check directory bytes too. The PETSCII name in LOAD must match exactly.
@@ -59,7 +71,7 @@ with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
     for p in files+[sums]:add(p,p.name)
     add(src/'README.md','README.md')
     for p in sorted(src.iterdir()):
-        if p.is_file() and p.suffix in ('.c','.s','.h','.py','.md','.conf'):
+        if p.is_file() and p.suffix in ('.c','.s','.h','.py','.md','.conf','.cfg'):
             add(p,'client/ultimate/'+p.name)
     for p in sorted((src/'tests').glob('*')):
         if p.suffix in ('.c','.s','.py','.h'):add(p,'client/ultimate/tests/'+p.name)
@@ -67,4 +79,4 @@ with zipfile.ZipFile(archive) as z:
     if z.testzip():raise ValueError('ZIP CRC failed')
 (build/'SHA256SUMS.txt').write_text(sums.read_text()+sha(archive))
 print((build/'SHA256SUMS.txt').read_text(),end='')
-print('Verified seven PRGs with BASIC startup, D64 directory and readback.')
+print('Verified eight PRGs with BASIC startup, D64 directory and readback.')

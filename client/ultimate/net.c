@@ -11,7 +11,14 @@
 #pragma charmap (13, 13)
 #endif
 
+#ifdef PETSGI_LOADER
+/* The URL editor accepts only an explicit host and path, without userinfo,
+ * control characters, redirects or scheme changes. Other clients stay fixed. */
+char prg_host[64], prg_authority[70];
+unsigned prg_port;
+#else
 #define HOST "petsgi.org"
+#endif
 #define EOL "\x0d\x0a"
 #define NETWORK 3
 #define HTTP 6
@@ -136,10 +143,18 @@ byte net_init(void)
 
 static byte tcp_open(void)
 {
+#ifdef PETSGI_LOADER
+    unsigned n = strlen(prg_host) + 1;
+    u_cmd[2] = (byte)prg_port;
+    u_cmd[3] = prg_port >> 8;
+    memcpy(u_cmd+4, prg_host, n);
+    if (!network(7, 4+n) || u_dlen != 1) return fail("TCP OPEN FAILED");
+#else
     u_cmd[2] = 80;
     u_cmd[3] = 0;
     memcpy(u_cmd+4, HOST, sizeof(HOST)); /* DNS uses a terminated hostname */
     if (!network(7, 4+sizeof(HOST)) || u_dlen != 1) return fail("TCP OPEN FAILED");
+#endif
     sock = u_data[0];
     opened = 1;
     return 1;
@@ -179,9 +194,17 @@ static byte send_request(const char *path, const char *post)
      * in the 512-byte command payload. Send the body separately. */
     strcpy(s, post ? "POST " : "GET ");
     strcat(s, path);
+#ifdef PETSGI_LOADER
+    strcat(s, " HTTP/1.0" EOL "Host: ");
+    strcat(s, prg_authority);
+    strcat(s, EOL "User-Agent: PETSGI-UCI/0.008" EOL
+        "Accept: application/octet-stream" EOL
+        "Accept-Encoding: identity" EOL "Connection: close" EOL);
+#else
     strcat(s, " HTTP/1.0" EOL "Host: " HOST EOL
         "User-Agent: PETSGI-UCI/0.008" EOL "Accept: text/plain" EOL
         "Accept-Encoding: identity" EOL "Connection: close" EOL);
+#endif
     if (post) {
         strcat(s, "Content-Type: text/plain" EOL "Content-Length: ");
         decimal(s + strlen(s), n);
@@ -208,6 +231,9 @@ static int parse_header(char *s)
     int code;
     char *e, *field;
     byte have_length = 0;
+#ifdef PETSGI_LOADER
+    byte have_type = 0;
+#endif
     /* Reject bare CR/LF even inside an otherwise ignored field. */
     for (e = s; *e; ++e) {
         if (*e == 13 && e[1] == 10) ++e;
@@ -246,12 +272,20 @@ static int parse_header(char *s)
             } while (digit(*s));
             while (*s == ' ' || *s == 9) ++s;
             if (*s) return fail("BAD CONTENT LENGTH");
+#ifdef PETSGI_LOADER
+        } else if (!strcmp(field, "content-type") && code == 200) {
+            if (have_type++ || strcmp(s, "application/octet-stream"))
+                return fail("EXPECTED A BASIC PROGRAM");
+#endif
         } else if (!strcmp(field, "transfer-encoding") ||
                    !strcmp(field, "content-encoding")) {
             return fail("NEED PLAIN HTTP BODY");
         }
     }
     if (!have_length) return fail("MISSING CONTENT LENGTH");
+#ifdef PETSGI_LOADER
+    if (code == 200 && !have_type) return fail("MISSING PRG CONTENT TYPE");
+#endif
     return code;
 }
 
@@ -301,6 +335,7 @@ static int tcp_receive(void)
     }
 }
 
+#ifndef PETSGI_LOADER
 /* Optional comparison only. Avoid HEAD and never use the HTTP target to
  * send application writes. Keep the first response header under 255 bytes. */
 static int hello_http(const char *path)
@@ -332,6 +367,8 @@ static int hello_http(const char *path)
     return code;
 }
 
+#endif
+
 int net_request(const char *path, const char *post, byte use_http)
 {
     const char *s;
@@ -339,7 +376,11 @@ int net_request(const char *path, const char *post, byte use_http)
     net_error[0] = net_body[0] = 0;
     net_len = 0;
     if (!ready || !u_signature()) return fail("CHECK COMMAND INTERFACE");
+#ifdef PETSGI_LOADER
+    if (post || use_http || !path || *path != '/' || strlen(path) > PATH_LIMIT)
+#else
     if (!path || strncmp(path, "/uci/", 5) || strlen(path) > PATH_LIMIT)
+#endif
         return fail("BAD PETSGI PATH");
     for (s = path; *s; ++s)
         if (*s <= 32 || (byte)*s >= 127 || *s == '#') return fail("BAD PATH BYTE");
@@ -348,11 +389,15 @@ int net_request(const char *path, const char *post, byte use_http)
         for (s = post; *s; ++s)
             if (*s < 32 || (byte)*s >= 127) return fail("BAD POST BYTE");
     }
+#ifdef PETSGI_LOADER
+    if (tcp_open()) {
+#else
     if (use_http) {
         if (post || (strcmp(path, "/uci/c64u/hello") && strcmp(path, "/uci/c64/hello")))
             return fail("HTTP TARGET HELLO ONLY");
         code = hello_http(path);
     } else if (tcp_open()) {
+#endif
         if (send_request(path, post)) code = tcp_receive();
         tcp_close();
     }

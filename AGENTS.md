@@ -154,7 +154,9 @@ do not trust Host or user-supplied device labels. Test with private DBs.
 
 Read lib/PETSGI/Manual/Ultimate.pod and docs/ULTIMATE.md. Keep machine
 identity separate from UCI transport. Build in a new scratch directory
-outside the repository. The local 6502 client consumes bounded data.
+outside the repository. PETSGI.PRG consumes bounded data. PETSGI-UCI.PRG
+is the separate RAM loader for restricted BASIC pages. Keep the CGI and
+profile.c in sync and test changes with test-profile.py and vice-loader.py.
 Keep POST tests on isolated databases. Preserve the other interfaces.
 Distinguish the VICE command fixture, py65 register tests, live HTTP
 reads and physical hardware results.

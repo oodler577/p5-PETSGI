@@ -77,7 +77,7 @@
       "interface": "Ultimate Command Interface · TCP",
       "status": "Experimental · Physical tests pending",
       "tag": "C64U / built-in network",
-      "description": "Use the computer’s own Wi-Fi or Ethernet. Launch the 40-column menu from USB or a disk image and press U for C64U.",
+      "description": "Use the computer’s own Wi-Fi or Ethernet. Start either 40-column client and press U for C64U.",
       "guide": "ultimate",
       "device": "ultimate"
     },

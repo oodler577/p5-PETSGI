@@ -1,6 +1,10 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Add PETSGI-UCI.PRG for both Ultimates. A resident loader fetches
+      restricted, tokenized BASIC V2 programs and runs them in memory.
+      Add two read-only CGIs, FTP instructions, a program verifier and
+      VICE tests for repeated page changes and rejected transfers.
     - Add the 0.008 Ultimate hardware preview for Commodore 64 Ultimate
       and C64 with Ultimate-II+. Ship the local 6510 client sources, TCP
       transport, launcher and disk builder, compact GET and POST binding,

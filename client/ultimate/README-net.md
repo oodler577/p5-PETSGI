@@ -1,5 +1,9 @@
 # PETSGI on the Ultimate Command Interface
 
+These notes describe PETSGI.PRG and its six direct launchers. The separate
+PETSGI-UCI.PRG loader shares the TCP driver and checks a strict executable
+page format. See README.md and PETSGI::Manual::Ultimate.
+
 The C64 client opens a TCP connection to `petsgi.org` on port 80. It runs
 locally. Downloads are bounded data for local screens or the diagnostic byte
 pattern. There is no dependency on a PC, a mapped disk, remote-control

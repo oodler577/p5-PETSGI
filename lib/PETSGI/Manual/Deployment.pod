@@ -273,7 +273,10 @@ its Perl_5 license, and third-party assets retain their original notices.
 The native Ultimate routes use the C</uci/> prefix and a local C64
 client. L<PETSGI::Manual::Ultimate> covers the client build, reference
 CGIs, private data paths, Apache include and test procedures. Keep
-the separate C</ml/> routes for IEC clients.
+the separate C</ml/> routes for IEC clients. The two F<ultimate/prg.cgi>
+endpoints also serve generated BASIC over C</uci/c64/prg> and
+C</uci/c64u/prg>. Preserve Content-Length and disable compression
+and redirects for these requests.
 
 =head1 SHORT REFERENCE URLS
 

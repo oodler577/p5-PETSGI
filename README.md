@@ -14,6 +14,10 @@ C64 Ultimate and C128. See the wiki for tested configurations and limits.
 
 ## Ultimate 0.008 hardware preview
 
+[PETSGI-UCI.PRG](https://petsgi.org/downloads/ultimate/PETSGI-UCI.PRG)
+runs CGI-generated BASIC V2 programs directly in RAM. Use the
+[FTP instructions](client/ultimate/README.md) to install without USB.
+
 [Get PETSGI.PRG and the disk image](https://petsgi.org/uci/) for the
 Commodore 64 Ultimate and C64 with Ultimate-II+. Enable Command Interface,
 connect to your network and run PETSGI.PRG from USB. Select U or C and

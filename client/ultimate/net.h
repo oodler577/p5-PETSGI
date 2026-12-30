@@ -7,6 +7,11 @@ extern unsigned char net_http;       /* HTTP target answered IDENTIFY */
 extern unsigned char net_body[4097]; /* binary data plus trailing zero */
 extern unsigned net_len;
 
+#ifdef PETSGI_LOADER
+extern char prg_host[64], prg_authority[70];
+extern unsigned prg_port;
+#endif
+
 /* Returns 1 when a configured network interface is available. */
 unsigned char net_init(void);
 
