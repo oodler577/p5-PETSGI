@@ -12,7 +12,7 @@ sub new {
     my $db=DBI->connect('dbi:SQLite:dbname='.$o{db},'','',{RaiseError=>1,PrintError=>0,AutoCommit=>1});
     $db->sqlite_busy_timeout(5000);
     my %allowed=(x16=>{serialcard=>1,meatloaf=>1},pet40=>{'petdisk-max'=>1},
-        c64=>{meatloaf=>1},c128=>{meatloaf=>1},c64u=>{meatloaf=>1});
+        c64=>{meatloaf=>1,ultimate=>1},c128=>{meatloaf=>1},c64u=>{meatloaf=>1,ultimate=>1});
     my ($platform,$interface)=@o{qw(platform interface)};
     die "invalid guestbook origin" if (defined $platform || defined $interface) &&
         !(defined $platform && defined $interface && $allowed{$platform} && $allowed{$platform}{$interface});
@@ -41,6 +41,11 @@ sub _origin_columns {
 }
 sub origin_label {
     my ($r)=@_;
+    if (($r->{interface}//'') eq 'ultimate') {
+        return 'C64 Ultimate / UCI' if ($r->{platform}//'') eq 'c64u';
+        return 'C64 / Ultimate II+' if ($r->{platform}//'') eq 'c64';
+        return 'Unknown';
+    }
     my %machine=(x16=>'X16',pet40=>'PET 4032',c64=>'C64 / GO64',c128=>'C128',c64u=>'C64 Ultimate');
     my %access=(serialcard=>'Serialcard',meatloaf=>'Meatloaf','petdisk-max'=>'PETdisk MAX');
     return 'Unknown' unless $machine{$r->{platform}//''} && $access{$r->{interface}//''};
