@@ -68,6 +68,9 @@ sub cgi_path {
     my ($cgi)=@_;
     return 'cgi-bin/'.$cgi unless $short_urls;
     if ($cgi =~ m{\A([^/]+)/meatloaf/([a-z0-9-]+)\.cgi\z}) { return "ml/$1/$2" }
+    if ($cgi =~ m{\A(c64u?)/ultimate/(hello|status|conference|santa|guestbook|diagnostics)\.cgi\z}) {
+        return "uci/$1/$2";
+    }
     if ($cgi =~ m{\Apet40/petdisk-max/([a-z0-9-]+)\.cgi\z}) { return "pet/$1" }
     if ($cgi =~ m{\Ax16/serialcard/([a-z0-9-]+)\.cgi\z}) {
         my %short=('hello-world'=>'hello',x16files=>'files',wikipedia=>'wiki',conference=>'conf');
@@ -79,7 +82,8 @@ sub connect_link {
     my ($a,$root)=@_;
     return html_link($prefix.$a->{public_path},'Downloads and setup','button') if $a->{public_path};
     my $path=cgi_path($a->{cgi});
-    my $link=html_link($root.$path,'Connect / CGI','button');
+    my $label=$a->{menu_key} ? 'Browser guide' : 'Connect / CGI';
+    my $link=html_link($root.$path,$label,'button');
     return $path eq 'cgi-bin/'.$a->{cgi} ? $link : $link.' '.html_link($root.'cgi-bin/'.$a->{cgi},'Original CGI');
 }
 sub view_link {
@@ -89,6 +93,10 @@ sub view_link {
 sub assets {
     my ($a,$root)=@_;
     return '' unless $a->{prg};
+    if ($a->{menu_key}) {
+        (my $name=$a->{prg})=~s{.*/}{};
+        return html_link($root.'downloads/'.$a->{prg},$name).' '.html_link($root.'downloads/'.$a->{zip},'ZIP');
+    }
     return html_link($root.'downloads/'.$a->{zip},'ZIP').' '.'<a download href="'.esc($root.'downloads/'.$a->{prg}).'">PRG</a>';
 }
 sub shortcode {
@@ -109,13 +117,65 @@ sub standalone_link {
         ' · '.html_link($root.'shared-hosting/index.html#examples','Deploy it').
         ($e->{configure_directory}?' (directory required)':$e->{id} eq 'x16-conference'?' (intro only)':$e->{id} eq 'x16-serial-music'?' (music only)':'').'</small>';
 }
+# Both Ultimate profiles use the same locally installed client. The CGI
+# supplies records, so the application links point at the packaged PRGs.
+sub ultimate_downloads {
+    my ($root)=@_;
+    my $base=$root.'downloads/ultimate/';
+    my ($entry)=grep { $_->{platform} eq 'uci/c64u' && $_->{id} eq 'hello' } @{$data->{apps}};
+    my $links='<div class="actions">'.
+        html_link($base.'PETSGI.PRG','Download PETSGI.PRG','button').' '.
+        html_link($root.'downloads/'.$entry->{zip},'ZIP with source','button secondary').' '.
+        html_link($base.'PETSGI.d64','Disk image (D64)').' '.
+        html_link($base.'PETSGI-0.008-Ultimate-Hardware.pdf','Hardware test sheet (PDF)').'</div>';
+    $links.='<p class="notice">The reference client connects to petsgi.org. Rebuild it for your host and CGI paths before distributing it here.</p>' unless $short_urls;
+    return $links;
+}
+sub ultimate_setup {
+    my ($p)=@_;
+    my $built_in=$p->{id} eq 'uci/c64u';
+    my ($key,$other,$label,$machine)= $built_in
+        ? ('U','c64','C64 + Ultimate-II+','c64u')
+        : ('C','c64u','Commodore 64 Ultimate','c64');
+    my $network=$built_in
+        ? q{Connect Ethernet, or open the system menu with <kbd>C=</kbd> + <kbd>RESTORE</kbd> and use <strong>Wi-Fi Network Setup</strong>. With DHCP, check that the active IP address is no longer 0.0.0.0.}
+        : q{Power down the C64 before fitting the cartridge. Connect Ethernet to the Ultimate-II+ and turn the C64 on. Press the middle cartridge button to open the menu. Check for an active IP address.};
+    my $body=ultimate_downloads('../../').
+        q{<h2>Connect and start</h2><ol class="uci-steps"><li>}.$network.q{</li>
+<li>Open the configuration menu with <kbd>F2</kbd> (<kbd>SHIFT</kbd> + <kbd>F1</kbd>). Under Memory, set <strong>Command Interface</strong> to <strong>Enabled</strong>. Leave SoftIEC and remote-control services alone. Use normal C64 speed, 1 MHz.</li>
+<li>Copy <code>PETSGI.PRG</code> to a USB drive, select it in the Ultimate file browser and run it. The single file contains all six choices. Or mount <code>PETSGI.d64</code> on drive 8 and enter both lines at READY.
+<pre>LOAD&quot;PETSGI&quot;,8
+RUN</pre></li>}.
+        qq{<li>Check the profile at startup. Press <kbd>$key</kbd> for }.esc($p->{machine}).q{. Select <kbd>1</kbd> for Hello. Look for <strong>HELLO FROM PERL!</strong> and the right machine. Use <kbd>B</kbd> to return, then <kbd>2</kbd> for Status. Press <kbd>R</kbd> to refresh the UTC clock.</li></ol>
+<p>For another connection, see }.
+        html_link("../$other/index.html",$label).' or '.html_link("../../$machine/meatloaf/index.html",'Meatloaf over IEC').'.</p>';
+    return $body;
+}
+sub ultimate_tests {
+    my ($root)=@_;
+    return q{<section id="checks"><h2>What to try next</h2>
+<p>In a list, use the cursor keys and <kbd>RETURN</kbd> to open an entry. Use <kbd>N</kbd> and <kbd>P</kbd> to page, <kbd>B</kbd> to go back and <kbd>R</kbd> to refresh. Press <kbd>Q</kbd> at the menu to quit.</p>
+<p class="notice"><strong>These are public applications.</strong> The client sends data over plain HTTP. Use fictional names and public greetings only. Press <kbd>RUN/STOP</kbd> to cancel a form.</p>
+<div class="grid uci-cards">
+<article class="card"><h3><kbd>4</kbd> Santa’s Good List</h3><p>Press <kbd>A</kbd> to add a letter. Confirm with <kbd>Y</kbd>. On the saved letter, press <kbd>C</kbd> then <kbd>Y</kbd> for each of two checks. Edit a toy with <kbd>E</kbd> and verify that both checks reset. Visit the workshop with <kbd>W</kbd>.</p>}.
+        html_link($root.'cgi-bin/web/santa.cgi','View the public list').q{</article>
+<article class="card"><h3><kbd>5</kbd> Christmas Guestbook</h3><p>Press <kbd>A</kbd> to sign with a nickname. Confirm once with <kbd>Y</kbd>. Reopen the entry and check that your greeting appears once under the right machine.</p>}.
+        html_link($root.'cgi-bin/web/guestbook.cgi','View the guestbook').q{</article></div>
+<p>Unsure if a save worked? Press <kbd>RETURN</kbd> at the uncertain result to check the original receipt. Look in the browser before trying another submission.</p>
+<h3><kbd>6</kbd> Network diagnostics</h3>
+<p>Press <kbd>T</kbd> and record the ticks for Hello, 257 bytes and 4,096 bytes. Expect three <strong>PASS</strong> results over TCP ($03). If offered, <kbd>H</kbd> then <kbd>Y</kbd> repeats only Hello through the firmware’s HTTP target ($06). Older firmware may lack this option. All six apps use TCP.</p>
+<h3><kbd>3</kbd> Conference and optional REU cache</h3>
+<p>Browse Conference once with the cache off. Press <kbd>N</kbd>, <kbd>N</kbd>, <kbd>P</kbd>. Record the TCP ticks on page two. If your RAM expansion unit (REU) has disposable space, return to the menu and repeat with caching. The return to page two should show REU ticks. Press <kbd>R</kbd> for a fresh copy over TCP.</p>
+<p class="notice"><strong>Pressing Y after K overwrites 8 KiB of REU bank 0 at $C000–$DFFF.</strong> Leave the cache off to preserve that memory. Only opt in with <kbd>K</kbd> then <kbd>Y</kbd> if you can lose those contents.</p>
+<h3>When a check fails</h3><p>If the interface is missing, recheck the Memory setting. If Hello fails, verify the IP address, DNS and outbound access to TCP port 80. Note the firmware build, profile, Wi-Fi or Ethernet, last key and exact message. A working link in a modern browser checks a different path.</p></section>};
+}
 sub app_table {
     my ($apps,$root)=@_;
     return '<div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Connect and explore</th><th scope="col">Client</th></tr></thead><tbody>'.
-        join('',map { '<tr><td><strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).standalone_link($_,$root).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
+        join('',map { '<tr><td>'.($_->{menu_key}?'<kbd>'.esc($_->{menu_key}).'</kbd> ':'').'<strong>'.esc($_->{title}).'</strong><br><small>'.esc($_->{description}).'</small></td><td class="links">'.connect_link($_,$root).' '.view_link($_,$root).shortcode($_).standalone_link($_,$root).'</td><td>'.($_->{prg}?assets($_,$root):$_->{unit}?'Device '.esc($_->{unit}).'<br>'.html_link($root.'cgi-bin/'.$_->{cgi}.'?file='.$_->{program}.'.PRG','Generated PRG'):iec_client($_,$root)).'</td></tr>' } @$apps).
         '</tbody></table></div>';
 }
-my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. PETSGI generates the BASIC programs your computer loads and runs.</p><div class="actions"><a class="button" href="applications/index.html">Browse applications</a><a class="button secondary" href="$suite">Perl128 for C128</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
+my $home=qq{<section class="hero"><div><p class="kicker">Perl · Commodore · Native BASIC</p><h1>Applications for Commodore computers</h1><p class="lede">Choose a machine, download a client, and connect to live Perl CGI applications. Perl can send a BASIC program to run or data for a local application to display.</p><div class="actions"><a class="button" href="applications/index.html">Browse applications</a><a class="button secondary" href="uci/index.html">C64U &amp; Ultimate-II+</a><a class="button secondary" href="$suite">Perl128 for C128</a><a class="button secondary" href="#live">View live data</a><a class="button secondary" href="shared-hosting/index.html">Host your own CGI</a></div></div><figure><img src="assets/x16-santa.png" alt="Santa's Good List running in the X16 emulator" width="624" height="464"><figcaption>A shared SQLite application running as native X16 BASIC.</figcaption></figure></section>
 <section id="applications"><h2>Choose your machine and connection</h2><div class="grid">};
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -126,12 +186,12 @@ for my $d (@$devices) {
     $home.='<article class="card"><h3>'.esc($d->{title}).'</h3><p>'.esc($d->{interface}).'</p><p>'.esc($d->{summary}).'</p>'.html_link("devices/$d->{id}/index.html",'Device overview','button').'</article>';
 }
 $home.=q{</div></section><section id="live"><h2>Explore live applications</h2><div class="grid">
-<article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16, PET, C64 or C128.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a><a href="cgi-bin/c64/meatloaf/santa.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/santa.cgi">C128</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
-<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16, PET, C64 or C128. New greetings show the submitting client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a><a href="cgi-bin/c64/meatloaf/guestbook.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/guestbook.cgi">C128</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
+<article class="card"><h3>Santa's Good List</h3><p>Read the shared fictional ledger. Add and edit letters from the X16, PET, C64, C64U or C128.</p><div class="actions"><a class="button" href="cgi-bin/web/santa.cgi">View Santa's List</a><a href="cgi-bin/x16/serialcard/santa.cgi">Connect on X16</a><a href="cgi-bin/pet40/petdisk-max/santa-write.cgi">Connect on PET</a><a href="cgi-bin/c64/meatloaf/santa.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/santa.cgi">C128</a> <a href="uci/index.html">C64U or Ultimate-II+</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
+<article class="card"><h3>Christmas Guestbook</h3><p>Read the shared community guestbook. Leave a greeting from the X16, PET, C64, C64U or C128. New greetings show the submitting client.</p><div class="actions"><a class="button" href="cgi-bin/web/guestbook.cgi">View Guest Book</a><a href="cgi-bin/x16/serialcard/guestbook.cgi">Sign on X16</a><a href="cgi-bin/pet40/petdisk-max/guestbook.cgi">Sign on PET</a><a href="cgi-bin/c64/meatloaf/guestbook.cgi">C64 / GO64</a><a href="cgi-bin/c128/meatloaf/guestbook.cgi">C128</a> <a href="uci/index.html">C64U or Ultimate-II+</a> <a href="c128/meatloaf/index.html#reu-cache">Optional 1764 cache</a></div></article>
 </div></section><section><h2>All applications by platform</h2>};
 if ($short_urls) {
     $home =~ s{href="cgi-bin/((?:x16/serialcard|pet40/petdisk-max|[^/]+/meatloaf)/[a-z0-9-]+\.cgi)"}{'href="'.cgi_path($1).'"'}ge;
-    $home.='<p>Short URLs use /x16/ for the serial card, /ml/ for Meatloaf and /pet/ for PETdisk MAX. Original CGI paths still work. Use HTTP on vintage clients and HTTPS in your browser.</p>';
+    $home.='<p>Short URLs use /x16/ for the serial card, /ml/ for Meatloaf, /pet/ for PETdisk MAX and /uci/ for Ultimate networking. Original CGI paths still work. Use HTTP on vintage clients and HTTPS in your browser.</p>';
 }
 for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
@@ -147,13 +207,23 @@ for my $a (@{$data->{apps}}) {
     push @{$group{$a->{view} || $a->{id}}},$a;
 }
 my %platform=map {$_->{id}=>$_} @{$data->{platforms}};
-my $browse=q{<h1>Application directory</h1><p class="lede">Pick an application, then the computer and network device you use. Links provide the native LOAD command and downloads.</p><div class="actions"><label for="filter-apps">Filter applications</label><input id="filter-apps" type="search" placeholder="e.g. C128, Santa, PET"><span id="filter-count" role="status"></span></div><div class="grid" id="app-cards">};
+my $browse=q{<h1>Application directory</h1><p class="lede">Pick an application, then the computer and network device you use. Find the setup steps and downloads for your connection.</p><div class="actions"><label for="filter-apps">Filter applications</label><input id="filter-apps" type="search" placeholder="e.g. C128, Santa, PET"><span id="filter-count" role="status"></span></div><div class="grid" id="app-cards">};
 for my $id (sort keys %group) {
     my @apps=@{$group{$id}};
     my $title=$apps[0]{title};
+    my $intro=$apps[0]{description};
+    if ($id eq 'diagnostics') {
+        $title='Network diagnostics';
+        $intro='Check a Meatloaf IEC transfer or test a native Ultimate TCP connection.';
+    } elsif ($id eq 'hello') {
+        $intro='Make a first request and read a greeting from the server.';
+    } elsif ($id eq 'conference') {
+        $title='Conference demo';
+        $intro='Explore the conference examples with the disk or menu for your computer.';
+    }
     my $names=join(', ',map {$platform{$_->{platform}}{tag}} @apps);
-    $browse.='<article class="card"><h2>'.esc($title).'</h2><p>'.esc($apps[0]{description}).'</p><p>'.esc($names).'</p>'.html_link("$id/index.html",'Setup and downloads','button').'</article>';
-    my $body='<h1>'.esc($title).'</h1><p class="lede">'.esc($apps[0]{description}).'</p>';
+    $browse.='<article class="card"><h2>'.esc($title).'</h2><p>'.esc($intro).'</p><p>'.esc($names).'</p>'.html_link("$id/index.html",'Setup and downloads','button').'</article>';
+    my $body='<h1>'.esc($title).'</h1><p class="lede">'.esc($intro).'</p>';
     $body.='<div class="actions">'.view_link($apps[0],'../../').'</div>' if $apps[0]{view};
     if ($id eq 'santa') {
         $body.=q{<h2>Native program previews</h2><p>The C128 edition features a festive Good List, two-check indicators, letter stationery and a workshop progress report. Use either 40 or 80 columns in native BASIC 7. The 1764 is optional.</p><div class="screen-grid"><figure><img class="shot" src="../../assets/c128-santa-40.png" width="384" height="272" alt="Festive Santa Good List on C128 VIC-IIe"><figcaption>C128 · 40-column ledger</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa.png" width="856" height="288" alt="Festive Santa Good List and side-by-side preview on C128 VDC"><figcaption>C128 · 80-column ledger and preview</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa-letter.png" width="384" height="272" alt="Letter to Santa with two check marks on C128"><figcaption>C128 · Letter to Santa</figcaption></figure><figure><img class="shot" src="../../assets/c128-santa-workshop.png" width="384" height="272" alt="Santa workshop statistics and colored readiness bar on C128"><figcaption>C128 · Workshop report</figcaption></figure><figure><img class="shot" src="../../assets/c64-santa.png" width="384" height="272" alt="Santa's Good List in C64 BASIC on stock VICE"><figcaption>C64 · 40 columns</figcaption></figure></div><p class="muted">Stock VICE screenshots with fictional local fixture records.</p>};
@@ -174,12 +244,15 @@ for my $id (sort keys %group) {
         $body.='</div><p class="muted">Stock VICE screenshots with fictional local greetings.</p>';
     }
     if ($id eq 'guestbook' || $id eq 'santa') {
-        $body.=q{<h2>Saving on C64, GO64 and C128</h2><p>Load a fresh copy from the links below. Press <kbd>Y</kbd> once to confirm. Wait for <strong>SAVED SUCCESSFULLY.</strong> on the returned card or letter. If the outcome is unknown, press <kbd>RETURN</kbd> to check just the receipt. Check the list before trying again. Use fictional names and public messages only.</p>};
+        $body.=q{<h2>Saving with Meatloaf on C64, GO64 and C128</h2><p>Load a fresh copy from the links below. Press <kbd>Y</kbd> once to confirm. Wait for <strong>SAVED SUCCESSFULLY.</strong> on the returned card or letter. If the outcome is unknown, press <kbd>RETURN</kbd> to check just the receipt. Check the list before trying again. Use fictional names and public messages only.</p>};
     }
     $body.='<h2>Choose your computer and interface</h2>';
     for my $a (@apps) {
         my $p=$platform{$a->{platform}};
         $body.='<section><h3>'.esc($p->{tag}).'</h3><p class="status">'.esc($p->{status}).'</p><p>'.esc($a->{description}).'</p><div class="actions">'.connect_link($a,'../../').' '.assets($a,'../../').' '.standalone_link($a,'../../').'</div>'.shortcode($a).'<p>'.html_link('../../'.$p->{id}.'/index.html','Platform instructions');
+        if ($p->{guide} eq 'ultimate') {
+            $body.=' · '.html_link('../../uci/index.html','Ultimate menu and disk image').' · Menu key <kbd>'.esc($a->{menu_key}).'</kbd>';
+        }
         if ($p->{id} eq 'c128/meatloaf' && $id =~ /\A(?:santa|guestbook|diagnostics)\z/) {
             $body.=' · '.html_link('../../c128/meatloaf/index.html#reu-cache','Optional 1764 cache and benchmarks');
         }
@@ -190,11 +263,39 @@ for my $id (sort keys %group) {
 }
 $browse.='</div><script src="../assets/filter-apps.js" defer></script>';
 page('applications/index.html','Browse applications',$browse);
-my $dev=q{<h1>Develop with PETSGI</h1><p class="lede">Generate native BASIC programs and implement application logic in Perl CGI. The target, binding, model and rendering layer stay separate.</p><div class="grid"><article class="card"><h2>Try a single CGI</h2><p>Upload a reviewed self-contained example to a Perl CGI host.</p><a href="../shared-hosting/index.html">Shared hosting walkthrough and downloads</a></article><article class="card"><h2>Build from CPAN</h2><pre>cpanm PETSGI</pre><a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">Quick start</a> · <a href="https://metacpan.org/pod/PETSGI::Manual::Keywords">Keywords</a></article><article class="card"><h2>Extend a real application</h2><p>Use the repository CGI, tests and model; database examples require optional DBI and DBD::SQLite.</p><a href="https://github.com/oodler577/p5-PETSGI/tree/main/cgi-bin">CGI examples</a> · <a href="https://github.com/oodler577/p5-PETSGI/wiki">Wiki</a></article><article class="card"><h2>Agent-assisted development</h2><p>Give your agent the project guide and the exact target hardware. Review generated code and verify each claim on that machine.</p><a href="../about-for-ai.md">Context for AI</a> · <a href="https://github.com/oodler577/p5-PETSGI/blob/main/AGENTS.md">AGENTS.md</a></article></div><h2>Compatibility evidence</h2><p>HTTP and PRG validation, stock emulator tests, network-enabled emulator tests and physical hardware tests are distinct. <a href="../devices/meatloaf/index.html">Meatloaf</a> · <a href="../c64/meatloaf/index.html">C64 / GO64</a> · <a href="../c128/meatloaf/index.html">C128</a>.</p>};
+my $dev=q{<h1>Develop with PETSGI</h1><p class="lede">Generate native BASIC programs and implement application logic in Perl CGI. The target, binding, model and rendering layer stay separate.</p><div class="grid"><article class="card"><h2>Try a single CGI</h2><p>Upload a reviewed self-contained example to a Perl CGI host.</p><a href="../shared-hosting/index.html">Shared hosting walkthrough and downloads</a></article><article class="card"><h2>Build from CPAN</h2><pre>cpanm PETSGI</pre><a href="https://metacpan.org/pod/PETSGI::Manual::QuickStart">Quick start</a> · <a href="https://metacpan.org/pod/PETSGI::Manual::Keywords">Keywords</a></article><article class="card"><h2>Extend a real application</h2><p>Use the repository CGI, tests and model; database examples require optional DBI and DBD::SQLite.</p><a href="https://github.com/oodler577/p5-PETSGI/tree/main/cgi-bin">CGI examples</a> · <a href="https://github.com/oodler577/p5-PETSGI/wiki">Wiki</a></article><article class="card"><h2>Agent-assisted development</h2><p>Give your agent the project guide and the exact target hardware. Review generated code and verify each claim on that machine.</p><a href="../about-for-ai.md">Context for AI</a> · <a href="https://github.com/oodler577/p5-PETSGI/blob/main/AGENTS.md">AGENTS.md</a></article></div><h2>Compatibility evidence</h2><p>HTTP and PRG validation, stock emulator tests, network-enabled emulator tests and physical hardware tests are distinct. <a href="../devices/meatloaf/index.html">Meatloaf</a> · <a href="../c64/meatloaf/index.html">C64 / GO64</a> · <a href="../c128/meatloaf/index.html">C128</a> · <a href="../uci/index.html">Ultimate TCP client</a>.</p>};
 page('develop/index.html','Develop',$dev);
 
-my $device_home=q{<h1>Network devices</h1><p class="lede">PETSGI began with PETdisk MAX and Meatloaf: familiar Commodore disk commands become HTTP requests, and a Perl CGI answers with a native program or data. The X16 serialcard uses an explicit HTTP loader instead. The devices are independent of the machine's BASIC rendering target.</p><div class="grid">};
+my $device_home=q{<h1>Network devices</h1><p class="lede">PETSGI began with PETdisk MAX and Meatloaf: familiar Commodore disk commands become HTTP requests, and a Perl CGI answers with a native program or data. The X16 serialcard uses an explicit HTTP loader instead. The C64 Ultimate and Ultimate-II+ cartridge have a native TCP interface that delivers data to a local client.</p><div class="grid">};
 my $wiki='https://github.com/oodler577/p5-PETSGI/wiki/';
+my @ultimate=grep {$_->{guide} eq 'ultimate'} @{$data->{platforms}};
+my $uci=q{<section class="uci-intro"><div><p class="kicker">PETSGI 0.008 · 40 columns · 1 MHz</p>
+<h1>Get online with your Ultimate</h1>
+<p class="lede">Run one small program on either computer. Read and sign the Guestbook, visit Santa’s workshop or test how fast your network brings a page back.</p>}.
+    ultimate_downloads('../').'</div>';
+# Leave a clean single-column layout in source trees without the emulator capture.
+if (-f "$web/public/assets/ultimate-menu.png") {
+    $uci.='<figure><a href="../assets/ultimate-menu.png"><img class="shot" src="../assets/ultimate-menu.png" alt="The C64 menu with numbered choices from Hello World to UCI Diagnostics"></a><figcaption>Menu captured in VICE with simulated UCI.</figcaption></figure>';
+}
+$uci.=q{</section><p>The menu runs locally. It uses the Ultimate Command Interface (UCI) to call a Perl CGI over TCP. You need a working network and the Command Interface setting enabled. No second computer, Meatloaf or firmware modification is required.</p>
+<h2>Which setup do you have?</h2><div class="grid uci-cards">};
+for my $p (@ultimate) {
+    my $key=$p->{id} eq 'uci/c64u'?'U':'C';
+    my $setup=$key eq 'U'?'C64U setup':'Ultimate-II+ setup';
+    $uci.='<article class="card"><h3><kbd>'.$key.'</kbd> '.esc($p->{machine}).'</h3><p>'.esc($p->{description}).'</p>'.
+        html_link('../'.$p->{id}.'/index.html',$setup,'button secondary').'</article>';
+}
+$uci.='</div><p class="status">Experimental · Tests on both physical setups are pending.</p>'.
+    '<h2>Start with Hello</h2><p>Run PETSGI.PRG from the Ultimate file browser. If you prefer a disk, mount PETSGI.d64 on drive 8 and type these two lines.</p><pre>LOAD&quot;PETSGI&quot;,8
+RUN</pre>'.
+    '<p>Select your machine with <kbd>U</kbd> for C64U or <kbd>C</kbd> for C64 with the cartridge. Press <kbd>1</kbd> for a live greeting, then try <kbd>2</kbd> for server status. For a connection check, run '.
+    html_link('../downloads/ultimate/UCIDIAG.PRG','UCIDIAG.PRG').' or press <kbd>6</kbd> at the menu.</p>'.
+    '<p class="notice">The client uses plain HTTP. Keep private details out of the public lists. Start with the optional REU cache off.</p>'.
+    '<div class="actions">'.html_link('../devices/ultimate/index.html','How UCI works').' '.
+    html_link($wiki.$device{ultimate}{wiki},'Technical wiki and hardware checks').' '.
+    html_link('https://github.com/oodler577/p5-PETSGI/tree/main/client/ultimate','Client source').'</div>';
+page('uci/index.html','Ultimate network applications',$uci);
+
 for my $d (@$devices) {
     my @platforms=grep {$_->{device} eq $d->{id}} @{$data->{platforms}};
     die "No platform for $d->{id}" unless @platforms;
@@ -221,8 +322,14 @@ for my $d (@$devices) {
     if ($d->{id} eq 'meatloaf') {
         $body.='<li>'.html_link($suite,'Perl128 for C128').' — 40- and 80-column menu, PRGs and disk images</li>';
     }
-    $body.='</ul><h2>What has been verified</h2><p class="notice">'.esc($d->{evidence}).'</p><h2>Run your own CGI</h2><p>'.html_link("$reference/downloads/standalone/$d->{download}.cgi",$d->{download_name},'button').' '.html_link($root.'shared-hosting/index.html#examples','Deployment instructions').' '.html_link("$reference/cgi-bin/standalone/$d->{download}.cgi",'Live standalone information').'</p>';
-    if ($d->{id} ne 'x16-serialcard') {
+    $body.='</ul><h2>What has been verified</h2><p class="notice">'.esc($d->{evidence}).'</p>';
+    if ($d->{id} eq 'ultimate') {
+        $body.='<h2>Get the client</h2>'.ultimate_downloads($root).
+            '<p>'.html_link($root.'uci/index.html','Choose your Ultimate setup').'</p>';
+    } else {
+        $body.='<h2>Run your own CGI</h2><p>'.html_link("$reference/downloads/standalone/$d->{download}.cgi",$d->{download_name},'button').' '.html_link($root.'shared-hosting/index.html#examples','Deployment instructions').' '.html_link("$reference/cgi-bin/standalone/$d->{download}.cgi",'Live standalone information').'</p>';
+    }
+    if ($d->{id} eq 'meatloaf' || $d->{id} eq 'petdisk-max') {
         $body.='<p>The single-file file service uses a dedicated directory and defaults to read-only. It is an independent Perl implementation of the device-facing protocol, not a public shared disk or the original PHP code.</p>';
     }
     $body.='<h2>Upstream and developer resources</h2><ul>';
@@ -232,7 +339,7 @@ for my $d (@$devices) {
     $body.='<li>'.html_link($wiki.$d->{wiki},'PETSGI technical wiki, protocol and test notes').'</li></ul>';
     page("devices/$d->{id}/index.html",$d->{title},$body);
 }
-$device_home.='</div><p>These are the three current device integrations. Calypsocard is a future access method, not a supported device in this release.</p>';
+$device_home.='</div><p>Calypsocard remains a future access method.</p>';
 page('devices/index.html','Network devices',$device_home);
 my $starter=q{<p class="kicker">Shared hosting · No shell or CPAN required</p><h1>Run your first PETSGI CGI</h1><p class="lede">Upload one Perl file to a web host that supports CGI, check its output in your browser, then LOAD and RUN it on your Commander X16.</p>
 <div class="actions"><a class="button" href="http://petsgi.org/downloads/PETSGI-HELLO-CGI.zip">Download starter ZIP</a><a class="button secondary" href="http://petsgi.org/cgi-bin/starter/hello.cgi?setup=1">Try the reference setup page</a><a href="http://petsgi.org/downloads/hello.cgi.txt" download="hello.cgi">Standalone CGI source</a></div>
@@ -258,6 +365,20 @@ for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
     my $root='../../';
     my $body='<p class="kicker">'.esc($p->{interface}).'</p><h1>'.esc($p->{machine}).'</h1><p class="lede">'.esc($p->{description}).'</p><p class="status">'.esc($p->{status}).'</p><p>'.device_link($p,$root).'</p>';
+    if ($p->{guide} eq 'ultimate') {
+        $body='<div class="uci-machine">'.$body.ultimate_setup($p);
+        $body.='<h2>Applications</h2><p>Press the number in the main menu, or download the individual PRG. Each browser guide explains its CGI.</p>'.
+            app_table(\@apps,$root).ultimate_tests($root).
+            '<div class="actions">'.html_link('../index.html','All Ultimate downloads').' '.
+            html_link($wiki.$device{ultimate}{wiki},'Technical wiki and test notes').' '.
+            html_link('https://github.com/oodler577/p5-PETSGI/tree/main/client/ultimate','Build the client').'</div></div>';
+        page("$p->{id}/index.html",$p->{tag},$body);
+        next;
+    }
+    if ($p->{id} eq 'c64/meatloaf' || $p->{id} eq 'c64u/meatloaf') {
+        my ($machine)=split '/', $p->{id};
+        $body.='<p>Using the Ultimate network directly? '.html_link($root."uci/$machine/index.html",'Open the native TCP setup').'.</p>';
+    }
     if ($p->{guide} eq 'x16') {
         $body.=q{<h2>Hardware and emulator</h2><p>Use the physical Serial &amp; ESP32 Network Card, or the R49 serial-network overlay in <a href="https://github.com/retrodores/x16-for-all-time/releases">X16 For All Time</a>. Select the serial card, 8 MHz 65C02 and 2 MB banked RAM. Emulator testing covers the demo applications; physical card testing is separate.</p>
 <div class="actions"><a class="button" href="../../downloads/PETSGI-X16-ALL.zip">All X16 demo clients</a><a href="../../downloads/x16net.bin">x16net.bin driver</a><a href="https://github.com/oodler577/x16-emulator/releases/tag/serial-network-v0.2.1">R49 serial-network overlay</a><a href="https://github.com/retrodores/x16net">x16net project</a></div>

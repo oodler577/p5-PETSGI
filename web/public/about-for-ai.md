@@ -2,15 +2,15 @@
 
 > PETSGI is an open-source, CGI-first Perl framework that serves native
 > executable Commodore BASIC programs and data to network-connected
-> retro computers. The Perl server generates the response; the real
-> machine or its emulator loads and runs the BASIC. No AI service is
-> required at runtime.
+> retro computers. A machine may load generated BASIC, or run the local
+> Ultimate client and retrieve data to display. No AI service is required
+> at runtime.
 
 Canonical guide: http://petsgi.org/about-for-ai.md  
 Short resource index: http://petsgi.org/llms.txt  
 Project: [PETSGI on GitHub](https://github.com/oodler577/p5-PETSGI)  
-Maintainer: Brett Estrade (OODLER). This guide describes PETSGI 0.007,
-a beta release; consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes)
+Maintainer: Brett Estrade (OODLER). This guide covers the 0.008 development build.
+Consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes)
 and [MetaCPAN](https://metacpan.org/dist/PETSGI) for the current published
 version and the source belonging to that version. Do not mix APIs or
 capability claims from different versions.
@@ -59,6 +59,8 @@ method. See each technical guide for the test conditions.
 | VIC-20 unexpanded / Meatloaf | $1001 | HTTP response and PRG structure tests only, 22 columns |
 | C64 / Meatloaf | $0801 | C64 and GO64 use these 40-column clients. Local VICE and HTTP tests are separate. |
 | C64 Ultimate / Meatloaf | $0801 | C64-compatible BASIC mode; HTTP/PRG tests only |
+| C64 Ultimate / built-in UCI | Local PETSGI.PRG | 40-column TCP client. Physical Wi-Fi and Ethernet tests pending. |
+| C64 / Ultimate-II+ | Same local program | Cartridge Ethernet. Physical tests pending. |
 | C128 / Meatloaf | $1C01 | Native BASIC 7 in 40/80 columns. Stock VICE and HTTP tests are separate. Physical S3 checks are pending. |
 
 These addresses identify executable BASIC programs, not necessarily
@@ -89,6 +91,29 @@ interoperability.
   [connection and application ZIPs](http://petsgi.org/x16/serialcard/),
   [x16net](https://github.com/retrodores/x16net),
   [X16 For All Time](https://github.com/retrodores/x16-for-all-time/releases).
+
+## Native Ultimate networking in 0.008
+
+Choose [C64 Ultimate](https://petsgi.org/uci/c64u/) or
+[C64 with Ultimate-II+](https://petsgi.org/uci/c64/). Both use the
+[same local PRG](https://petsgi.org/downloads/ultimate/PETSGI.PRG).
+Enable Command Interface in the Memory settings, then run the program
+from USB. Alternatively mount [PETSGI.d64](https://petsgi.org/downloads/ultimate/PETSGI.d64)
+as drive 8, enter `LOAD"PETSGI",8` and `RUN`. Choose U for C64U or C
+for the cartridge, then 1 for Hello. No firmware change is required.
+
+The client uses TCP through UCI target $03. The optional H comparison
+in Diagnostics uses $06 for one Hello GET. The reference data routes are
+`/uci/{c64u,c64}/{hello,status,conference,santa,guestbook,diagnostics}`.
+These return data for a local program. They do not accept ML: shortcuts
+or provide a program to LOAD over IEC. Browser guides are available at
+the bare routes with an explicit HTML Accept header. The optional K
+cache applies to Conference only. Y authorizes overwriting REU bank 0
+at $C000–$DFFF (8 KiB). Keep it off for ordinary applications. All
+writes use plain HTTP and fictional public data. After an uncertain
+POST, only check the receipt. See the [test guide](https://github.com/oodler577/p5-PETSGI/wiki/Ultimate-Command-Interface),
+[client sources](https://github.com/oodler577/p5-PETSGI/tree/main/client/ultimate)
+and [binding](https://github.com/oodler577/p5-PETSGI/blob/main/lib/PETSGI/Binding/Ultimate.pm).
 
 ## Perl128 software for the Commodore 128
 

@@ -20,7 +20,7 @@ for my $view (qw(40 80 postcard sign)) {
 for my $guide (qw(c64/meatloaf c128/meatloaf applications/santa applications/guestbook)) {
     like slurp("$out/$guide/index.html"),qr/SAVED SUCCESSFULLY\./,"$guide explains how to verify a save";
 }
-my @pages=('index.html','about-for-ai.md','llms.txt','shared-hosting/index.html','devices/index.html',
+my @pages=('index.html','uci/index.html','about-for-ai.md','llms.txt','shared-hosting/index.html','devices/index.html',
     (map {"devices/$_->{id}/index.html"} @$devices),map {"$_->{id}/index.html"} @{$catalog->{platforms}});
 for my $page (@pages) {
     is slurp("$out/$page"),slurp("web/public/$page"),"$page reproducible";
@@ -54,7 +54,7 @@ for my $name (qw(MENU.PRG PERL128.PRG PERLDOC128.PRG PROVE128.PRG kit.d71 kit.d8
     like $c128,qr{href="/perl128[.]cgi/\Q$name\E"}, "Perl128 file link $name";
 }
 my %device=map { $_->{id} => $_ } @$devices;
-is scalar(keys %device),3,'three current device integrations';
+is_deeply [sort keys %device],[qw(meatloaf petdisk-max ultimate x16-serialcard)],'current device integrations';
 for my $d (@$devices) {
     my $path="devices/$d->{id}/index.html";
     my $html=slurp("$out/$path");
@@ -62,7 +62,12 @@ for my $d (@$devices) {
     like slurp("$out/devices/index.html"),qr{href="\Q$d->{id}\E/index[.]html"}, "$d->{id} in directory";
     like $html,qr{https://github[.]com/oodler577/p5-PETSGI/wiki/\Q$d->{wiki}\E"}, "$d->{id} links to technical wiki";
     like $html,qr{href="../../\Q$d->{demo}\E"}, "$d->{id} live CGI link";
-    like $html,qr{downloads/standalone/\Q$d->{download}\E[.]cgi}, "$d->{id} standalone download";
+    if ($d->{id} eq 'ultimate') {
+        like $html,qr{downloads/ultimate/PETSGI[.]PRG},'Ultimate uses a local network client';
+        unlike $html,qr{downloads/standalone/},'no standalone CGI advertised for Ultimate';
+    } else {
+        like $html,qr{downloads/standalone/\Q$d->{download}\E[.]cgi}, "$d->{id} standalone download";
+    }
     like $html,qr{What has been verified}, "$d->{id} evidence section";
     for my $link (@{$d->{links}}) {
         like $html,qr{\Q$link->[1]\E}, "$d->{id} upstream resource";
@@ -158,4 +163,43 @@ like slurp("$out/x16/serialcard/index.html"), qr{href="../../x16/files"}, 'seria
 like slurp("$custom/x16/serialcard/index.html"), qr{href="../../cgi-bin/x16/serialcard/hello-world[.]cgi"}, 'custom host canonical URLs';
 like slurp("$custom/pet40/petdisk-max/PETDISK-GUESTBOOK.CFG"),qr{8,example.test/cgi-bin/pet40/petdisk-max/guestbook[.]cgi},'custom PET config';
 like slurp("$out/c128/meatloaf/index.html"), qr{HTTP://PETSGI[.]ORG/ML/C128/SANTA}, 'short C128 command';
+my $uci=slurp("$out/uci/index.html");
+like slurp("$out/index.html"),qr{href="uci/index[.]html"},'Ultimate hub on the portal';
+like $uci,qr{src="[.][.]/assets/ultimate-menu[.]png".*VICE with simulated UCI},'menu capture states test boundaries';
+is substr(slurp("web/public/assets/ultimate-menu.png"),0,8),"\x89PNG\r\n\x1a\n",'Ultimate menu capture included';
+like $uci,qr{LOAD&quot;PETSGI&quot;,8\nRUN},'mount the local disk before LOAD';
+my @uci_apps=qw(hello status conference santa guestbook diagnostics);
+for my $page (qw(uci uci/c64u uci/c64 devices/ultimate)) {
+    my $html=slurp("$out/$page/index.html");
+    for my $file (qw(PETSGI.PRG PETSGI.d64 PETSGI-0.008-Ultimate.zip PETSGI-0.008-Ultimate-Hardware.pdf)) {
+        like $html,qr{downloads/ultimate/\Q$file\E"},"$page links $file";
+    }
+    unlike $html,qr{(?:LOAD&quot;(?:ML:|HTTP)|[?]download=1|/PROBE[.]SEQ)}, "$page distinguishes UCI data from IEC operations";
+}
+for my $machine (qw(c64u c64)) {
+    my $guide=slurp("$out/uci/$machine/index.html");
+    my $private=slurp("$custom/uci/$machine/index.html");
+    my $hint=$machine eq 'c64u'?'U':'C';
+    like $uci,qr{href="[.][.]/uci/$machine/index[.]html"}, "$machine profile in Ultimate hub";
+    like $guide,qr{Press <kbd>$hint</kbd> for}, "$machine selects the correct profile";
+    like $guide,qr{Command Interface.*Enabled}, "$machine connection setup";
+    like $guide,qr{8 KiB of REU bank 0 at \$C000.+\$DFFF}, "$machine opt-in cache region";
+    like $guide,qr{RETURN</kbd>.*receipt}, "$machine records how to recheck a write";
+    like $guide,qr{<kbd>T</kbd>.*257 bytes.*4,096 bytes.*\$03.*<kbd>H</kbd>.*\$06}, "$machine TCP test and optional HTTP comparison";
+    unlike $private,qr{href="[^"]*/uci/$machine/(?:hello|status|conference|santa|guestbook|diagnostics)"},'private hosts use canonical CGIs';
+    like $private,qr{Rebuild it for your host},'no implicit custom server support in prebuilt client';
+    my @records=grep {$_->{platform} eq "uci/$machine"} @{$catalog->{apps}};
+    is_deeply [map {$_->{id}} @records],\@uci_apps, "$machine lists the six menu choices";
+    is_deeply [map {$_->{menu_key}} @records],[1..6], "$machine menu positions";
+    for my $id (@uci_apps) {
+        my $prg=($id eq 'diagnostics'?'UCIDIAG':uc $id).'.PRG';
+        like $guide,qr{href="../../downloads/ultimate/\Q$prg\E"}, "$machine $id individual client";
+        like $guide,qr{href="../../uci/$machine/$id"}, "$machine $id short route";
+        like slurp("$out/applications/$id/index.html"),qr{href="../../uci/$machine/$id"}, "$machine $id on application page";
+        like $private,qr{href="../../cgi-bin/$machine/ultimate/$id[.]cgi"}, "$machine $id packaged CGI";
+    }
+}
+my @aliases=sort(slurp("$out/index.html") =~ m{href="uci/([^"]+/[^".]+)"}g);
+my @expected_uci=sort map {("c64/$_","c64u/$_")} @uci_apps;
+is_deeply \@aliases,\@expected_uci,'only the twelve Ultimate data routes use /uci/';
 done_testing;
