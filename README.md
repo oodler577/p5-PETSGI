@@ -12,6 +12,17 @@ C64 Ultimate and C128. See the wiki for tested configurations and limits.
 - [X16 loader and build](client/x16/serialcard/README.md)
 - [CGI and example pages](cgi-bin/x16/serialcard/hello-world.cgi)
 
+## Ultimate 0.008 hardware preview
+
+[Get PETSGI.PRG and the disk image](https://petsgi.org/uci/) for the
+Commodore 64 Ultimate and C64 with Ultimate-II+. Enable Command Interface,
+connect to your network and run PETSGI.PRG from USB. Select U or C and
+press 6 then T. The local program draws data received over native TCP.
+All six applications work without optional caching. Only use fictional
+public data. See the [client guide](client/ultimate/README.md),
+[hardware checks](docs/ULTIMATE.md) and [POD](lib/PETSGI/Manual/Ultimate.pod).
+Both physical configurations still need acceptance testing.
+
 ## Install and try it
 
 Use Perl 5.16 or newer. Install the published release with `cpanm PETSGI`.

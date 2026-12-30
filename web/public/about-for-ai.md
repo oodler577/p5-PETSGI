@@ -10,7 +10,7 @@ Canonical guide: http://petsgi.org/about-for-ai.md
 Short resource index: http://petsgi.org/llms.txt  
 Project: [PETSGI on GitHub](https://github.com/oodler577/p5-PETSGI)  
 Maintainer: Brett Estrade (OODLER). This guide covers the 0.008 development build.
-Consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes)
+Consult [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/ultimate-008/Changes)
 and [MetaCPAN](https://metacpan.org/dist/PETSGI) for the current published
 version and the source belonging to that version. Do not mix APIs or
 capability claims from different versions.
@@ -112,8 +112,8 @@ cache applies to Conference only. Y authorizes overwriting REU bank 0
 at $C000–$DFFF (8 KiB). Keep it off for ordinary applications. All
 writes use plain HTTP and fictional public data. After an uncertain
 POST, only check the receipt. See the [test guide](https://github.com/oodler577/p5-PETSGI/wiki/Ultimate-Command-Interface),
-[client sources](https://github.com/oodler577/p5-PETSGI/tree/main/client/ultimate)
-and [binding](https://github.com/oodler577/p5-PETSGI/blob/main/lib/PETSGI/Binding/Ultimate.pm).
+[client sources](https://github.com/oodler577/p5-PETSGI/tree/ultimate-008/client/ultimate)
+and [binding](https://github.com/oodler577/p5-PETSGI/blob/ultimate-008/lib/PETSGI/Binding/Ultimate.pm).
 
 ## Perl128 software for the Commodore 128
 
@@ -284,7 +284,7 @@ substitute for source/API validation.
 
 | Question | Primary reference |
 | --- | --- |
-| What is PETSGI? | [Main POD and entry points (PETSGI.pm)](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI.pm) |
+| What is PETSGI? | [Main POD and entry points (PETSGI.pm)](https://raw.githubusercontent.com/oodler577/p5-PETSGI/ultimate-008/lib/PETSGI.pm) |
 | What commands should I try first? | [QuickStart](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI/Manual/QuickStart.pod) |
 | What keywords, arguments and limits are supported? | [Keywords](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI/Manual/Keywords.pod) |
 | How do I make pages, menus, readers and forms? | [Cookbook](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI/Manual/Cookbook.pod) |

@@ -12,12 +12,12 @@
 - [About PETSGI for AI](http://petsgi.org/about-for-ai.md): Canonical Markdown context guide covering architecture, supported devices and evidence, commands, deployment, APIs, source and how to find answers. Read this first.
 - [Project and source](https://github.com/oodler577/p5-PETSGI): Editable Perl library, CGI drivers, clients and tests.
 - [Published distribution](https://metacpan.org/dist/PETSGI): Published CPAN version, module POD and release archive.
-- [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/Changes): Release history; this guide covers development build 0.008.
+- [Changes](https://raw.githubusercontent.com/oodler577/p5-PETSGI/ultimate-008/Changes): Release history; this guide covers development build 0.008.
 - [Project wiki](https://github.com/oodler577/p5-PETSGI/wiki): Device-specific compatibility, examples and instructions.
 
 ## Installed POD (raw source)
 
-- [PETSGI](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI.pm): Framework overview and public entry points.
+- [PETSGI](https://raw.githubusercontent.com/oodler577/p5-PETSGI/ultimate-008/lib/PETSGI.pm): Framework overview and public entry points.
 - [QuickStart](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI/Manual/QuickStart.pod): Offline HELLO.PRG and upload-only starter.
 - [Keywords](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI/Manual/Keywords.pod): Page, navigation, reader, form and BASIC source APIs.
 - [Cookbook](https://raw.githubusercontent.com/oodler577/p5-PETSGI/main/lib/PETSGI/Manual/Cookbook.pod): Working application patterns.

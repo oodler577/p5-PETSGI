@@ -268,6 +268,13 @@ All distributed CGI entry points carry their own MIT notice, so users
 may copy and adapt the driver scripts. The distribution itself keeps
 its Perl_5 license, and third-party assets retain their original notices.
 
+=head1 ULTIMATE COMMAND INTERFACE
+
+The native Ultimate routes use the C</uci/> prefix and a local C64
+client. L<PETSGI::Manual::Ultimate> covers the client build, reference
+CGIs, private data paths, Apache include and test procedures. Keep
+the separate C</ml/> routes for IEC clients.
+
 =head1 SHORT REFERENCE URLS
 
 The reference VPS offers C</ml/c128/santa> (Meatloaf),

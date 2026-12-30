@@ -3,7 +3,7 @@ package PETSGI;
 use strict;
 use warnings;
 
-our $VERSION = '0.007';
+our $VERSION = '0.008';
 
 sub run {
     my ($class, %args) = @_;
@@ -58,9 +58,14 @@ locally, or visit L<http://petsgi.org/shared-hosting/> for downloadable
 single-file CGI examples that need no CPAN installation on the hosting
 account. The synopsis below is a CGI for the X16 serial card.
 
+On a stock Commodore 64 Ultimate or a C64 with Ultimate-II+, run the
+L<local Ultimate client|https://petsgi.org/uci/> from USB or a D64. It
+uses UCI TCP sockets to fetch data, display pages and submit forms.
+See L<PETSGI::Manual::Ultimate> for installation and hardware tests.
+
 =head1 BETA STATUS
 
-PETSGI 0.007 is a beta release. Keywords may be added, renamed, or removed.
+PETSGI 0.008 is a hardware preview. Keywords may be added, renamed, or removed.
 Their meaning and the steps for setting up an application may change from
 release to release. Check F<Changes> and the documentation for the version
 you install.
@@ -203,6 +208,11 @@ The page, navigation and reader keyword reference.
 =item L<PETSGI::Manual::Cookbook>
 
 Recipes for executable BASIC pages, menus and readers.
+
+=item L<PETSGI::Manual::Ultimate>
+
+C64 Ultimate and C64 with Ultimate-II+. Native TCP, optional Conference
+cache, server setup, Guestbook attribution and physical checks.
 
 =item L<PETSGI::Manual::Meatloaf>
 

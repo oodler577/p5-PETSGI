@@ -293,7 +293,7 @@ RUN</pre>'.
     '<p class="notice">The client uses plain HTTP. Keep private details out of the public lists. Start with the optional REU cache off.</p>'.
     '<div class="actions">'.html_link('../devices/ultimate/index.html','How UCI works').' '.
     html_link($wiki.$device{ultimate}{wiki},'Technical wiki and hardware checks').' '.
-    html_link('https://github.com/oodler577/p5-PETSGI/tree/main/client/ultimate','Client source').'</div>';
+    html_link('https://github.com/oodler577/p5-PETSGI/tree/ultimate-008/client/ultimate','Client source').'</div>';
 page('uci/index.html','Ultimate network applications',$uci);
 
 for my $d (@$devices) {
@@ -371,7 +371,7 @@ for my $p (@{$data->{platforms}}) {
             app_table(\@apps,$root).ultimate_tests($root).
             '<div class="actions">'.html_link('../index.html','All Ultimate downloads').' '.
             html_link($wiki.$device{ultimate}{wiki},'Technical wiki and test notes').' '.
-            html_link('https://github.com/oodler577/p5-PETSGI/tree/main/client/ultimate','Build the client').'</div></div>';
+            html_link('https://github.com/oodler577/p5-PETSGI/tree/ultimate-008/client/ultimate','Build the client').'</div></div>';
         page("$p->{id}/index.html",$p->{tag},$body);
         next;
     }

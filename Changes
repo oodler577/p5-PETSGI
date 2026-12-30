@@ -1,6 +1,16 @@
 Revision history for PETSGI
 
 {{$NEXT}}
+    - Add the 0.008 Ultimate hardware preview for Commodore 64 Ultimate
+      and C64 with Ultimate-II+. Ship the local 6510 client sources, TCP
+      transport, launcher and disk builder, compact GET and POST binding,
+      per-machine routes and setup guides. Keep the REU cache optional.
+    - Reuse shared Santa and Guestbook data, show Ultimate origins and
+      look up uncertain transactions by full token without resubmission.
+    - Add VICE client and REU fixtures with private databases, compiled
+      6502 register tests and opt-in read-only reference-server checks.
+
+    Pending 0.007 work
     - Show all 18 verified Meatloaf shortcodes in the C64, C128 and X16
       reference guides and browser views. Keep private deployments separate.
     - Send C64/GO64 and C128 Santa and Guestbook writes with Meatloaf

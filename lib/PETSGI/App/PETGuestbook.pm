@@ -41,7 +41,7 @@ sub _screen {
     my ($s,$limit)=@_;
     $s='' unless defined $s;
     $s=uc $s;
-    $s =~ s/[^A-Z0-9 .'\-\/!?:]/?/g;
+    $s =~ s/[^A-Z0-9 .'\-\/+!?:]/?/g;
     return substr($s,0,$limit||38);
 }
 sub _page {

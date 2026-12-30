@@ -1,6 +1,6 @@
 # PETSGI development guide
 
-PETSGI 0.005 is a beta CGI-first Perl framework for Commodore applications.
+PETSGI 0.008 is a beta CGI-first Perl framework for Commodore applications.
 Read the checked-out version's POD before writing code; keywords and
 deployment instructions may change. Use only documented interfaces.
 Start with lib/PETSGI/Manual/{QuickStart,Keywords,Cookbook,Deployment,Extending,AgenticDevelopment}.pod.
@@ -149,6 +149,15 @@ same Santa and Guestbook models. A stock BASIC LOAD chains each screen;
 bounded sequential writes go to WRITE.SEQ, then a read-only nonce receipt.
 Do not modify Meatloaf firmware. Preserve the canonical server URL and
 do not trust Host or user-supplied device labels. Test with private DBs.
+
+## Native Ultimate (0.008)
+
+Read lib/PETSGI/Manual/Ultimate.pod and docs/ULTIMATE.md. Keep machine
+identity separate from UCI transport. Build in a new scratch directory
+outside the repository. The local 6502 client consumes bounded data.
+Keep POST tests on isolated databases. Preserve the other interfaces.
+Distinguish the VICE command fixture, py65 register tests, live HTTP
+reads and physical hardware results.
 
 ## Native C128 BASIC 7 (0.005)
 
