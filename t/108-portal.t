@@ -205,4 +205,22 @@ for my $machine (qw(c64u c64)) {
 my @aliases=sort(slurp("$out/index.html") =~ m{href="uci/([^"]+/[^".]+)"}g);
 my @expected_uci=sort map {("c64/$_","c64u/$_")} @uci_apps;
 is_deeply \@aliases,\@expected_uci,'only the twelve Ultimate data routes use /uci/';
+for my $page (qw(devices/meatloaf c128/meatloaf c64/meatloaf c64u/meatloaf vic20/meatloaf x16/meatloaf)) {
+    for my $dir ($out,$custom) {
+        my $h=slurp("$dir/$page/index.html");
+        like $h,qr{href="../../devices/meatloaf/serial-console/index[.]html"},"$page permanent setup link";
+        like $h,qr{Meatloaf-Serial-Console-Setup},"$page wiki link";
+    }
+}
+my $serial=slurp("$out/devices/meatloaf/serial-console/index.html");
+like $serial,qr{<strong>Make sure your USB cable supports data transfer[.]</strong>},'prominent USB cable warning';
+like $serial,qr{<pre>config devices[.]iec[.]10[.]enabled 1\nconfig load\niec</pre>},'device 10 setup fenced code';
+like $serial,qr{PEEK\(186\)},'last LOAD device explained';
+like $serial,qr{Start Serial Monitor},'browser primary';
+like $serial,qr{115200,8,n,1,N},'PuTTY fallback';
+like $serial,qr{America/Chicago},'timezone';
+like $serial,qr{#10: drive +active},'actual power-cycle evidence';
+like $serial,qr{https://github[.]com/idolpx/meatloaf/blob/},'upstream config references';
+like $serial,qr{<table>},'rendered quick reference';
+unlike $serial,qr{\x60\x60\x60},'no raw fences';
 done_testing;

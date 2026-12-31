@@ -22,6 +22,56 @@ L<HTTP client guide|https://github.com/idolpx/meatloaf/blob/985e6f45/docs/http-f
 Firmware behavior described here comes from that version's source;
 test on the actual hardware or a verified emulator before publishing.
 
+=head1 KEEP A REAL DISK ON DEVICE 8
+
+Meatloaf can coexist with a physical Commodore drive. A useful configuration
+is a 1571 or 1581 on its traditional IEC unit 8 for local programs and
+source files, with Meatloaf on unit 10 for network applications. This is
+especially convenient when developing with Perl128 and p8vi on a C128.
+The same general arrangement works on other compatible IEC machines.
+
+For the physical ESP32-S3, the author confirmed persistent configuration
+through the browser-based serial monitor at L<https://flash.meatloaf.cc/>.
+Use a data-capable USB cable. Connect, select the serial port, wait for
+hardware detection, start the serial monitor and press ENTER. There is
+no need to flash new firmware. With the physical unit 8 disconnected,
+enter these commands in the Meatloaf console, not in Commodore BASIC:
+
+  iec
+  config devices.iec.10.enabled 1
+  config load
+  iec
+  config devices.iec.8.enabled 0
+  config load
+  iec
+
+Confirm 10 active and 8 inactive, then power-cycle and verify again.
+Settings save automatically to the active configuration storage;
+the reload command applies them to the running devices. Leave other
+IEC units unchanged. Check the full setup guide for storage precedence,
+timezone, restoring unit 8 and troubleshooting. Do not attach two
+active peripherals at the same IEC address.
+
+  LOAD"ML:C128SANTA",10
+  RUN
+
+The native C64 and C128 Santa and Guestbook clients capture the KERNAL
+device number with C<U=PEEK(186)> at startup; values outside 8 through
+15 fall back to 8. They use C<LOAD Z$,U> for subsequent pages and
+C<OPEN 2,U,2,Z$> for explicit HTTP POSTs. This is detection of the last
+LOAD device, not detection of the Meatloaf hardware. RUN immediately
+after loading; unrelated IEC operations can overwrite the KERNAL
+device number. Loading directly from 10 therefore sends subsequent
+network operations to 10, allowing the real drive to remain on 8.
+Other platform clients have their own device configuration. A
+physical dual-device write test of the complete arrangement remains
+distinct from the author's confirmed console configuration.
+
+See L<Meatloaf Serial Console Setup|https://petsgi.org/devices/meatloaf/serial-console/>
+and the L<GitHub wiki guide|https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-Serial-Console-Setup>.
+The source distribution includes F<docs/MEATLOAF-SERIAL-CONSOLE.md>.
+For upstream firmware and help see L<https://github.com/idolpx/meatloaf>.
+
 =head1 CHOOSE A WIRE CONTRACT
 
 A Meatloaf is an IEC peripheral with a network client. There are two

@@ -57,6 +57,58 @@ sub page {
     (my $html=$template)=~s/\{\{(\w+)\}\}/$v{$1}/ge;
     write_text($name,$html);
 }
+# Render the deliberately small Markdown subset used by the serial guide.
+# Escape all prose and code; only explicitly authored HTTP links are links.
+sub guide_inline {
+    my ($s)=@_;
+    my $out='';
+    while ($s =~ /\A(.*?)((?:\[([^\]]+)\]\((https?:\/\/[^ )]+)\))|(?:\*\*([^*]+)\*\*)|(?:`([^`]+)`))/s) {
+        my ($pre,$link,$label,$href,$bold,$code)=($1,$2,$3,$4,$5,$6);
+        my $len=length($pre)+length($link);
+        $out.=esc($pre);
+        $out.=defined($href)?html_link($href,$label):defined($bold)?'<strong>'.esc($bold).'</strong>':'<code>'.esc($code).'</code>';
+        substr($s,0,$len,'');
+    }
+    return $out.esc($s);
+}
+sub serial_guide {
+    my @lines=split /\n/,read_file("$Bin/../docs/MEATLOAF-SERIAL-CONSOLE.md",'<:encoding(UTF-8)');
+    my $html='';
+    while (@lines) {
+        my $l=shift @lines;
+        next if $l eq '';
+        if ($l =~ /^(`{3})\w*$/) {
+            my @code;push @code,shift @lines while @lines && $lines[0] ne '```';
+            die 'unclosed guide fence' unless @lines;
+            shift @lines;$html.='<pre>'.esc(join("\n",@code)).'</pre>';
+        } elsif ($l =~ /^(#{1,3}) (.*)$/) {
+            my $n=length($1);$html.="<h$n>".guide_inline($2)."</h$n>";
+        } elsif ($l =~ /^\|/) {
+            my @rows=($l);push @rows,shift @lines while @lines && $lines[0]=~/^\|/;
+            $html.='<div class="table-wrap"><table>';
+            for my $i (0..$#rows) {
+                next if $rows[$i]=~/^\|[\s|:-]+$/;
+                my @cells=split /\|/,$rows[$i];shift @cells;
+                my $tag=$i?'td':'th';
+                $html.='<tr>'.join('',map {s/^\s+|\s+$//g;"<$tag>".guide_inline($_)."</$tag>"} @cells).'</tr>';
+            }
+            $html.='</table></div>';
+        } elsif ($l =~ /^(?:- |\d+\. )/) {
+            my $list=$l =~ /^-/ ? 'ul':'ol';
+            my @items=($l);push @items,shift @lines while @lines && $lines[0]=~/^(?:- |\d+\. )/;
+            $html.="<$list>".join('',map {s/^(?:- |\d+\. )//;'<li>'.guide_inline($_).'</li>'} @items)."</$list>";
+        } else {
+            $html.='<p>'.guide_inline($l).'</p>';
+        }
+    }
+    return $html;
+}
+sub serial_setup_link {
+    my ($root)=@_;
+    return '<section><h2>Configuring your Meatloaf</h2><p>Keep a physical floppy drive on device 8 and assign Meatloaf to device 10. Learn how to use the built-in browser serial console or PuTTY, check network settings and correct the time zone.</p>'.
+        html_link($root.'devices/meatloaf/serial-console/index.html','Meatloaf Serial Console Setup','button').' '.
+        html_link('https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-Serial-Console-Setup','Wiki guide').'</section>';
+}
 sub device_link {
     my ($p,$root)=@_;
     my $d=$device{$p->{device}} or die "Unknown device for $p->{id}\n";
@@ -277,7 +329,7 @@ for my $id (sort keys %group) {
         $body.='</div><p class="muted">Stock VICE screenshots with fictional local greetings.</p>';
     }
     if ($id eq 'guestbook' || $id eq 'santa') {
-        $body.=q{<h2>Saving with Meatloaf on C64, GO64 and C128</h2><p>Load a fresh copy from the links below. Press <kbd>Y</kbd> once to confirm. Wait for <strong>SAVED SUCCESSFULLY.</strong> on the returned card or letter. If the outcome is unknown, press <kbd>RETURN</kbd> to check just the receipt. Check the list before trying again. Use fictional names and public messages only.</p>};
+        $body.=q{<h2>Saving with Meatloaf on C64, GO64 and C128</h2><p>Load a fresh copy from the links below using the actual Meatloaf unit. C64 and native C128 capture the last LOAD unit; use device 10 to keep a physical floppy drive on 8. RUN immediately. <a href="../../devices/meatloaf/serial-console/index.html">Meatloaf Serial Console Setup</a>. Press <kbd>Y</kbd> once to confirm. Wait for <strong>SAVED SUCCESSFULLY.</strong> on the returned card or letter. If the outcome is unknown, press <kbd>RETURN</kbd> to check just the receipt. Check the list before trying again. Use fictional names and public messages only.</p>};
     }
     $body.='<h2>Choose your computer and interface</h2>';
     for my $a (@apps) {
@@ -356,7 +408,9 @@ for my $d (@$devices) {
     if ($d->{id} eq 'meatloaf') {
         $body.='<li>'.html_link($suite,'Perl128 for C128').' — 40- and 80-column menu, PRGs and disk images</li>';
     }
-    $body.='</ul><h2>What has been verified</h2><p class="notice">'.esc($d->{evidence}).'</p>';
+    $body.='</ul>';
+    $body.=serial_setup_link($root) if $d->{id} eq 'meatloaf';
+    $body.='<h2>What has been verified</h2><p class="notice">'.esc($d->{evidence}).'</p>';
     if ($d->{id} eq 'ultimate') {
         $body.='<h2>Get the programs</h2>'.ultimate_downloads($root).
             html_link($root.'uci/index.html#ftp','Install the BASIC loader via FTP').
@@ -376,6 +430,7 @@ for my $d (@$devices) {
 }
 $device_home.='</div><p>Calypsocard remains a future access method.</p>';
 page('devices/index.html','Network devices',$device_home);
+page('devices/meatloaf/serial-console/index.html','Meatloaf Serial Console Setup',serial_guide());
 my $starter=q{<p class="kicker">Shared hosting · No shell or CPAN required</p><h1>Run your first PETSGI CGI</h1><p class="lede">Upload one Perl file to a web host that supports CGI, check its output in your browser, then LOAD and RUN it on your Commander X16.</p>
 <div class="actions"><a class="button" href="http://petsgi.org/downloads/PETSGI-HELLO-CGI.zip">Download starter ZIP</a><a class="button secondary" href="http://petsgi.org/cgi-bin/starter/hello.cgi?setup=1">Try the reference setup page</a><a href="http://petsgi.org/downloads/hello.cgi.txt" download="hello.cgi">Standalone CGI source</a></div>
 <h2>Upload and check</h2><ol><li>Confirm your hosting provider supports Perl CGI and standard Perl 5.16 or later. Extract the ZIP locally.</li><li>Open the hosting File Manager. Upload <code>hello.cgi</code> to your site's CGI-enabled directory, often <code>public_html/cgi-bin</code>.</li><li>Set permissions to 755: owner read/write/execute, group and others read/execute. Do not use 777. Retain Unix LF line endings; change the first line only if your host specifies another Perl interpreter.</li><li>Open your own <code>http://YOUR-DOMAIN/cgi-bin/hello.cgi?setup=1</code> in a browser. Click Run connection check. It checks HTTP status, binary Content-Type, exact lengths, compression and X16 BASIC links. No CPAN or database is required.</li><li>Enable native Meatloaf in X16 For All Time. At READY, type the LOAD and RUN commands displayed on your setup page, adjusting unit 10 if needed.</li></ol>
@@ -400,6 +455,7 @@ for my $p (@{$data->{platforms}}) {
     my @apps=grep {$_->{platform} eq $p->{id}} @{$data->{apps}};
     my $root='../../';
     my $body='<p class="kicker">'.esc($p->{interface}).'</p><h1>'.esc($p->{machine}).'</h1><p class="lede">'.esc($p->{description}).'</p><p class="status">'.esc($p->{status}).'</p><p>'.device_link($p,$root).'</p>';
+    $body.=serial_setup_link($root) if $p->{device} eq 'meatloaf';
     if ($p->{guide} eq 'ultimate') {
         $body='<div class="uci-machine">'.$body.ultimate_setup($p);
         $body.='<h2>Applications</h2><p>Press the number in the main menu, or download the individual PRG. Each browser guide explains its CGI.</p>'.

@@ -439,3 +439,8 @@ and [technical wiki](https://github.com/oodler577/p5-PETSGI/wiki/C128-REU-Cache)
 ## Short URLs
 
 See [short reference URLs](https://github.com/oodler577/p5-PETSGI/blob/main/docs/SHORT-URLS.md). Original CGI paths remain supported. Use HTTP for retro clients and HTTPS for browsers. The C128 REU cache remains opt-in.
+
+## Meatloaf serial console and separate IEC drives
+
+- [Meatloaf Serial Console Setup](https://petsgi.org/devices/meatloaf/serial-console/) — use a data USB cable and browser monitor to keep a local drive on device 8, assign Meatloaf to device 10, set timezone and verify persistence. Native C64/C128 Santa and Guestbook route page LOADs and POSTs through the captured LOAD unit.
+- [Wiki hardware guide](https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-Serial-Console-Setup)
