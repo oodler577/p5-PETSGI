@@ -1,6 +1,18 @@
 Revision history for PETSGI
 
-{{$NEXT}}
+0.008 2026-12-31
+    - Add a festive C64 Santa ledger, Christmas tree, letter and
+      workshop views. Repaint only the changed selection rows in C64
+      lists; native C128 lists update the selection, preview and cached
+      page without clearing the entire screen. Preserve both displays.
+    - Document physical Meatloaf USB serial console setup, persistent
+      IEC device assignment, timezone, storage precedence and PuTTY.
+      Keep a real drive on 8 and use Meatloaf on 10. Add dual-drive
+      stock VICE fixtures that verify the exact form command bytes and
+      receipt retrieval on 10 without changing the unit-8 disk.
+    - Include a device-10 hardware test checklist covering native
+      C128 40/80, GO64 and optional 1764 diagnostics/cache; do not infer
+      physical firmware or REU acceptance from emulator evidence.
     - Add PETSGI-UCI.PRG for both Ultimates. A resident loader fetches
       restricted, tokenized BASIC V2 programs and runs them in memory.
       Add two read-only CGIs, FTP instructions, a program verifier and
@@ -14,7 +26,8 @@ Revision history for PETSGI
     - Add VICE client and REU fixtures with private databases, compiled
       6502 register tests and opt-in read-only reference-server checks.
 
-    Pending 0.007 work
+
+    0.007 development improvements included in this release:
     - Show all 18 verified Meatloaf shortcodes in the C64, C128 and X16
       reference guides and browser views. Keep private deployments separate.
     - Send C64/GO64 and C128 Santa and Guestbook writes with Meatloaf

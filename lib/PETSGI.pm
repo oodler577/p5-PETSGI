@@ -161,8 +161,13 @@ non-persistent read/write diagnostics. Their HTTP contracts and
 generated PRGs are tested; physical interoperability is unverified.
 C64/GO64 and native C128 also have Santa and Guestbook forms; the native
 C128 adapts to 40/80 columns. Stock VICE tests exercise the BASIC
-client separately from the Meatloaf transport. The new range responses
-work around a split-read corruption observed on physical hardware.
+client separately from the Meatloaf transport. The range responses work
+around a split-read corruption observed on physical hardware. Santa's C64 edition includes a festive ledger, letter
+and workshop; both native C128 displays and C64 lists support partial
+screen repaint on cursor movement. Stock VICE fixtures verify LOAD and
+form routing to IEC device 10 with a separate device 8 disk unchanged.
+For setup, see L<PETSGI::Manual::Meatloaf>. The source archive includes
+F<docs/HARDWARE-TESTING.md> with physical acceptance commands.
 
 =back
 

@@ -161,6 +161,17 @@ For C64/GO64 and native C128 IEC forms, see [the native IEC forms guide](docs/IE
 The [application directory](https://petsgi.org/applications/) groups examples
 by application; [developer resources](https://petsgi.org/develop/) cover deployment.
 
+### Physical Meatloaf testing
+
+Use [the serial console setup guide](docs/MEATLOAF-SERIAL-CONSOLE.md)
+to reserve IEC device 8 for a local physical disk drive and configure
+Meatloaf persistently on device 10. Native C64 and C128 Santa and
+Guestbook capture the last IEC LOAD device at startup; RUN immediately.
+See the [device 10 hardware test checklist](docs/HARDWARE-TESTING.md)
+for registered shortcodes, actual CGI URLs and native C128 40/80,
+GO64 and optional 1764 tests. The stock VICE device-routing tests are
+not physical HTTP acceptance.
+
 ### Optional 1764 cache (C128 native mode)
 
 The [0.007 cache guide](docs/C128-REU-CACHE.md) covers 8502 list retrieval,

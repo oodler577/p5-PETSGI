@@ -1,9 +1,9 @@
-# PETSGI 0.003 release and development handoff
+# PETSGI release and development handoff
 
-This beta builds on the 0.002 post-conference release. It preserves the
-X16 serialcard and PET 4032 PETdisk MAX demonstrations, adds native
+The 0.003 post-conference release built on 0.002. It preserved the
+X16 serialcard and PET 4032 PETdisk MAX demonstrations, added native
 Meatloaf IEC application experiments and curated single-file hosting
-examples, and supports numbered BASIC heredocs. The maintainer decides
+examples, and supported numbered BASIC heredocs. The maintainer decides
 when to tag and upload a CPAN release. See Changes for release dates and
 MetaCPAN for published versions.
 
@@ -26,7 +26,7 @@ MetaCPAN for published versions.
 - Do not ship live SQLite data, secrets, caches, virtual SD cards,
   proprietary third-party binaries or user-specific Wi-Fi settings.
 
-The pre-release audit on Perl 5.38.2 passed 2,893 tests across 37 files
+The 0.003 pre-release audit on Perl 5.38.2 passed 2,893 tests across 37 files
 from a fresh extracted distribution, including all packed examples.
 Tests with DBI and SQLite unavailable, and separately with DBI present
 but SQLite unavailable, each passed 2,587 tests with the applicable
@@ -186,3 +186,48 @@ with PETSGI. The CGI host needs no assembler. The C128 diagnostics
 standalone includes the read-only REUBENCH and REUCACHE programs.
 Use a fresh CACHE.PRG after upgrading. The old 0.006 handoff and pages
 are incompatible. The physical 1764 and S3 timing comparison is open.
+
+## 0.008 release candidate (December 31, 2026)
+
+0.008 includes the intermediate 0.004 through 0.007 development
+checkpoints since published CPAN 0.003. Keep the version at 0.008.
+See Changes, the Ultimate client guide and the native hardware test
+checklist in HARDWARE-TESTING.md. The dedicated
+MEATLOAF-SERIAL-CONSOLE.md guide covers browser and PuTTY serial
+console setup, timezone, IEC unit persistence and the unit-8 local
+disk/unit-10 Meatloaf arrangement. The hardware configuration was
+confirmed on the author's S3; stock VICE tests cover actual LOAD
+from 10 and writes to 10 with a separate disk on 8 unchanged.
+Firmware transport and physical dual-device acceptance remain separate.
+
+C64 Santa uses festive BASIC V2 graphics/text and local two-row
+selection repaint. C128 native 40/80 lists repaint selection and
+preview, and cached local page changes preserve static screen
+content. The optional 1764 cache remains independent and explicitly
+destructive only within its consented disposable 16 KiB region.
+PETSGI-UCI.PRG and PETSGI.PRG are experimental native Ultimate
+clients; their physical C64U and Ultimate-II+ checks remain open.
+No firmware changes.
+
+The maintainer owns deployment and CPAN publication. Use the
+existing backup-first reference deployment tools and preserve private
+data, downloads, and legacy HTTP paths. Prepare with make prepare;
+review releases/PETSGI-0.008.tar.gz and verify the source archive's
+prerequisites, manifest and fresh extracted tests before tagging/upload.
+
+Release audit on Perl 5.38.2: Dist::Zilla passed 47 test files (4,032
+assertions); the fresh extracted candidate passed 47 test files
+(4,060 assertions), including all 28 generated single-file CGI examples
+and the separate starter. Two separate extracted-source runs
+deliberately blocked both DBI/SQLite and SQLite alone; both passed all
+47 files (3,483 assertions with applicable optional tests skipped).
+The embedded C128 8502 engine reproduced byte-for-byte. The archive
+manifest includes all 65 CGI entry points, 10 example CGIs, manuals,
+client source and portal source/build tools, without private SQLite
+data or downloaded disk/PRG bundles. The build dependencies for the
+curated standalones were used only in an isolated build directory.
+
+The declared Perl minimum remains 5.16; this release audit used 5.38.2.
+No CPAN upload, release tag or reference-site deployment was performed
+during release preparation. The physical C128/GO64/1764 checklist and
+native Ultimate hardware acceptance remain with the maintainer.
