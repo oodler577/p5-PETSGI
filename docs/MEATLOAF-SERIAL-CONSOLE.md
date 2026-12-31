@@ -259,7 +259,7 @@ LOAD"HTTP://PETSGI.ORG/ML/C128/GUESTBOOK",10
 RUN
 ```
 
-Use the C64 or X16 platform path for those machines. The shortcodes and direct PRG downloads were checked over HTTP; actual execution with this specific device arrangement is a hardware verification step. The author successfully retrieved Guestbook through physical Meatloaf; end-to-end writes at device 10 with the physical 1571 alongside it remain a separate test.
+Use the C64 or X16 platform path for those machines. The shortcodes and direct PRG downloads were checked over HTTP; actual execution with this specific device arrangement is a hardware verification step. The author successfully retrieved Guestbook through physical Meatloaf. Stock VICE regression tests loaded and ran native clients on emulated device 10 with a separate disk on device 8, captured the exact POST command sequence for signing and Santa add/edit/check, and confirmed the device-8 disk was byte-for-byte unchanged (C64, native C128 40 and 80 columns). This is IEC routing evidence with local fixture disks and canned HTTP status, not an end-to-end Meatloaf firmware test. The physical dual-drive HTTP write remains a separate test.
 
 ## Use a physical disk for Perl128 and p8vi
 

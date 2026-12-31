@@ -63,7 +63,7 @@ ENDBASIC
     113 IF J=M THEN PRINT CHR$(18);
     114 PRINT LEFT$(NM$(J),24);CHR$(146)
     115 NEXT
-    130 IF W=80 THEN WINDOW 39,5,79,18,1:ELSE WINDOW 0,14,39,20,1
+    130 IF W=80 THEN WINDOW 39,5,79,10,1:ELSE WINDOW 0,14,39,20,1
     131 IF CT=0 THEN 150
     132 PRINT CHR$(18);NM$(M);CHR$(146)
     133 PRINT D1$(M)
@@ -73,14 +73,14 @@ ENDBASIC
     150 WINDOW 0,21,W-1,24,1
 ENDBASIC
         my %theme=(
-            100 => PETSGI::Target::C128Santa::palette(),
+            100 => 'DX=0:'.PETSGI::Target::C128Santa::palette(),
             102 => PETSGI::Target::C128Santa::banner("SANTA'S GOOD LIST"),
             103 => 'PRINT CHR$(158);"NORTH POLE / POWERED BY PERL PETSGI";CHR$(5)',
             104 => 'PRINT CHR$(30);"PAGE";CP;"/";PG;" CACHE";FP;"-";LP;CHR$(5)',
             107 => 'IF W=80 THEN WINDOW 0,5,36,18,1:ELSE WINDOW 0,5,28,13,1',
             108 => 'IF CT=0 THEN PRINT "NO ENTRIES. PRESS A.":GOTO 149',
-            113 => 'PRINT CHR$(5);:IF J=M THEN PRINT CHR$(158);CHR$(18);',
-            114 => 'PRINT LEFT$(NM$(J)+"                        ",24);:CK=VAL(MID$(D3$(J),9,1)):PRINT "[";LEFT$("XX",CK);LEFT$("--",2-CK);"]";CHR$(146);CHR$(5)',
+            113 => 'GOSUB 1230',
+            114 => 'PRINT',
             131 => 'IF CT=0 THEN 149',
             132 => 'PRINT CHR$(158);CHR$(18);NM$(M);CHR$(146);CHR$(5)',
             135 => 'PRINT CHR$(30);D3$(M);CHR$(5)',
@@ -97,7 +97,21 @@ ENDBASIC
         }
         $p->line(137,'IF W=40 THEN PRINT "CHILDREN: '.($children//0).'  TOYS: '.($toys//0).'"');
         $p->line(138,'IF W=40 THEN PRINT "CHECKED TWICE: '.($ready//0).'";');
+        $p->line(95,'CP=FP+INT((M-1)/PP):DX=1');
+        $p->line(96,'WINDOW 0,2,38,2,1:PRINT CHR$(30);"PAGE";CP;"/";PG;" CACHE";FP;"-";LP;CHR$(5);:GOTO 107');
+        $p->line(148,'IF DX THEN DX=0:GOTO 153');
         $p->line(149,'GOSUB 1100');
+        $p->lines(<<'BASIC');
+180 IF M<FS OR M>EN THEN 95
+181 J=M+1:IF K$=CHR$(17) THEN J=M-1
+182 GOSUB 1260:J=M:GOSUB 1260:DX=1:GOTO 130
+1230 PRINT CHR$(5);:IF J=M THEN PRINT CHR$(158);CHR$(18);
+1231 PRINT LEFT$(NM$(J)+"                        ",24);:CK=VAL(MID$(D3$(J),9,1)):PRINT "[";LEFT$("XX",CK);LEFT$("--",2-CK);"]";CHR$(146);CHR$(5);
+1232 RETURN
+1260 RR=5+J-FS:IF W=80 THEN WINDOW 0,RR,36,RR:ELSE WINDOW 0,RR,28,RR
+1261 GOTO 1230
+BASIC
+
         $p->line(1150,'WINDOW 39,0,79,4,1');
         $p->line(1151,PETSGI::Target::C128Santa::banner('NORTH POLE TOY DEPARTMENT',30));
         $p->line(1152,'PRINT CHR$(158);"CHILDREN: '.($children//0).'  TOYS: '.($toys//0).'";CHR$(5)');
@@ -110,7 +124,7 @@ ENDBASIC
         $p->line(151,'PRINT "A ADD  E EDIT  C CHECK  W WORKSHOP"');
         $p->line(152,'PRINT "F FIND IN CACHE (NAME/NICKNAME)"');
     }
-    my $move=$santa?100:180;
+    my $move=180;
     $p->lines(sprintf <<'ENDBASIC',$move,$move);
     153 GETKEY K$
     154 IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END
@@ -135,7 +149,7 @@ ENDBASIC
     $p->lines(<<'ENDBASIC');
     170 GOTO 153
     300 IF NP<1 OR NP>PG THEN 153
-    310 IF NP>=FP AND NP<=LP THEN M=(NP-FP)*PP+1:GOTO 100
+    310 IF NP>=FP AND NP<=LP THEN M=(NP-FP)*PP+1:GOTO 95
     320 D$="LIST_"+MID$(STR$(NP),2):GOTO 900
     350 WINDOW 0,0,W-1,24:SCNCLR:PRINT "FIND NAME OR NICKNAME IN CACHE"
     351 PRINT "RETURN EMPTY TO CANCEL":INPUT "FIND";Q$

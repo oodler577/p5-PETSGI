@@ -81,6 +81,6 @@ like $letter,qr/SPECIAL DELIVERY/,'letter layout';
 like $letter,qr/CHECK 1 \[X\]   CHECK 2 \[X\]/,'two checks visibly marked';
 my $workshop=PETSGI::Target::IECForms->render($santa->workshop,target=>'c128',%opts);
 like $workshop,qr/CHRISTMAS READINESS:/,'readiness progress';
-unlike(PETSGI::Target::IECForms->render($santa->detail(1,1),target=>'c64',%opts),qr/DEAR SANTA/,'C64 renderer remains unchanged');
+like(PETSGI::Target::IECForms->render($santa->detail(1,1),target=>'c64',%opts),qr/DEAR SANTA/,'C64 festive letter');
 unlike(PETSGI::Target::IECForms->render($guest->listing(1),target=>'c128',%opts),qr/NORTH POLE TOY DEPARTMENT/,'Guestbook renderer remains unchanged');
 done_testing;

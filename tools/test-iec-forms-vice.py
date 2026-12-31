@@ -17,6 +17,8 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output", type=Path, help="write emulator logs and evidence here")
 parser.add_argument("--probes", action="store_true", help="test 257 and 16384 byte diagnostic programs, too")
+parser.add_argument("--target", choices=("c64","c128"), help="test only this machine")
+parser.add_argument("--unit", type=int, choices=(8,10), default=8, help="IEC unit under test (10 leaves 8 for a separate disk)")
 parser.add_argument("--errors", action="store_true", help="exercise rejected and uncertain writes")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
@@ -67,33 +69,53 @@ def test(target, mode, program, status=b"200\r"):
         listener.bind(("127.0.0.1",0))
         port = listener.getsockname()[1]
     d = base / target
-    label = f"{target}-{mode}-{program}"
+    label = f"{target}-{mode}-{program}-u{args.unit}"
     if status != b"200\r":
         label += "-" + status.hex()
     (d/"REPLY").write_bytes(status)
     ext = "d64" if target == "c64" else "d71"
     image = base / f"{label}.{ext}"
-    subprocess.run(["c1541", "-format", "FIXTURE,01", ext, str(image), "-write", str(d/program), program,
+    subprocess.run(["c1541", "-format", "FIXTURE,01", ext, str(image), "-write", str(d/program), program if args.unit==8 else program.lower(),
                     "-write", str(d/"FORM"), "form", "-write", str(d/"RECEIPT"), "receipt",
                     "-write", str(d/"REPLY"), "reply"],check=True)
     command = ["xvfb-run","-a","x64sc" if target=="c64" else "x128","-default"]
     if target == "c128":
         command += [f"-{mode}col"]
-    command += ["-directory",rom,"-warp","+sound","-drive8type","1541" if target=="c64" else "1571",
-                "-drive8truedrive","-8",str(image),"-autostart",f"{image}:{program}",
+    dtype="1541" if target=="c64" else "1571"
+    unit=args.unit
+    command += ["-directory",rom,"-warp","+sound",f"-drive{unit}type",dtype,
+                f"-drive{unit}truedrive",f"-{unit}",str(image),
                 "-remotemonitor","-remotemonitoraddress",f"ip4://127.0.0.1:{port}"]
+    if unit==8:
+        command += ["-autostart",f"{image}:{program}"]
+    else:
+        local=base / f"{label}-local.{ext}"
+        subprocess.run(["c1541","-format","LOCAL,08",ext,str(local)],check=True)
+        local_bytes=local.read_bytes()
+        command += ["-drive8type",dtype,"-drive8truedrive","-8",str(local)]
     log = base / f"{label}.log"
     with log.open("w") as fd:
         proc = subprocess.Popen(command,stdout=fd,stderr=subprocess.STDOUT,start_new_session=True)
         try:
-            for _ in range(175):
-                if "AUTOSTART: Done." in log.read_text(errors="replace"):
-                    break
-                if proc.poll() is not None:
-                    raise RuntimeError(f"VICE exited: {log}")
-                time.sleep(.2)
+            if unit==8:
+                for _ in range(175):
+                    if "AUTOSTART: Done." in log.read_text(errors="replace"):
+                        break
+                    if proc.poll() is not None:
+                        raise RuntimeError(f"VICE exited: {log}")
+                    time.sleep(.2)
+                else:
+                    raise TimeoutError(f"Autostart: {log}")
             else:
-                raise TimeoutError(f"Autostart: {log}")
+                # Real BASIC LOAD from device 10, not an emulator autostart on 8.
+                time.sleep(3)
+                with connect(port) as sock:
+                    call(sock, f'keybuf load"{program.lower()}",10\\n')
+                    sock.sendall(b"g\n")
+                time.sleep(5)
+                with connect(port) as sock:
+                    call(sock,"keybuf run\\n")
+                    sock.sendall(b"g\n")
             time.sleep(2)
             if program in forms:
                 # Actual form editor and full-mode commands. The disk supplies the reply.
@@ -126,13 +148,16 @@ def test(target, mode, program, status=b"200\r"):
                 assert re.fullmatch(rb"M POST\rH CONTENT-TYPE: APPLICATION/OCTET-STREAM\rB "
                                     + forms[program][1] + rb"\rS\rSTATUS\r",
                                     output.read_bytes()),output.read_bytes()
+            if unit==10:
+                assert local.read_bytes()==local_bytes, "local unit 8 was modified"
             print("PASS:",label,flush=True)
         finally:
             if proc.poll() is None:
                 os.killpg(proc.pid, signal.SIGTERM)
 for target,mode in (("c64",40),("c128",40),("c128",80)):
+    if args.target and args.target != target: continue
     test(target,mode,"MENU")
-    if target == "c64":  # Native C128 Santa is covered by test-c128-native-vice.py.
+    if target == "c64" or args.unit==10:  # Native C128 Santa is covered by test-c128-native-vice.py.
         for program in ("ADD", "EDIT", "CHECK"):
             test(target, mode, program)
     if args.errors:

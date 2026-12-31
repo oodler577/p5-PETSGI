@@ -29,8 +29,11 @@ BASIC
 sub list {
     my ($p,$d)=@_;
     my $total=0+($d->{total}//scalar @{$d->{records}});
-    $p->line(100,PETSGI::Target::C128Santa::palette());
-    $p->lines(sprintf <<'BASIC',$total);
+    $p->line(100,'DX=0:'.PETSGI::Target::C128Santa::palette());
+    $p->lines(sprintf <<'BASIC',$total,$total);
+95 CP=FP+INT((M-1)/PP):DX=1
+96 WINDOW 0,1,39,1,1:PRINT CHR$(158);" PAGE";CP;"/";PG;"  %d GREETINGS";CHR$(5);
+97 WINDOW 0,3,39,11,1:GOTO 108
 101 CP=FP:IF CT>0 THEN CP=FP+INT((M-1)/PP)
 102 IF W=80 THEN GOSUB 1100
 103 WINDOW 0,0,39,11,1
@@ -42,6 +45,7 @@ sub list {
 109 FOR J=FS TO EN
 110 GOSUB 1230
 111 NEXT
+129 IF DX=1 THEN 131
 130 IF W=40 THEN WINDOW 30,12,39,20,1:GOSUB 1300
 131 IF W=40 THEN WINDOW 0,12,29,19,1:ELSE WINDOW 40,2,79,11,1
 132 IF W=80 THEN GOSUB 1210:PRINT
@@ -60,9 +64,9 @@ sub list {
 151 GOTO 153
 BASIC
     # Only the changed rows and preview need repainting on cursor movement.
-    # Crossing a page boundary redraws the whole mailbox.
+    # Cached page changes redraw the list and page counter, not the stationery.
     $p->lines(<<'BASIC');
-180 IF M<FS OR M>EN THEN 100
+180 IF M<FS OR M>EN THEN 95
 181 J=M+1:IF K$=CHR$(17) THEN J=M-1
 182 GOSUB 1260:J=M:GOSUB 1260:DX=1:GOTO 131
 1100 WINDOW 40,0,79,1,1:GOSUB 1220

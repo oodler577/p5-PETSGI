@@ -32,16 +32,20 @@ def screen(s,mode):
 
 def run(program,mode,reu=False):
     label=f"{program}-{mode}"+("-reu" if reu else "")
-    disk=base/(label+".d71")
-    disk_cmd=["c1541","-format","FIXTURE,01","d71",str(disk),"-write",str(base/program),program]
+    c64=program.startswith('C64')
+    ext='d64' if c64 else 'd71'
+    disk=base/(label+"."+ext)
+    disk_cmd=["c1541","-format","FIXTURE,01",ext,str(disk),"-write",str(base/program),program]
     if program in ("ADD","EDIT","CHECK"):
         (base/"REPLY").write_bytes(b"200\r")
         disk_cmd+=["-write",str(base/"RECEIPT"),"receipt","-write",str(base/"REPLY"),"reply"]
     subprocess.run(disk_cmd,check=True)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1",0)); port=listener.getsockname()[1]
-    cmd=["xvfb-run","-a","x128","-default",f"-{mode}col","-directory",rom,
-         "-warp","+sound","-drive8type","1571","-drive8truedrive","-8",str(disk),
+    cmd=["xvfb-run","-a","x64sc" if c64 else "x128","-default"]
+    if not c64: cmd += [f"-{mode}col"]
+    cmd += ["-directory",rom,
+         "-warp","+sound","-drive8type","1541" if c64 else "1571","-drive8truedrive","-8",str(disk),
          "-autostart",f"{disk}:{program}","-remotemonitor","-remotemonitoraddress",f"ip4://127.0.0.1:{port}"]
     if reu:
         image=base/"fixture.reu"
@@ -70,6 +74,22 @@ def run(program,mode,reu=False):
                 time.sleep(.75)
             (base/(label+"-FAIL.txt")).write_text(t+"\n")
             raise AssertionError(label+" "+name+":\n"+t)
+        def mark_static_title():
+            with monitor() as s:
+                call(s,"bank "+("vdc" if mode==80 else "cpu"))
+                call(s,"> 0000 2e" if mode==80 else "> 0400 2e")
+                if c64:
+                    # Third row is unselected and must not be repainted on movement.
+                    call(s,"> 0540 2e")
+                s.sendall(b"g\n")
+        def expect_c64_selection(selected):
+            with monitor() as s:
+                call(s,"bank cpu")
+                for i,addr in enumerate(("04f0","0518")):
+                    raw=call(s,f"m {addr} {addr}")
+                    match=re.search(r">C:[0-9a-fA-F]{4} +([0-9a-fA-F]{2})",raw)
+                    assert match and bool(int(match.group(1),16)&128)==(i==selected),raw
+                s.sendall(b"g\n")
         try:
             for _ in range(175):
                 if "AUTOSTART: Done." in log.read_text(errors="replace"): break
@@ -79,15 +99,28 @@ def run(program,mode,reu=False):
             time.sleep(1.5)
             if program=="SANTA":
                 expect("initial","ABIGAIL","TOY 1: SNOW GLOBE","CACHE")
-                key("n");expect("next","PAGE 2","CACHE 1 - 2")
-                key("p");expect("previous","ABIGAIL","TOY 1: SNOW GLOBE")
+                mark_static_title()
+                key(r"\x11");expect("down","TOY 1: DOLL HOUSE",pattern=r"^\.")
+                key(r"\x91");expect("up","TOY 1: SNOW GLOBE",pattern=r"^\.")
+                key("n");expect("next","PAGE 2","CACHE 1 - 2",pattern=r"^\.")
+                key("p");expect("previous","ABIGAIL","TOY 1: SNOW GLOBE",pattern=r"^\.")
                 key("f");expect("search","FIND NAME OR NICKNAME")
                 key("BRETT\\n");expect("found","TOY 1: COMMODORE 64","TOY 2: 1541 DISK DRIVE")
             elif program=="GUEST":
                 expect("initial","VISITOR 20","MERRY CHRISTMAS","C128 / MEATLOAF")
-                key("n");expect("next","VISITOR 12","PAGE 2")
+                mark_static_title()
+                key(r"\x11");expect("down","> VISITOR 19",pattern=r"^\.")
+                key(r"\x91");expect("up","> VISITOR 20",pattern=r"^\.")
+                key("n");expect("next","VISITOR 12","PAGE 2",pattern=r"^\.")
                 key("f");expect("search","FIND NAME OR NICKNAME")
                 key("VISITOR 07\\n");expect("found","VISITOR 07","FROM C128")
+            elif program in ("C64SANTA","C64GUEST"):
+                expect("initial", "NORTH POLE" if program=="C64SANTA" else "GUESTBOOK", "POWERED BY PERL PETSGI")
+                mark_static_title()
+                key(r"\x11");expect("down", "ANNA" if program=="C64SANTA" else "VISITOR 19",pattern=r"(?m)^\.(?:NNE|ISITOR 18)")
+                expect_c64_selection(1)
+                key(r"\x91");expect("up", "ABIGAIL" if program=="C64SANTA" else "VISITOR 20",pattern=r"(?m)^\.(?:NNE|ISITOR 18)")
+                expect_c64_selection(0)
             elif program=="LETTER":
                 expect("letter","SPECIAL DELIVERY","DEAR SANTA","MY NAME IS ANNA","TOY 1: DOLL HOUSE","CHECK 1","CHECK 2")
             elif program=="WORKSHOP":
@@ -132,7 +165,7 @@ def run(program,mode,reu=False):
             if proc.poll() is None: os.killpg(proc.pid,signal.SIGTERM)
 
 cases=[(p,m,False) for m in (40,80) for p in ("SANTA","GUEST","BENCH","LETTER","WORKSHOP","ADD","EDIT","CHECK")]
-cases += [("REU",40,False),("REU",40,True),("REU",80,True),("REUWRITE",40,True),("REUWRITE",80,True)]
+cases += [("C64SANTA",40,False),("C64GUEST",40,False),("REU",40,False),("REU",40,True),("REU",80,True),("REUWRITE",40,True),("REUWRITE",80,True)]
 for p,m,r in cases:
     if len(sys.argv)==2 or p in sys.argv[2:]:
         run(p,m,r)

@@ -31,7 +31,19 @@ the initial LOAD (8-15; fall back to 8). The registered shortcuts are
 ML:C64SANTA and ML:C64GUESTBOOK for C64 or GO64, and ML:C128SANTA and
 ML:C128GUESTBOOK for native C128. See the [shortcode table](IEC-LAB.md).
 
+For a real floppy drive on 8 and Meatloaf on 10, see the
+[serial console setup guide](MEATLOAF-SERIAL-CONSOLE.md). RUN immediately
+after LOAD so unrelated IEC I/O cannot replace the saved unit. The native
+forms use that captured unit for explicit HTTP POST and receipt LOAD.
+
 Use UP/DOWN and Return to open, N/P to page, R to reload, Q to quit.
+C64 Santa has native festive stationery and tree art in BASIC V2.
+Within a list, C64 repaints only the old and new selected rows. Native
+C128 BASIC 7 also updates the selected preview; cached page changes
+update only the relevant list, page counter and preview, leaving headers,
+artwork and footer intact. Opening a remote page, writing, refreshing,
+and a search prompt may still require a different screen or LOAD. The
+optional 1764 assembly path remains separate and optional.
 For Santa: A adds a fictional child, W gives workshop stats, E edits
 the open letter, and C confirms each check separately. Editing resets
 both checks. For Guestbook: A signs; enter a nickname and up to two
@@ -186,3 +198,23 @@ uses BASIC 7 BANK 0 to access RAM under the ROM, and restores BANK 15.
 See [Native BASIC 7 and 1764](C128-BASIC7.md) for the two-page local
 snapshot, preview, local find, memory benchmark and optional read-only
 REU probe. Other targets retain their existing behavior and wire format.
+
+## December 30, 2026 — cursor repaint and dual-drive verification
+
+Native list navigation was exercised in stock VICE (C64/40, C128/40 and
+C128/80) with isolated, fictional data. C64 reverse-video selection moves
+between the two rows without overwriting an unselected third row.
+C128 cursor moves update the selected record and preserve the title;
+local N/P cached-page changes preserve it as well. Search, letter,
+workshop and forms were tested in both native C128 display modes.
+
+To repeat the device 10 routing regression with a distinct device 8 disk:
+
+    VICE_ROM_PATH=/path/to/vice/data python3 tools/test-iec-forms-vice.py --unit 10
+
+The test actually LOADs from the emulated unit 10, captures the exact
+HTTP-mode commands in a local file, reads a canned HTTP status and checks
+the receipt and that the separate unit 8 image remains byte-for-byte
+unchanged. Both device 8 and 10 routes passed. This does not test the
+physical HTTP transport or firmware. Test physical S3 with a real 1571
+on 8 before claiming that dual-device arrangement verified.

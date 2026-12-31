@@ -18,6 +18,7 @@ for my $pair (['SANTA',$s],['GUEST',$g]) {
     my ($name,$app)=@$pair;
     my $d=PETSGI::App::IECForms->snapshot($app,'menu');
     save($name,PETSGI::Target::IECForms->render($d,target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));
+    save('C64'.$name,PETSGI::Target::IECForms->render($app->listing(1),target=>'c64',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));
 }
 save('LETTER',PETSGI::Target::IECForms->render($s->detail(1,1),target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));
 save('WORKSHOP',PETSGI::Target::IECForms->render($s->workshop,target=>'c128',url=>'http://example.test/form.cgi',tag=>'abcdef123456'));

@@ -64,8 +64,11 @@ after loading; unrelated IEC operations can overwrite the KERNAL
 device number. Loading directly from 10 therefore sends subsequent
 network operations to 10, allowing the real drive to remain on 8.
 Other platform clients have their own device configuration. A
-physical dual-device write test of the complete arrangement remains
-distinct from the author's confirmed console configuration.
+stock VICE fixture test on C64 and C128 in 40 and 80 columns
+verified actual LOAD from 10, POST command bytes routed through 10,
+receipt retrieval and an unchanged second disk on 8. This does not
+emulate HTTP or the physical Meatloaf firmware; the physical dual-device
+write remains a separate test.
 
 See L<Meatloaf Serial Console Setup|https://petsgi.org/devices/meatloaf/serial-console/>
 and the L<GitHub wiki guide|https://github.com/oodler577/p5-PETSGI/wiki/Meatloaf-Serial-Console-Setup>.

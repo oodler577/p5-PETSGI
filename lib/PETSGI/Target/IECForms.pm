@@ -40,7 +40,7 @@ sub render {
     my $guest=$id eq 'c128' && ($kind eq 'detail' ||
         ($kind eq 'form' && $d->{form}{submit}{action} eq 'sign') ||
         ($kind eq 'error' && $d->{title} eq 'GUESTBOOK MESSAGE'));
-    my $festive=$id eq 'c128' && ($kind =~ /\A(?:letter|check|workshop)\z/ ||
+    my $festive=($kind =~ /\A(?:ledger|letter|check|workshop)\z/ ||
         ($kind eq 'form' && $d->{form}{submit}{action} eq 'save') ||
         ($kind eq 'error' && $d->{title} eq 'NORTH POLE MESSAGE'));
     $p->line(1,$id eq 'c64'?'POKE 45,000:POKE 46,000:CLR':'CLR:SLOW');
@@ -52,7 +52,7 @@ ENDBASIC
     $p->line(4,'IF PEEK(215)=128 THEN W=80') if $id eq 'c128';
     if ($guest) {
         PETSGI::Target::C128Guestbook::stationery($p,$d,$emit);
-    } elsif ($festive) {
+    } elsif ($festive && $id eq 'c128') {
         $p->line(5,PETSGI::Target::C128Santa::palette());
         $emit->('IF W=80 THEN GOSUB 1100');
         $emit->('WINDOW INT((W-40)/2),0,INT((W+40)/2)-1,24,1');
@@ -66,6 +66,11 @@ ENDBASIC
         $p->line($tn++,'WINDOW 66,7,78,19,1');
         $p->line($tn++,$_) for PETSGI::Target::C128Santa::tree();
         $p->line($tn,'RETURN');
+    } elsif ($festive) {
+        $p->line(5,'POKE 53280,2:POKE 53281,0:PRINT CHR$(147);CHR$(5);');
+        $emit->(PETSGI::Target::C128Santa::banner($d->{title}));
+        $emit->('PRINT CHR$(158);"NORTH POLE / POWERED BY PERL PETSGI";CHR$(5)');
+        $screen->($kind eq 'ledger'?'':$d->{subtitle});
     } else {
         $p->line(5,$id eq 'c128'?'WINDOW 0,0,W-1,24:SCNCLR:PRINT CHR$(18);':'PRINT CHR$(147);CHR$(18);');
         $screen->($d->{title});
@@ -111,15 +116,24 @@ ENDBASIC
                 $emit->(qq{F\$($i)="$wide"}) if $id eq 'c128';
             }
             $emit->('GOTO 400');
-            # Redraw just the list; fixed 7-row heading, at most 12 rows.
-            $p->line(400,'PRINT CHR$(19);:FOR J=1 TO 6:PRINT CHR$(17);:NEXT');
-            $p->line(410,"FOR J=1 TO $count:PRINT CHR\$(146);:IF J=M THEN PRINT CHR\$(18);");
-            $p->line(425,'IF W=80 THEN PRINT F$(J);:GOTO 440') if $id eq 'c128';
-            $p->line(430,'PRINT L$(J);');
-            $p->line(440,'PRINT CHR$(146):NEXT:GOTO 500');
+            # C64 KERNAL PLOT sets the cursor on an absolute screen row.
+            # Draw the list once, then only repaint old/new selection rows.
+            $p->line(400,"FOR J=1 TO $count:GOSUB 460:NEXT");
+            $p->line(410,'GOSUB 470') if $festive;
+            $p->line(440,'GOTO 500');
+            $p->line(460,'POKE 781,5+J:POKE 782,0:POKE 783,0:SYS 65520');
+            $p->line(461,'PRINT CHR$(146);CHR$(5);:IF J=M THEN PRINT CHR$(18);CHR$(158);');
+            $p->line(462,'PRINT L$(J);CHR$(146);CHR$(5);:RETURN');
+            if ($festive) {
+                my $ln=470;my $row=6;
+                for my $art (PETSGI::Target::C128Santa::tree()) {
+                    $p->line($ln++,'POKE 781,'.$row++.':POKE 782,30:POKE 783,0:SYS 65520:'.$art.($art=~/;$/?'':';'));
+                }
+                $p->line($ln,'RETURN');
+            }
             $p->lines(sprintf <<'ENDBASIC',$count);
-            502 IF K$=CHR$(145) AND M>1 THEN M=M-1:GOTO 400
-            503 IF K$=CHR$(17) AND M<%d THEN M=M+1:GOTO 400
+            502 IF K$=CHR$(145) AND M>1 THEN J=M:M=M-1:GOSUB 460:J=M:GOSUB 460:GOTO 500
+            503 IF K$=CHR$(17) AND M<%d THEN J=M:M=M+1:GOSUB 460:J=M:GOSUB 460:GOTO 500
             504 IF K$=CHR$(13) THEN D$=T$(M):GOTO 900
 ENDBASIC
         } else {$screen->('NO ENTRIES YET. PRESS A.');$emit->('GOTO 500')}
@@ -241,7 +255,7 @@ ENDBASIC
     # Preserve the canonical origin rather than the Host header.
     $p->line(6,'ZU$="'.uc($url).'/":TG$="'.uc($tag).'"');
     $p->line(500,$id eq 'c128'?'GETKEY K$':'GET K$:IF K$="" THEN 500');
-    $p->line(509,($festive || $guest)?'IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END':'IF K$="Q" THEN END');
+    $p->line(509,($id eq 'c128' && ($festive || $guest))?'IF K$="Q" THEN WINDOW 0,0,W-1,24:SCNCLR:END':'IF K$="Q" THEN END');
     my $k=510;
     for my $key (sort keys %keys) {$p->line($k++,'IF K$="'.$key.'" THEN '.$go->($keys{$key}))}
     $p->line(599,'GOTO 500');
@@ -252,7 +266,7 @@ ENDBASIC
     930 LOAD Z$,U
     940 END
 ENDBASIC
-    if ($festive || $guest) {
+    if ($id eq 'c128' && ($festive || $guest)) {
         for my $line (@{$p->lines}) {
             $line->[1]='WINDOW 0,0,W-1,24:SCNCLR:PRINT "CONTACTING PETSGI..."' if $line->[0]==920;
         }
